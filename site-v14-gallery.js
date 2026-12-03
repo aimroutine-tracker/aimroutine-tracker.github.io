@@ -123,7 +123,7 @@
      svg.setAttribute('viewBox','0 0 320 145');svg.setAttribute('aria-hidden','true');
      const vals=recent.map((s,i)=>({x:15+(recent.length===1?.5:i/(recent.length-1))*290,y:130-(s.accuracy/100)*115}));
      const make=(type,attrs)=>{const node=document.createElementNS('http://www.w3.org/2000/svg',type);for(const [k,v]of Object.entries(attrs))node.setAttribute(k,String(v));return node;};
-     for(const y of [20,50,80,110])svg.append(make('line',{x1:10,y1:y,x2:308,y2:y,stroke:'#45606e','stroke-dasharray':'3 6'}));
+     for(const y of [20,50,80,110])svg.append(make('line',{x1:10,y1:y,x2:308,y2:y,stroke:'#615a5c','stroke-dasharray':'3 6'}));
      svg.append(make('path',{d:vals.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' '),fill:'none',stroke:'#ff8398','stroke-width':3}));
      vals.forEach(p=>svg.append(make('circle',{cx:p.x,cy:p.y,r:4,fill:'#ff8398',stroke:'#ffe2e9'})));
      out.append(svg);

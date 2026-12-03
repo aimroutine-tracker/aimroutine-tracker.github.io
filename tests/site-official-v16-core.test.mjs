@@ -12,9 +12,9 @@ test('Official A logo is exactly the supplied two-piece vector mark',()=>{
  assert.match(svg,/71,32 62,48 72,64 44,65 49,68 47,70 105,92/);
  assert.match(read('favicon.svg'),/71,32 62,48/);
 });
-test('Design tokens are canonical and preserve official palette meanings',()=>{
+test('Design tokens preserve stable names with warm palette values',()=>{
  const tokens=read('aimroutine-official-tokens-v2.css'),css=read('site-official-v16.css');
- for(const [color,value] of [['bg','#080F18'],['coral','#FF5B69'],['cyan','#37E3DD'],['purple','#BC86E6'],['amber','#FFB453']]){
+ for(const [color,value] of [['bg','#0e0e0f'],['coral','#FF5B69'],['cyan','#ffbbc2'],['purple','#ff6d7b'],['amber','#ffadb6']]){
   assert.ok(tokens.includes('--ar-'+color+': '+value),color);
  }
  assert.match(css,/var\(--ar-coral\)/);

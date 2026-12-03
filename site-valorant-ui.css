@@ -21,10 +21,10 @@
 .site-valorant, .ar-theme {
   --ar-bg: #111115;
   --ar-surface: #19181e;
-  --ar-surface-hover: #20212c;
-  --ar-border: #353544;
+  --ar-surface-hover: #232223;
+  --ar-border: #383537;
   --ar-white: #f4f0e9;
-  --ar-muted: #b0afbb;
+  --ar-muted: #b6aeb0;
   --ar-red: #ff4e60;
   --ar-red-soft: #ff7e89;
   --ar-ink: #18090e;
@@ -113,7 +113,7 @@
 .ar-btn--secondary, .ar-btn--icon, .ar-filter { border-color: var(--ar-border); background: var(--ar-surface); }
 .ar-btn--secondary:hover:not(:disabled), .ar-btn--icon:hover:not(:disabled), .ar-filter:hover:not(:disabled) {
   background: var(--ar-surface-hover);
-  border-color: #777785;
+  border-color: #7e7678;
 }
 .ar-btn--ghost { color: var(--ar-muted); padding-inline: 7px; }
 .ar-theme a.ar-btn--ghost { color: var(--ar-muted); }
@@ -138,7 +138,7 @@
   width: max-content;
   padding: 5px 9px;
   border: 1px solid var(--ar-border);
-  background: #101017;
+  background: #101011;
   color: var(--ar-muted);
   font-size: 11px;
   font-weight: 600;
@@ -159,7 +159,7 @@
 .ar-input:disabled { opacity: .55; }
 .ar-feedback { color: var(--ar-muted); font-size: 13px; }
 .ar-feedback--error { color: #ffa7af; }
-.ar-feedback--success { color: #80e3bf; }
+.ar-feedback--success { color: #ffc0c7; }
 .ar-icon {
   display: inline-block;
   width: 1em;
@@ -305,8 +305,8 @@
   color: var(--ar-white);
   transition: border-color var(--ar-fast), transform var(--ar-fast) var(--ar-ease);
 }
-.ar-drill--tracking { --drill-accent: #a8e1d9; --drill-wash: #23514e; }
-.ar-drill--flicks { --drill-accent: #ffcf92; --drill-wash: #644b2e; }
+.ar-drill--tracking { --drill-accent: #dbd5d3; --drill-wash: #4d484a; }
+.ar-drill--flicks { --drill-accent: #ffcacf; --drill-wash: #912a3d; }
 .ar-light .ar-drill {
   border-color: var(--ar-paper-border);
   background: var(--ar-paper-panel);
@@ -324,7 +324,7 @@
   position: relative;
   isolation: isolate;
   border-bottom: 1px solid var(--drill-wash);
-  background: linear-gradient(105deg, #1a1720, var(--drill-wash));
+  background: linear-gradient(105deg, #191819, var(--drill-wash));
   overflow: hidden;
 }
 .ar-drill-visual::after {

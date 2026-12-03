@@ -2,9 +2,9 @@
 body.site31.site31-account {
   --account-bg: #111115;
   --account-panel: #1b1920;
-  --account-raised: #24212a;
+  --account-raised: #232223;
   --account-field: #15141a;
-  --account-border: #3d3845;
+  --account-border: #3c393b;
   --account-control: #665b69;
   --account-text: #f4f0ed;
   --account-muted: #c3bac4;
@@ -122,7 +122,7 @@ body.site31.site-valorant.site31-account .r17-account-wrap .ar7-account-rail .r1
   background: currentColor;
 }
 .site31-account .r17-account-cols:has(#dashboard-panel:not([hidden])) .ar7-sync-indicator::before {
-  background: #7ed8ba;
+  background: #ffb3bb;
 }
 .site31-account .ar7-account-links { display: grid; }
 .site31-account .ar7-account-links > a {
@@ -459,7 +459,7 @@ body.site31.site-valorant.site31-account .ar7-account-main .ar7-windows-auth {
 .site31-account .ar7-player-hint,
 .site31-account .ar7-player-feedback { margin: 4px 0; color: #c8c0c5; font-size: .875rem; }
 .site31-account .ar7-player-feedback:empty { display: none; }
-.site31-account .ar7-player-feedback[data-state="saved"] { color: #80dfc7; }
+.site31-account .ar7-player-feedback[data-state="saved"] { color: #ffbdc3; }
 .site31-account .ar7-player-feedback:is([data-state="error"],[data-state="session"],[data-state="conflict"]) { color: #ff9ba9; }
 .site31-account .ar7-player-form { margin-top: 16px; }
 .site31-account .ar7-player-form fieldset {

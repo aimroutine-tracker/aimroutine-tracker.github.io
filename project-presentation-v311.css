@@ -1,6 +1,6 @@
 .site31-overview .project-page {
   --project-panel: var(--valorant-panel, #19181e);
-  --project-border: var(--valorant-line, #3d3943);
+  --project-border: var(--valorant-line, #3d3a3c);
   --project-text: var(--valorant-text, #f4f0e9);
   --project-muted: var(--valorant-muted, #c2b9c0);
   --project-accent: var(--valorant-accent, #ff4e60);

@@ -1,7 +1,7 @@
 /* Riot integration presentation, scoped to the public review page. */
 .riot311 {
   --riot-surface: var(--valorant-panel, #19181e);
-  --riot-line: var(--valorant-line, #3d3943);
+  --riot-line: var(--valorant-line, #3d3a3c);
   --riot-text: var(--valorant-text, #f4f0e9);
   --riot-muted: var(--valorant-muted, #c2b9c0);
   --riot-accent: var(--valorant-accent, #ff4e60);

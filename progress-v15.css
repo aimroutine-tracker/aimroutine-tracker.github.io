@@ -2,7 +2,7 @@
 .site31.site31-progress .progress-workspace {
   --progress-surface: var(--valorant-panel, #19181e);
   --progress-page: var(--valorant-bg, #111115);
-  --progress-rule: var(--valorant-line, #3d3943);
+  --progress-rule: var(--valorant-line, #3d3a3c);
   --progress-text: var(--valorant-text, #f4f0e9);
   --progress-muted: var(--valorant-muted, #c2b9c0);
   --progress-hot: var(--valorant-accent, #ff4e60);
@@ -66,8 +66,8 @@ body.site31.site31-progress .progress-workspace .progress-intro h1 {
 }
 .progress-source p { display: flex; align-items: center; gap: 8px; line-height: 1.45; margin: 0; }
 .progress-source i { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--progress-muted); }
-.progress-source[data-source="current"] i { background: #83dfb2; }
-.progress-source[data-source="pending"] i { background: #efc274; }
+.progress-source[data-source="current"] i { background: #ffbbc2; }
+.progress-source[data-source="pending"] i { background: #ffb5bd; }
 .progress-source[data-source="guest"] i { background: var(--progress-soft); }
 .progress-source a, .progress-text-action {
   display: inline-flex;

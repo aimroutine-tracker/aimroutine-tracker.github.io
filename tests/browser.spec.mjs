@@ -182,7 +182,7 @@ test('All public pages render without overflow or script errors',async({page,isM
   await expect(page.locator('main'),path).toHaveCount(1);
   await expect(page.locator('footer.ar22-footer'),path).toBeVisible();
   await expect(page.locator('nav.site31-nav[data-site-navigation="valorant"]'),path).toHaveCount(1);
-  await expect(page.locator('link[href="site-valorant-theme.css?v=3"]'),path).toHaveCount(1);
+  await expect(page.locator('link[href="site-valorant-theme.css?v=3&palette=1"]'),path).toHaveCount(1);
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   expect(overflow,path+' causes horizontal scrolling').toBeLessThanOrEqual(2);
   if(isMobile)await expect(page.locator('details.site31-mobile-nav > summary'),path).toBeVisible();
@@ -525,7 +525,7 @@ test('V13 tactical design loads across routes without hiding interactive element
  await page.goto('/index.html',{waitUntil:'domcontentloaded'});
  await expect(page.locator('.valorant-hero h1')).toBeVisible();
  await expect(page.locator('.ar9-path-grid .ar9-path-card')).toHaveCount(3);
- await expect(page.locator('link[href="site-future-v13.css?v=1"]')).toHaveCount(1);
+ await expect(page.locator('link[href="site-future-v13.css?v=1&palette=1"]')).toHaveCount(1);
  await expect(page.locator('#aim-challenge [data-ar11-start]')).toBeAttached();
  await page.goto('/account.html',{waitUntil:'domcontentloaded'});
  await expect(page.locator('.ar22-intro #page-title')).toBeVisible();
@@ -680,8 +680,8 @@ test('V16 official A logo renders in every flagship navigation and semantic colo
   const logo=page.locator('.site31-brand img[src="aimroutine-brand-a-v2.svg?v=1"]');
   await expect(logo).toHaveCount(1);
   await expect.poll(()=>logo.evaluate(img=>img.complete && img.naturalWidth>0)).toBe(true);
-  await expect(page.locator('link[href="site-official-v16.css?v=1"]')).toHaveCount(1);
-  await expect(page.locator('link[href="aimroutine-official-tokens-v2.css?v=1"]')).toHaveCount(1);
+  await expect(page.locator('link[href="site-official-v16.css?v=1&palette=1"]')).toHaveCount(1);
+  await expect(page.locator('link[href="aimroutine-official-tokens-v2.css?v=1&palette=1"]')).toHaveCount(1);
   expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ar-coral').trim())).toBe('#FF5B69');
   expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ar-cyan').trim())).toBe('#37E3DD');
  }
