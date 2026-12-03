@@ -141,13 +141,13 @@ function plot(scores){
  const shape=(tag,attrs={})=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([key,value])=>e.setAttribute(key,String(value)));return e};
  [0,25,50,75,100].forEach(v=>{
   const y=236-v*1.9;
-  svg.append(shape('line',{x1:45,y1:y,x2:690,y2:y,stroke:'#385265'}));
-  const text=shape('text',{x:5,y:y+4,fill:'#c0d0dc','font-size':12});text.textContent=v+'%';svg.append(text);
+  svg.append(shape('line',{x1:45,y1:y,x2:690,y2:y,stroke:'#8f2a3c'}));
+  const text=shape('text',{x:5,y:y+4,fill:'#d3cccc','font-size':12});text.textContent=v+'%';svg.append(text);
  });
  const points=data.map((s,i)=>[45+i*645/Math.max(data.length-1,1),236-s.accuracy*1.9]);
  if(points.length>1)svg.append(shape('polyline',{points:points.map(x=>x.join(',')).join(' '),fill:'none',stroke:'#ff586f','stroke-width':3,'stroke-linejoin':'round'}));
  data.forEach((s,i)=>{
-  const dot=shape('circle',{cx:points[i][0],cy:points[i][1],r:5,fill:'#8bded3'});
+  const dot=shape('circle',{cx:points[i][0],cy:points[i][1],r:5,fill:'#ffbec5'});
   const title=shape('title');title.textContent=dateStr(s.date)+': '+percentile(s.accuracy);
   dot.append(title);svg.append(dot);
  });

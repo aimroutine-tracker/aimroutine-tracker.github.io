@@ -20,9 +20,9 @@ function init(){
 function home(screen){
  const feature=$$('.r17-feature',screen);
  const art=[
-  '<svg viewBox="0 0 90 90" width="86" height="86" aria-hidden="true"><circle cx="45" cy="45" r="31" fill="none" stroke="#37e3dd" stroke-opacity=".72"/><path d="M45 0V90M0 45H90" stroke="#ff6076" stroke-width="1.4" stroke-opacity=".9"/><circle cx="45" cy="45" r="3" fill="#ff6076"/></svg>',
-  '<svg viewBox="0 0 100 100" width="94" height="92" aria-hidden="true"><path d="m10 40 40-20 40 20-40 20Z" stroke="#37e3dd" fill="none" stroke-width="2"/><path d="m10 54 40-20 40 20-40 20Z" stroke="#ff5b69" fill="none" stroke-width="2"/><path d="m10 68 40-20 40 20-40 20Z" stroke="#37e3dd" fill="none" stroke-width="2"/></svg>',
-  '<svg viewBox="0 0 94 76" width="93" height="80" aria-hidden="true"><path d="M10 70V59h12v11m8 0V49h12v21m8 0V37h12v33m8 0V23h12v47" fill="#37e3dd" fill-opacity=".42"/><path d="m6 49 24-11 20-5 29-19m-11 0h11v11" stroke="#37e3dd" stroke-width="3" fill="none"/></svg>'
+  '<svg viewBox="0 0 90 90" width="86" height="86" aria-hidden="true"><circle cx="45" cy="45" r="31" fill="none" stroke="#ffbbc2" stroke-opacity=".72"/><path d="M45 0V90M0 45H90" stroke="#ff6076" stroke-width="1.4" stroke-opacity=".9"/><circle cx="45" cy="45" r="3" fill="#ff6076"/></svg>',
+  '<svg viewBox="0 0 100 100" width="94" height="92" aria-hidden="true"><path d="m10 40 40-20 40 20-40 20Z" stroke="#ffbbc2" fill="none" stroke-width="2"/><path d="m10 54 40-20 40 20-40 20Z" stroke="#ff5b69" fill="none" stroke-width="2"/><path d="m10 68 40-20 40 20-40 20Z" stroke="#ffbbc2" fill="none" stroke-width="2"/></svg>',
+  '<svg viewBox="0 0 94 76" width="93" height="80" aria-hidden="true"><path d="M10 70V59h12v11m8 0V49h12v21m8 0V37h12v33m8 0V23h12v47" fill="#ffbbc2" fill-opacity=".42"/><path d="m6 49 24-11 20-5 29-19m-11 0h11v11" stroke="#ffbbc2" stroke-width="3" fill="none"/></svg>'
  ];
  feature.forEach((el,i)=>{const t=$('.r17-feature-art',el);if(t)t.innerHTML=art[i]||''});
  const challenge=$('.r17-challenge h3',screen);if(challenge)challenge.textContent=words('Mini Défi : Précision 1 min','Mini challenge: 1-minute accuracy');
@@ -97,12 +97,12 @@ function routines(screen){
   const width=330,height=150,x=i=>22+(pts.length===1?145:(i/(pts.length-1))*284),y=v=>135-(v/100)*113;
   const points=pts.map((v,i)=>x(i)+','+y(v.accuracy)).join(' ');
   const fill=pts.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v.accuracy)).join(' ')+'L'+x(pts.length-1)+' 135 L'+x(0)+' 135Z';
-  const gr=['25','50','75','100'].map(t=>'<line x1="20" y1="'+y(+t)+'" x2="313" y2="'+y(+t)+'" stroke="#4e7180" stroke-opacity=".35"/>').join('');
+  const gr=['25','50','75','100'].map(t=>'<line x1="20" y1="'+y(+t)+'" x2="313" y2="'+y(+t)+'" stroke="#c6334b" stroke-opacity=".35"/>').join('');
   chartHost.innerHTML='<svg class="ar20-graph" viewBox="0 0 330 150" aria-label="'+words('Précision des séances enregistrées','Recorded session accuracy')+'" role="img"><defs><linearGradient id="ar20-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff5b69" stop-opacity=".42"/><stop offset="1" stop-color="#ff5b69" stop-opacity="0"/></linearGradient></defs>'+gr+'<path d="'+fill+'" fill="url(#ar20-fill)"/><polyline points="'+points+'" fill="none" stroke="#ff6475" stroke-width="2.5"/>'+pts.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v.accuracy)+'" r="3.2" fill="#ff6778" stroke="#ffbdc7" stroke-width="1"/>').join('')+'</svg>';
  }
  function bars(counts){
   const max=Math.max(1,...counts);
-  return '<svg class="ar20-graph" viewBox="0 0 330 150" role="img" aria-label="'+words('Séances des sept derniers jours','Sessions over last seven days')+'">'+counts.map((n,i)=>{const h=n/max*100;return '<rect x="'+(28+i*42)+'" y="'+(130-h)+'" width="25" height="'+h+'" rx="3" fill="'+(n?'#37e3dd':'#315064')+'"/><text x="'+(40+i*42)+'" y="145" font-size="10" fill="#b0cbdb" text-anchor="middle">'+(i+1)+'</text>'}).join('')+'</svg>';
+  return '<svg class="ar20-graph" viewBox="0 0 330 150" role="img" aria-label="'+words('Séances des sept derniers jours','Sessions over last seven days')+'">'+counts.map((n,i)=>{const h=n/max*100;return '<rect x="'+(28+i*42)+'" y="'+(130-h)+'" width="25" height="'+h+'" rx="3" fill="'+(n?'#ffbbc2':'#8a293b')+'"/><text x="'+(40+i*42)+'" y="145" font-size="10" fill="#cdc5c6" text-anchor="middle">'+(i+1)+'</text>'}).join('')+'</svg>';
  }
  const output=$('.r17-chart-caption strong',screen);
  if(output){const f=()=>{const ss=stats();if(!ss)return;const vals=ss.sessions.filter(s=>Number.isFinite(s.accuracy));output.textContent=vals.length?(vals.reduce((n,x)=>n+x.accuracy,0)/vals.length).toFixed(1)+' %':'—'};f();window.addEventListener('aim-store-updated',f)}
@@ -151,7 +151,7 @@ function progress(screen){
  notice.innerHTML='<div><strong>'+words('Prochaine étape — un résultat comparable','Next step — a comparable result')+'</strong><div class="ar20-profile-note">'+words('Rejoue le même scénario et enregistre sa précision pour suivre ta tendance.','Repeat the same scenario and log accuracy to track your trend.')+'</div></div><a href="training.html#panel-builder">'+words('▶ Lancer une routine ciblée','▶ Start a focused routine')+'</a>';
  const secondary=$('.r17-secondary-grid',screen);if(secondary)secondary.after(notice);
  const oldCharts=$$('#v14-p-line-panel svg,#v14-p-bars-panel svg');
- oldCharts.forEach(svg=>{svg.style.filter='drop-shadow(0 0 3px rgba(55,227,221,.25))'});
+ oldCharts.forEach(svg=>{svg.style.filter='drop-shadow(0 0 3px rgba(255,187,194,.25))'});
  if(source){new MutationObserver(()=>{const guest=source.textContent.includes('Connecte-toi')||source.textContent.includes('Sign in');screen.classList.toggle('ar20-guest',guest)}).observe(source,{childList:true,subtree:true})}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

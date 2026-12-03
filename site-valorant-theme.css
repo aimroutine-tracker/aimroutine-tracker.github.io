@@ -3,8 +3,8 @@
 body.site31.site-valorant {
   --valorant-bg: #111115;
   --valorant-panel: #19181e;
-  --valorant-raised: #232129;
-  --valorant-line: #3d3943;
+  --valorant-raised: #232223;
+  --valorant-line: #3d3a3c;
   --valorant-text: #f4f0e9;
   --valorant-muted: #c2b9c0;
   --valorant-accent: #ff4e60;
@@ -23,6 +23,8 @@ body.site31.site-valorant {
   color: var(--valorant-text) !important;
   font-family: var(--ar-body) !important;
   color-scheme: dark;
+  accent-color: var(--valorant-accent);
+  -webkit-tap-highlight-color: rgba(255,78,96,.2);
 }
 .valorant-shell {
   width: min(1240px, calc(100% - 84px));
@@ -112,7 +114,7 @@ body.site31.site-valorant .ar5-nav-explore > summary {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border: 1px solid #403b46 !important;
+  border: 1px solid #3f3c3e !important;
   border-radius: 0 !important;
   background: #1b1920 !important;
   color: var(--valorant-text) !important;
@@ -262,7 +264,7 @@ body.site31.site-valorant .valorant-hero h1 em { color: var(--valorant-accent); 
 body.site31.site-valorant .valorant-hero h1 + p { max-width: 370px; color: #e0dadd; margin: 25px 0 20px; }
 .valorant-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .valorant-hero-actions .ar-btn { min-height: 49px; }
-.valorant-hero-actions .ar-btn--secondary { background: #19171fbb; border-color: #69636c; }
+.valorant-hero-actions .ar-btn--secondary { background: #191819bb; border-color: #69636c; }
 .valorant-hero-actions .ar-btn--secondary:hover { background: #343038; }
 body.site31.site-valorant .valorant-hero .ar-feature { width: min(350px,29vw); color: var(--valorant-text); text-decoration: none; }
 .valorant-tools { background: #212025; border-bottom: 4px solid var(--valorant-accent); }

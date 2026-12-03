@@ -329,10 +329,10 @@ function renderInsights(){
  else{
   const NS='http://www.w3.org/2000/svg',el=(tag,attrs={})=>{const node=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,String(v)));return node};
   const svg=el('svg',{viewBox:'0 0 720 270',role:'img','aria-label':'Graphique des précisions des '+xs.length+' dernières séances'});
-  [0,25,50,75,100].forEach(p=>{const y=238-p*1.92;svg.append(el('line',{x1:46,y1:y,x2:690,y2:y,stroke:'#355065','stroke-width':1}));const t=el('text',{x:3,y:y+4,fill:'#a8bbc9','font-size':12});t.textContent=p+'%';svg.append(t)});
+  [0,25,50,75,100].forEach(p=>{const y=238-p*1.92;svg.append(el('line',{x1:46,y1:y,x2:690,y2:y,stroke:'#8c293b','stroke-width':1}));const t=el('text',{x:3,y:y+4,fill:'#bfb6b9','font-size':12});t.textContent=p+'%';svg.append(t)});
   const points=xs.map((s,i)=>[46+i/Math.max(1,xs.length-1)*644,238-s.accuracy*1.92]);
   svg.append(el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#ff586f','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}));
-  xs.forEach((s,i)=>{const dot=el('circle',{cx:points[i][0],cy:points[i][1],r:5,fill:'#8bded3'});const title=el('title');title.textContent=labelDate(s)+' · '+formatPercent(s.accuracy);dot.append(title);svg.append(dot)});
+  xs.forEach((s,i)=>{const dot=el('circle',{cx:points[i][0],cy:points[i][1],r:5,fill:'#ffbec5'});const title=el('title');title.textContent=labelDate(s)+' · '+formatPercent(s.accuracy);dot.append(title);svg.append(dot)});
   chart.append(svg);
  }
  const counts=computeStats(store.sessions,store.weeklyGoal).byFocus;
