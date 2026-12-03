@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
-test('Published pages load only warm, coral and near-neutral stylesheet colors',()=>{
+test('Interior pages load only warm, coral and near-neutral stylesheet colors',()=>{
  const css=new Set();
- for(const path of readdirSync(new URL('../',import.meta.url)).filter(p=>p.endsWith('.html'))){
+ for(const path of readdirSync(new URL('../',import.meta.url)).filter(p=>p.endsWith('.html')&&p!=='index.html')){
   const html=read(path);
   for(const [,name] of html.matchAll(/<link[^>]*\brel="stylesheet"[^>]*\bhref="([^"?]+\.css)/gi))css.add(name);
  }

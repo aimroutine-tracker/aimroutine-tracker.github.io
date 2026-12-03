@@ -1,7 +1,7 @@
 /* AimRoutine offline shell — V7 cache refresh fix.
    All same-origin static assets are network-first to stop stale CSS from persisting
    across deployments. Offline fallback allows a guest preview, but saving now requires a verified account. */
-const CACHE='aimroutine-v12-windows-auth-palette1';
+const CACHE='aimroutine-v12-windows-auth-palette1-home-restore';
 const BASE=new URL(self.registration.scope);
 const OFFLINE=[
  './','./index.html','./training.html','./account.html','./product.html','./releases.html',
@@ -13,6 +13,17 @@ const OFFLINE=[
  './site-global-v31.css','./site-shared-v5.css','./visual-v8.css','./site-quality-v34.js','./site-motion-v10.css','./site-motion-v10.js','./site-arcade-v11.css','./site-arcade-v11.js','./site-arcade-v12.css','./site-arcade-v12.js','./site-future-v13.css','./site-future-v13.js','./site-v14-gallery.css','./site-v14-gallery.js','./progress-v14.mjs','./progress-core.mjs','./progress.html','./mockup-hero-v15.webp','./site-v15-fidelity.css','./site-v15-fidelity.js','./site-v15-data.mjs','./aimroutine-brand-a-v2.svg','./aimroutine-official-tokens-v2.css','./site-official-v16.css','./site-rebuild-v17.css','./site-rebuild-v17.js','./site-interface-v18.css','./site-interface-v18.js','./site-interface-v19.css','./site-interface-v19.mjs','./site-reference-v20.css','./site-reference-v20.mjs','./r17-hero.webp','./site.js',
  './site-v22.css','./site-home-v21.css','./site-home-v21.js','./site-presentation-video-v1.js','./site-valorant-ui.css','./site-valorant-theme.css','./valorant-hero.webp','./valorant-barlow-700.woff2','./valorant-barlow-800.woff2','./valorant-inter.woff2',
  './favicon.svg','./manifest.webmanifest','./aimroutine-logo.png'
+,
+ // Keep the original homepage available when offline.
+ './home-before-palette-aimroutine-official-tokens-v2.css','./home-before-palette-aimroutine-v16.css','./home-before-palette-design.css','./home-before-palette-experience-v11.css',
+ './home-before-palette-insights-guide.css','./home-before-palette-insights-v2.css','./home-before-palette-insights-v2.js','./home-before-palette-insights.css',
+ './home-before-palette-site-arcade-v11.css','./home-before-palette-site-arcade-v12.css','./home-before-palette-site-future-v13.css','./home-before-palette-site-global-v31.css',
+ './home-before-palette-site-home-v21.css','./home-before-palette-site-interface-v18.css','./home-before-palette-site-interface-v19.css','./home-before-palette-site-motion-v10.css',
+ './home-before-palette-site-official-v16.css','./home-before-palette-site-polish-v33.css','./home-before-palette-site-presentation-v30.css','./home-before-palette-site-rebuild-v17.css',
+ './home-before-palette-site-reference-v20.css','./home-before-palette-site-reference-v20.mjs','./home-before-palette-site-shared-v5.css','./home-before-palette-site-v14-gallery.css',
+ './home-before-palette-site-v14-gallery.js','./home-before-palette-site-v15-fidelity.css','./home-before-palette-site-v22.css','./home-before-palette-site-valorant-theme.css',
+ './home-before-palette-site-valorant-ui.css','./home-before-palette-styles.css','./home-before-palette-v5.css','./home-before-palette-visual-v8.css',
+ './home-before-palette-aimroutine-arena.svg'
 ].map(x=>new URL(x,BASE).toString());
 
 self.addEventListener('install',event=>{
