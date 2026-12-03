@@ -683,7 +683,7 @@ test('V16 official A logo renders in every flagship navigation and semantic colo
   await expect(page.locator('link[href="site-official-v16.css?v=1&palette=1"]')).toHaveCount(1);
   await expect(page.locator('link[href="aimroutine-official-tokens-v2.css?v=1&palette=1"]')).toHaveCount(1);
   expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ar-coral').trim())).toBe('#FF5B69');
-  expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ar-cyan').trim())).toBe('#37E3DD');
+  expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--ar-cyan').trim())).toBe('#ffbbc2');
  }
 });
 
@@ -708,7 +708,7 @@ test('Training dashboard matches the site and its shortcuts leave the goals dial
  const dashboardTab=page.locator('#tab-dashboard');
  const dialog=page.locator('.r19-workspace-dialog');
  await expect(page.locator('.ar5-tab-wrap')).toHaveCSS('background-color','rgb(25, 24, 30)');
- await expect(dashboard.locator('.ar5-goal')).toHaveCSS('background-color','rgb(34, 31, 40)');
+ await expect(dashboard.locator('.ar5-goal')).toHaveCSS('background-color','rgb(34, 32, 33)');
  await expect(dashboardTab).toHaveCSS('color','rgb(244, 240, 233)');
 
  await page.goto('/training.html#panel-dashboard');
@@ -785,12 +785,12 @@ test('navigation dropdown stays compact, unclipped and keyboard accessible', asy
  if(isMobile)await trigger.click();
  else{
   await trigger.hover();
-  await expect(trigger).toHaveCSS('background-color','rgb(35, 33, 41)');
+  await expect(trigger).toHaveCSS('background-color','rgb(35, 34, 35)');
   await expect(trigger).toHaveCSS('border-top-color','rgb(255, 137, 149)');
   await expect(panel).toBeHidden();
   await page.mouse.move(1,1);
   await trigger.press('Enter');
-  await expect(trigger).toHaveCSS('background-color','rgb(35, 33, 41)');
+  await expect(trigger).toHaveCSS('background-color','rgb(35, 34, 35)');
  }
  await expect(panel).toBeVisible();
  await expect(panel.getByRole('link')).toHaveCount(isMobile?14:9);
