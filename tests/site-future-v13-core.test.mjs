@@ -8,7 +8,7 @@ const pages=['index.html','product.html','presentation.html','training.html','ac
 test('V13 tactical design is consistently loaded after legacy styles',()=>{
  for(const page of pages){
   const html=read(page);
-  const css='<link rel="stylesheet" href="site-future-v13.css?v=1&amp;palette=1">';
+  const css=page==='index.html'?'<link rel="stylesheet" href="home-before-palette-site-future-v13.css?v=1">':'<link rel="stylesheet" href="site-future-v13.css?v=1&amp;palette=1">';
   const js='<script src="site-future-v13.js?v=1" defer></script>';
   assert.ok(html.includes(css),page+' missing V13 CSS');
   assert.ok(html.includes(js),page+' missing V13 JS');
