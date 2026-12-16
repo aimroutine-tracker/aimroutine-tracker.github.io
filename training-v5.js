@@ -1,8 +1,8 @@
 import {storageKey,activeUid} from './cloud-core-v7.mjs';
 import {collectFavoriteDeletion} from './cloud-sync-v7.mjs';
 import {STORAGE_KEY,LEGACY_KEY,FOCUS,RANK,TOOLS,CATALOG,normalizeStore,
-  createRoutine,validPreset,validExercise,sessionMinutes,computeStats,comparable,coach,
-  exportPayload,importPayload} from './training-core-v5.mjs';
+  createRoutine,validPreset,validExercise,sessionMinutes,computeStats,comparable,coach,coachPlan,
+  exportPayload,importPayload} from './training-core-v5.mjs?v=2';
 
 (()=>{
 'use strict';
@@ -341,16 +341,35 @@ function renderInsights(){
  $('#insight-advice').textContent=coach(store.sessions,focus,tool,store.weeklyGoal).message;
 }
 ['insight-focus','insight-tool'].forEach(id=>$('#'+id).addEventListener('change',()=>{renderInsights();renderCoach();renderDashboard()}));
+const coachReasons={
+ baseline:['Construire une base comparable.','Build a comparable baseline.'],
+ recovery:['Deux séances récentes ou plus ont été ressenties comme difficiles : raccourcis la séance et allonge les pauses.','At least two recent sessions felt difficult: shorten the session and take longer breaks.'],
+ control:['La précision récente a diminué sur un même scénario : privilégie le contrôle, sans augmenter la durée.','Recent accuracy decreased on the same scenario: prioritize control without increasing duration.'],
+ consolidate:['La précision récente a progressé sur un même scénario : consolide cette routine sans dépasser ta durée choisie.','Recent accuracy improved on the same scenario: consolidate without exceeding your chosen duration.'],
+ consistent:['Les résultats comparables sont stables : privilégie la régularité.','Comparable results are stable: prioritize consistency.']
+};
+function recommendedPlan(){
+ const tool=$('#insight-tool').value||$('#tool').value;
+ return coachPlan(store.sessions,{rank:$('#rank').value,focus:$('#insight-focus').value,tool,minutes:Number($('#duration').value),breakSeconds:Number($('#break-length').value)});
+}
 function renderCoach(){
  const report=coach(store.sessions,$('#insight-focus').value,$('#insight-tool').value,store.weeklyGoal);
  $('#coach-title').textContent=report.title;$('#coach-message').textContent=report.message;$('#coach-confidence').textContent=report.confidence;
+ const rec=recommendedPlan(),en=document.documentElement.lang==='en';
+ const t=(fr,english)=>en?english:fr;
+ $('#coach-plan-duration').textContent=sessionMinutes(rec.plan)+' min';
+ $('#coach-plan-pause').textContent=rec.plan.breakSeconds+' s';
+ $('#coach-plan-tool').textContent=rec.plan.exercises[0].tool;
+ $('#coach-plan-evidence').textContent=t('Séances récentes retenues : ','Recent sessions used: ')+rec.count+' · '+t('Résultats comparables : ','Comparable results: ')+rec.comparableCount;
+ $('#coach-plan-reason').textContent=coachReasons[rec.reason][en?1:0];
 }
 $('#coach-build').addEventListener('click',()=>{
- $('#focus').value=$('#insight-focus').value;
- const tool=$('#insight-tool').value;
- if(tool&&TOOLS.includes(tool))$('#tool').value=tool;
- chooseTab('builder');$('#builder-form').requestSubmit(); 
+ const rec=recommendedPlan();
+ window.AIMWeb.setPlan(rec.plan);
 });
+for(const id of ['rank','tool','duration','break-length'])$('#'+id).addEventListener('change',renderCoach);
+new MutationObserver(renderCoach).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+window.addEventListener('aim-player-profile-updated',()=>queueMicrotask(renderCoach));
 $('#export-data').addEventListener('click',()=>{
  if(!activeUid()){showMessage('Connecte-toi pour exporter ta progression.');return;}
  const payload=exportPayload(store),blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});

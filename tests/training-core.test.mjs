@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {FOCUS,RANK,TOOLS,createRoutine,sessionMinutes,normalizeStore,
-  validSession,validExercise,validPreset,computeStats,comparable,coach,
+  validSession,validExercise,validPreset,computeStats,comparable,coach,coachPlan,
   exportPayload,importPayload,streak} from '../training-core-v5.mjs';
 
 function sample(date='2026-11-01T17:00:00.000Z', accuracy=75, suffix='1',focus='flick',tool='VALORANT'){
@@ -92,4 +92,30 @@ test('Core exports remain defined',()=>{
 test('Coach never compares a mixture of different scenarios',()=>{
  const mixed=[65,63,77,79].map((x,i)=>({...sample(new Date(Date.UTC(2026,10,1+i)).toISOString(),x,'s'+i),scenario:i%2?'Cible B':'Cible A'}));
  assert.match(coach(mixed,'flick','VALORANT').confidence,/insuffisantes/);
+});
+
+test('adaptive coach caps session duration and responds to difficult sessions without mixing tools',()=>{
+ const now=new Date('2026-12-16T12:00:00Z');
+ const rows=[0,1,2,3].map((x,i)=>({...sample(new Date(now.getTime()-(4-i)*86400000).toISOString(),70+i,String(i)),feeling:i>=2?'hard':'good'}));
+ const options={rank:'immortal',focus:'flick',tool:'VALORANT',minutes:35,breakSeconds:15,now};
+ const rec=coachPlan(rows,options);
+ assert.equal(rec.reason,'recovery');assert.equal(sessionMinutes(rec.plan),15);assert.equal(rec.plan.breakSeconds,60);
+ assert.equal(rec.count,4);
+ const unrelated=rows.map(s=>({...s,tool:'Aim Lab'}));
+ const empty=coachPlan(unrelated,{...options,minutes:10});
+ assert.equal(empty.reason,'baseline');assert.equal(sessionMinutes(empty.plan),10);assert.equal(empty.count,0);
+});
+test('adaptive coach ignores old and future data, duplicates and incompatible scenarios',()=>{
+ const now=new Date('2026-12-16T12:00:00Z');
+ const rows=[60,62,70,72].map((a,i)=>sample(new Date(now.getTime()-(4-i)*86400000).toISOString(),a,String(i)));
+ const options={rank:'silver',focus:'flick',tool:'VALORANT',minutes:20,breakSeconds:30,now};
+ const rec=coachPlan(rows,options);
+ assert.equal(rec.reason,'consolidate');assert.equal(rec.delta,10);assert.equal(sessionMinutes(rec.plan),20);
+ const split=rows.map((s,i)=>({...s,scenario:i%2?'A':'B'}));
+ assert.equal(coachPlan(split,options).reason,'baseline');
+ const old={...rows[0],id:'old',date:'2026-10-01T00:00:00Z'};
+ const future={...rows[0],id:'future',date:'2027-01-01T00:00:00Z'};
+ assert.equal(coachPlan([...rows,rows[0],old,future],options).count,4);
+ const down=rows.map((s,i)=>({...s,accuracy:[85,85,70,70][i]}));
+ assert.equal(coachPlan(down,options).reason,'control');
 });
