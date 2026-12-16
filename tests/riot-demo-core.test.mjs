@@ -1,17 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
 import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
- const rows=DEMO_MATCHES.slice(0,2),m=matchMetrics(rows);
+ const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
  assert.equal(m.hs,28*100/88);assert.equal(m.acs,9690/45);assert.equal(m.adr,6218/45);
  assert.equal(m.winRate,50);assert.equal(matchMetrics([]).hs,null);assert.equal(matchMetrics([]).kd,null);
 });
 test('filters and separate sharing choices are deterministic',()=>{
- assert.equal(filterMatches(DEMO_MATCHES,{map:'Ascent'}).length,3);
- assert.equal(filterMatches(DEMO_MATCHES,{map:'Ascent',agent:'Jett'}).length,0);
- assert.equal(matchGroups(DEMO_MATCHES,'map',5).length,0);
+ assert.equal(filterMatches(DEMO_MATCHES,{map:'Abyss'}).length,5);
+ assert.equal(filterMatches(DEMO_MATCHES,{map:'Abyss',agent:'Jett'}).length,0);
+ assert.equal(matchGroups(DEMO_MATCHES,'map',6).length,0);
  assert.equal(demoProfile('Demo#AIM',true,false),null);
  assert.equal(demoProfile('Demo#AIM',false,true),null);
  assert.equal(demoProfile(' demo#aim ',true,true).id,'Demo#AIM');
@@ -23,4 +24,13 @@ test('Riot demo is packaged and does not request credentials or network data',()
  assert.doesNotMatch(js,/\b(fetch|XMLHttpRequest|localStorage|sessionStorage|WebSocket)\s*[.(]/);
  assert.match(read('riot-integration.html'),/id="rd-link" disabled/);
  assert.match(read('scripts/public-assets.txt'),/riot-demo-v1\.mjs/);
+});
+
+test('complete ranked catalog is covered by fictional matches',()=>{
+ assert.equal(CATALOG.map.length,7);assert.equal(CATALOG.agent.length,30);assert.equal(CATALOG.weapon.length,21);
+ assert.equal(DEMO_MATCHES.length,30);
+ for(const key of ['map','agent','weapon'])for(const name of CATALOG[key])assert.ok(filterMatches(DEMO_MATCHES,{[key]:name}).length>0,name);
+ assert.ok(CATALOG.weapon.includes('Warden'));assert.ok(CATALOG.agent.includes('Hush'));
+ assert.equal(catalogArtwork('weapon','Warden'),null);
+ for(const key of ['agent','map'])for(const name of CATALOG[key])assert.ok(catalogArtwork(key,name));
 });

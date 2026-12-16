@@ -190,3 +190,7 @@ riot-map-ascent.webp
 riot-map-haven.webp
 riot-weapon-vandal.webp
 riot-weapon-phantom.webp
+valorant-catalog-v1.mjs
+riot-catalog-agents-v1.webp
+riot-catalog-maps-v1.webp
+riot-catalog-arsenal-v1.webp

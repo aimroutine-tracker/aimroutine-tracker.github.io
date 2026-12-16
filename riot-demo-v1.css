@@ -43,3 +43,14 @@
 .rd-trend-label{display:grid;grid-template-columns:1fr minmax(0,1.1fr);align-items:center;gap:8px;font-size:.8rem;color:var(--riot-muted)}
 .rd-score{flex:none}
 @media(max-width:380px){.rd-portrait{width:32px;height:32px}.rd-match-head{gap:5px}}
+
+.rd-catalog-art{display:block;position:relative;overflow:hidden}
+.rd-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat}
+.rd-portrait.rd-catalog-art{flex:none}
+.rd-map-art.rd-catalog-art{height:62px;max-height:none;background:var(--riot-surface)}
+.rd-map-art .rd-sprite{height:auto;aspect-ratio:180/80;position:absolute;top:50%;transform:translateY(-50%)}
+.rd-weapon-art.rd-catalog-art{height:28px;width:62px;flex:none}
+.rd-art-missing{font-size:.62rem;display:grid;place-items:center;color:var(--riot-muted);border:1px solid var(--riot-line);border-radius:3px}
+.rd-pagination{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8rem}
+.rd-breakdown{max-height:420px;overflow:auto;overscroll-behavior:contain}
+.rd-split{align-items:start}
