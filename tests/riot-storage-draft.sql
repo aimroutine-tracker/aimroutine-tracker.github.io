@@ -62,8 +62,8 @@ BEGIN
 END $$;
 RESET ROLE;
 DELETE FROM auth.users WHERE id='22222222-2222-4222-8222-222222222222';
-DO $ BEGIN
+DO $verify$ BEGIN
  IF EXISTS(SELECT 1 FROM aim_riot_private.matches) THEN RAISE EXCEPTION 'account deletion cascade failed'; END IF;
-END $;
+END $verify$;
 ROLLBACK;
 \echo 'Riot storage draft checks passed'
