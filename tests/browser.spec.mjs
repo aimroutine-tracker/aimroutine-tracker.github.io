@@ -989,3 +989,30 @@ test('Current Windows presentation follows the saved and selected site language'
   await expectLanguage('fr');
  }
 });
+
+test('Riot review demo requires consent, keeps opt-ins independent, and clears on unlink',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#rd-link')).toBeDisabled();
+ await expect(page.locator('#rd-workspace')).toBeHidden();
+ await page.locator('#rd-consent').check();
+ await page.locator('#rd-link').click();
+ await expect(page.locator('#rd-matches li')).toHaveCount(6);
+ await expect(page.locator('#rd-public')).not.toBeChecked();
+ await expect(page.locator('#rd-aggregate')).not.toBeChecked();
+ await page.locator('#rd-map').selectOption('Ascent');
+ await expect(page.locator('#rd-matches li')).toHaveCount(3);
+ await page.locator('#rd-query').fill('Demo#AIM');
+ await page.locator('#rd-search').click();
+ await expect(page.locator('#rd-profile-result')).not.toContainText('K/D');
+ await page.locator('#rd-public').check();
+ await expect(page.locator('#rd-profile-result')).toContainText('Demo#AIM');
+ await page.locator('#rd-public').uncheck();
+ await expect(page.locator('#rd-profile-result')).not.toContainText('K/D');
+ await page.locator('#rd-aggregate').check();
+ await expect(page.locator('#rd-public')).not.toBeChecked();
+ await page.locator('#rd-unlink').click();
+ await expect(page.locator('#rd-workspace')).toBeHidden();
+ await expect(page.locator('#rd-matches li')).toHaveCount(0);
+ await expect(page.locator('#rd-consent')).not.toBeChecked();
+ await expect(page.locator('#rd-link')).toBeDisabled();
+});
