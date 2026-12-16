@@ -192,6 +192,12 @@ riot-weapon-vandal.webp
 riot-weapon-phantom.webp
 valorant-catalog-v1.mjs
 riot-catalog-agents-v1.webp
-riot-catalog-maps-v1.webp
+riot-map-abyss-banner-v2.webp
+riot-map-bind-banner-v2.webp
+riot-map-corrode-banner-v2.webp
+riot-map-haven-banner-v2.webp
+riot-map-lotus-banner-v2.webp
+riot-map-summit-banner-v2.webp
+riot-map-sunset-banner-v2.webp
 riot-catalog-arsenal-v1.webp
 riot-catalog-warden-v1.webp

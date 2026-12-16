@@ -47,8 +47,9 @@
 .rd-catalog-art{display:block;position:relative;overflow:hidden}
 .rd-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat}
 .rd-portrait.rd-catalog-art{flex:none}
-.rd-map-art.rd-catalog-art{height:62px;max-height:none;background:var(--riot-surface)}
-.rd-map-art .rd-sprite{height:auto;aspect-ratio:180/80;position:absolute;top:50%;transform:translateY(-50%)}
+.rd-map-art.rd-catalog-art{height:clamp(72px,7vw,100px);max-height:none;background:var(--riot-surface)}
+.rd-map-art .rd-map-banner{display:block;width:100%;height:100%;object-fit:cover;object-position:center;max-width:none}
+@media(max-width:600px){.rd-map-art.rd-catalog-art{height:76px}}
 .rd-weapon-art.rd-catalog-art{height:28px;width:62px;flex:none}
 .rd-art-missing{font-size:.62rem;display:grid;place-items:center;color:var(--riot-muted);border:1px solid var(--riot-line);border-radius:3px}
 .rd-pagination{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8rem}

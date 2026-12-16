@@ -41,3 +41,16 @@ test('all public pages use the same revised shared motion module',()=>{
   assert.match(read(p+'.html'),/site\.js\?v=10/);
  assert.match(read('site.js'),/prefers-reduced-motion: reduce/);
 });
+
+test('ranked map images are distinct local panoramic files, not tactical atlas crops',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url));
+ const files=CATALOG.map.map(name=>{
+  const image=catalogArtwork('map',name);
+  assert.equal(image.file,'riot-map-'+name.toLowerCase()+'-banner-v2.webp');
+  assert.equal(image.width,800);assert.equal(image.height,240);
+  const data=read(image.file);assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');
+  assert.ok(read('scripts/public-assets.txt').toString().split(/\r?\n/).includes(image.file));
+  return image.file;
+ });
+ assert.equal(new Set(files).size,7);
+});

@@ -1067,3 +1067,17 @@ test('shared motion is loaded on all main pages and animates Riot chart fills',a
  await page.locator('#rd-trend-metric').selectOption('hs');
  await expect.poll(active).toBe(false);
 });
+
+test('all seven ranked maps have their own sharp local panoramic banner',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ for(const map of ['Abyss','Bind','Corrode','Haven','Lotus','Summit','Sunset']){
+  await page.locator('#rd-map').selectOption(map);
+  const card=page.locator('#rd-matches li').first(),banner=card.locator('.rd-map-banner');
+  await expect(card).toContainText(map);
+  await expect(banner).toHaveAttribute('src','riot-map-'+map.toLowerCase()+'-banner-v2.webp');
+  const image=await banner.evaluate(async e=>{await e.decode();return {width:e.naturalWidth,height:e.naturalHeight,fit:getComputedStyle(e).objectFit}});
+  expect(image).toEqual({width:800,height:240,fit:'cover'});
+  await expect(card.locator('.rd-map-art .rd-sprite')).toHaveCount(0);
+ }
+});
