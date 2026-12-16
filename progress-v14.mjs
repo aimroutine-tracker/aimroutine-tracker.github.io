@@ -2,7 +2,7 @@
 import {normalizeStore,computeStats,STORAGE_KEY} from './training-core-v5.mjs';
 import {validUid,scopedKey} from './cloud-core-v7.mjs';
 import {synchronize} from './cloud-sync-v7.mjs';
-import {progressPeriod,progressScenarioOptions,filterProgressSessions} from './progress-core.mjs?v=2';
+import {progressPeriod,progressScenarioOptions,filterProgressSessions,progressComparison} from './progress-core.mjs?v=3';
 const $=s=>document.querySelector(s);
 const en=()=>document.documentElement.lang==='en';
 const tr=(fr,english)=>en()?english:fr;
@@ -181,6 +181,26 @@ function distribution(items){
  }
  root.replaceChildren(list);
 }
+function renderComparison(items){
+ const panel=$('#v14-p-comparison');
+ const summary=$('#v14-compare-message');
+ const data=$('#v14-compare-data');
+ const result=progressComparison(items,scenarioFilter.value);
+ panel.dataset.comparison=result.status;
+ data.hidden=result.status!=='ready';
+ if(result.status!=='ready'){
+  for(const id of ['previous','recent','delta'])$('#v14-compare-'+id).textContent='—';
+  if(result.status==='select')summary.textContent=tr('Sélectionne un scénario nommé pour comparer des résultats équivalents.','Select a named scenario to compare like-for-like scores.');
+  else if(result.status==='mixed')summary.textContent=tr('Les six dernières séances mélangent plusieurs compétences. Compare des séances réalisées avec le même objectif.','The last six sessions mix training skills. Compare sessions performed with the same focus.');
+  else summary.textContent=tr('Résultats exploitables : '+result.count+' / 6. Enregistre six précisions sur ce scénario dans la période sélectionnée.','Usable results: '+result.count+' / 6. Record six accuracy scores for this scenario within the selected period.');
+  return;
+ }
+ const signed=result.delta>0?'+':'';
+ $('#v14-compare-previous').textContent=fmt(result.previous)+' %';
+ $('#v14-compare-recent').textContent=fmt(result.recent)+' %';
+ $('#v14-compare-delta').textContent=signed+fmt(result.delta)+' '+tr('pts','pts');
+ summary.textContent=tr('Comparaison des six dernières séances notées dans cette sélection. Garde les mêmes réglages et la même difficulté.','Comparing the latest six scored sessions in this selection. Keep the settings and difficulty consistent.');
+}
 function render(){
  const period=Number(rangeFilter.value)||0;
  const now=new Date();
@@ -196,7 +216,7 @@ function render(){
  $('#v14-p-week').textContent=String(all.week);
  $('#v14-p-goal').textContent=all.week+' / '+all.goal;
  $('#v14-p-goalbar').style.width=Math.min(100,Math.round(all.week/all.goal*100))+'%';
- lineChart(subset);barChart(buckets,now);distribution(subset);recentSessions(subset);
+ lineChart(subset);barChart(buckets,now);distribution(subset);recentSessions(subset);renderComparison(subset);
 }
 async function load(){
  const version=++loadVersion;
