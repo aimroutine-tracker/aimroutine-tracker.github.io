@@ -1098,3 +1098,22 @@ test('all twenty-one main weapon filters use distinct transparent local artwork'
   await expect(page.locator('#rd-breakdown .rd-weapon-image')).toHaveAttribute('src',file);
  }
 });
+
+test('weapon showcase is integrated without a nested background card and stats stay readable',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ await page.locator('#rd-weapon').selectOption('Vandal');
+ const card=page.locator('#rd-matches li').first();
+ await expect(card.locator('.rd-equipment-label strong')).toHaveText('Vandal');
+ await expect(card.locator('.rd-equipment')).toHaveCSS('background-image','none');
+ await expect(card.locator('.rd-match-stat')).toHaveCount(5);
+ await expect(page.locator('#rd-breakdown .rd-weapon-metrics>span')).toHaveCount(3);
+ await expect(card.locator('.rd-weapon-image')).toHaveCSS('object-fit','contain');
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  const fits=await card.evaluate(e=>{
+   const r=e.getBoundingClientRect();return [...e.querySelectorAll('.rd-equipment,.rd-match-stat,.rd-weapon-art')].every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;});
+  });
+  expect(fits).toBe(true);
+ }
+});
