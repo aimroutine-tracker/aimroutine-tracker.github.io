@@ -1049,3 +1049,20 @@ test('ranked catalog has all filters and paginated matches',async({page})=>{
  await expect(page.locator('#rd-matches li')).toHaveCount(1);
  await expect(page.locator('#rd-matches .rd-art-missing')).toContainText('Warden');
 });
+
+test('shared motion is loaded on all main pages and animates Riot chart fills',async({page})=>{
+ for(const path of ['index.html','training.html','progress.html','riot-integration.html']){
+  await page.goto('/'+path,{waitUntil:'domcontentloaded'});
+  await expect.poll(()=>page.evaluate(()=>window.__aimBarMotion===true)).toBe(true);
+ }
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ await page.locator('#rd-trend').scrollIntoViewIfNeeded();
+ await page.locator('#rd-trend-metric').selectOption('kd');
+ await page.locator('#rd-trend').scrollIntoViewIfNeeded();
+ const active=()=>page.locator('#rd-trend .rd-track > span').evaluateAll(xs=>xs.some(x=>x.getAnimations().some(a=>a.playState==='running'&&a.effect?.getKeyframes().some(k=>k.transform==='scaleX(0)'))));
+ await expect.poll(active,{timeout:2000,intervals:[20,40,80]}).toBe(true);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.locator('#rd-trend-metric').selectOption('hs');
+ await expect.poll(active).toBe(false);
+});
