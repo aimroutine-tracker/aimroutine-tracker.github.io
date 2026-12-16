@@ -12,3 +12,6 @@ The former 180×80 tactical-map atlas is replaced by seven distinct 800×240 Web
 - Summit: news_live/97986033c47822dad7ac5b1af24fa183b8b04983-915x515.jpg
 - Sunset: news/5101e4ee241fbfca261bf8150230236c46c8b991-3840x2160.png
 Base URL: https://cmsassets.rgpub.io/sanity/images/dsfx7636/ . © Riot Games.
+
+## Individual transparent weapon images
+Replaces weapon atlas and low-resolution thumbnail with 21 individual 384×144 transparent WebP canvases, sourced from the named original PNGs on https://wiki.playvalorant.com/en-us/Weapons (original files under /en-us/images/, Tactical Knife uses Melee.png). Transparency was checked and excess transparent padding trimmed before proportional scaling into a fixed canvas. © Riot Games. Main weapon categories continue to represent whole-match metrics, not weapon-specific shot data. No live API or external image request at runtime.

@@ -50,7 +50,16 @@
 .rd-map-art.rd-catalog-art{height:clamp(72px,7vw,100px);max-height:none;background:var(--riot-surface)}
 .rd-map-art .rd-map-banner{display:block;width:100%;height:100%;object-fit:cover;object-position:center;max-width:none}
 @media(max-width:600px){.rd-map-art.rd-catalog-art{height:76px}}
-.rd-weapon-art.rd-catalog-art{height:28px;width:62px;flex:none}
+.rd-weapon-art.rd-catalog-art{width:128px;height:48px;flex:0 0 auto;overflow:hidden}
+.rd-weapon-image{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.rd-equipment{display:flex;align-items:center;gap:12px;padding:4px 10px;margin-top:8px;min-width:0;background:linear-gradient(100deg,#26262d,#19181c 75%);border:1px solid var(--riot-line);border-radius:4px}
+.rd-equipment-label{display:grid;gap:3px;min-width:0}
+.rd-equipment-label small{font-size:.68rem;color:var(--riot-muted)}
+.rd-equipment-label strong{font-size:.86rem;color:var(--riot-text)}
+.rd-breakdown-identity{display:flex;align-items:center;gap:8px;min-width:0}
+.rd-breakdown .rd-weapon-breakdown{align-items:center;gap:8px}
+.rd-weapon-breakdown .rd-weapon-art{width:96px;height:36px}
+@media(max-width:380px){.rd-equipment{gap:7px;padding:4px 6px}.rd-equipment .rd-weapon-art{width:96px;height:36px}.rd-weapon-breakdown .rd-weapon-art{width:80px;height:30px}}
 .rd-art-missing{font-size:.62rem;display:grid;place-items:center;color:var(--riot-muted);border:1px solid var(--riot-line);border-radius:3px}
 .rd-pagination{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8rem}
 .rd-breakdown{max-height:420px;overflow:auto;overscroll-behavior:contain}

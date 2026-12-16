@@ -1047,7 +1047,7 @@ test('ranked catalog has all filters and paginated matches',async({page})=>{
  await page.locator('#rd-agent').selectOption('Hush');await expect(page.locator('#rd-matches li')).toHaveCount(1);
  await page.locator('#rd-agent').selectOption('');await page.locator('#rd-weapon').selectOption('Warden');
  await expect(page.locator('#rd-matches li')).toHaveCount(1);
- await expect(page.locator('#rd-matches .rd-weapon-art .rd-sprite')).toHaveCSS('background-image',/riot-catalog-warden-v1\.webp/);
+ await expect(page.locator('#rd-matches .rd-weapon-image')).toHaveAttribute('src','riot-weapon-warden-v2.webp');
  await expect(page.locator('#rd-matches .rd-art-missing')).toHaveCount(0);
 });
 
@@ -1079,5 +1079,22 @@ test('all seven ranked maps have their own sharp local panoramic banner',async({
   const image=await banner.evaluate(async e=>{await e.decode();return {width:e.naturalWidth,height:e.naturalHeight,fit:getComputedStyle(e).objectFit}});
   expect(image).toEqual({width:800,height:240,fit:'cover'});
   await expect(card.locator('.rd-map-art .rd-sprite')).toHaveCount(0);
+ }
+});
+
+test('all twenty-one main weapon filters use distinct transparent local artwork',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const weapons=await page.locator('#rd-weapon option').evaluateAll(xs=>xs.map(x=>x.value).filter(Boolean));
+ expect(weapons.length).toBe(21);
+ for(const weapon of weapons){
+  await page.locator('#rd-weapon').selectOption(weapon);
+  const card=page.locator('#rd-matches li').first(),image=card.locator('.rd-weapon-image');
+  const file='riot-weapon-'+weapon.toLowerCase().replaceAll(' ','-')+'-v2.webp';
+  await expect(image).toHaveAttribute('src',file);
+  await expect(card.locator('.rd-equipment-label')).toContainText(weapon);
+  const result=await image.evaluate(async e=>{await e.decode();const c=document.createElement('canvas');c.width=e.naturalWidth;c.height=e.naturalHeight;const x=c.getContext('2d');x.drawImage(e,0,0);return {w:c.width,h:c.height,alpha:x.getImageData(0,0,1,1).data[3],fit:getComputedStyle(e).objectFit}});
+  expect(result).toEqual({w:384,h:144,alpha:0,fit:'contain'});
+  await expect(page.locator('#rd-breakdown .rd-weapon-image')).toHaveAttribute('src',file);
  }
 });
