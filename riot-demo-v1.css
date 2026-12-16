@@ -1,0 +1,34 @@
+/* Interactive VALORANT review: inherits the existing warm/coral palette. */
+.riot311 #riot-demo [hidden]{display:none!important}
+.rd-demo{display:grid;gap:14px;min-width:0}
+.rd-demo .riot311-card{gap:12px}
+.rd-consent{display:flex;align-items:flex-start;gap:10px;font-size:.92rem;line-height:1.55;color:var(--riot-text)}
+.rd-consent input{flex:0 0 auto;inline-size:20px;block-size:20px;margin-top:3px;accent-color:var(--riot-accent)}
+.rd-demo button{cursor:pointer;font:inherit}
+.rd-demo button:disabled{opacity:.5;cursor:not-allowed}
+.rd-demo :is(button,input,select):focus-visible{outline:2px solid var(--riot-accent);outline-offset:3px}
+.rd-workspace{display:grid;gap:14px;min-width:0}
+.rd-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.rd-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rd-filters label{display:grid;gap:5px;font-size:.8rem;color:var(--riot-muted);min-width:0}
+.rd-demo :is(select,input[type=text]){width:100%;min-width:0;min-height:44px;background:var(--riot-surface);border:1px solid var(--riot-line);border-radius:4px;padding:8px;color:var(--riot-text);font:inherit}
+.rd-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+.rd-metric{min-width:0;padding:12px 10px;border:1px solid var(--riot-line);background:#131216;border-radius:4px}
+.rd-metric dt{color:var(--riot-muted);font-size:.76rem}
+.rd-metric dd{margin:5px 0 0;font-size:clamp(1.05rem,2.1vw,1.55rem);font-weight:800;font-variant-numeric:tabular-nums;color:var(--riot-text)}
+.rd-history,.rd-chart,.rd-breakdown{list-style:none;padding:0;margin:0;display:grid;gap:7px;min-width:0}
+.rd-match,.rd-breakdown li{padding:10px;border:1px solid var(--riot-line);background:#131216;border-radius:4px;overflow-wrap:anywhere}
+.rd-match-head{display:flex;justify-content:space-between;gap:10px}
+.rd-match-head small{display:block;color:var(--riot-muted);font-size:.75rem}
+.rd-score{text-align:right}
+.rd-match-stats{display:flex;flex-wrap:wrap;gap:6px 12px;color:var(--riot-muted);font-size:.78rem;margin-top:8px;font-variant-numeric:tabular-nums}
+.rd-chart-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;align-items:center;gap:7px;font-size:.78rem}
+.rd-track{height:8px;background:var(--riot-line);border-radius:3px;overflow:hidden}
+.rd-track span{display:block;height:100%;background:var(--riot-accent)}
+.rd-breakdown li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:.8rem}
+.rd-breakdown li span{color:var(--riot-muted)}
+.rd-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rd-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.rd-small{font-size:.78rem}
+@media(max-width:850px){.rd-split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rd-filters{grid-template-columns:minmax(0,1fr)}.rd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-search{grid-template-columns:minmax(0,1fr)}}

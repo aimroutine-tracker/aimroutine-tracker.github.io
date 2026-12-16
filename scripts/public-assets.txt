@@ -181,3 +181,6 @@ home-before-palette-visual-v8.css
 home-before-palette-aimroutine-arena.svg
 progress-windows-v1.mjs
 progress-windows-v1.css
+riot-demo-core-v1.mjs
+riot-demo-v1.mjs
+riot-demo-v1.css
