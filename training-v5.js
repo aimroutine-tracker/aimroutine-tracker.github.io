@@ -353,10 +353,12 @@ function recommendedPlan(){
  return coachPlan(store.sessions,{rank:$('#rank').value,focus:$('#insight-focus').value,tool,minutes:Number($('#duration').value),breakSeconds:Number($('#break-length').value)});
 }
 function renderCoach(){
- const report=coach(store.sessions,$('#insight-focus').value,$('#insight-tool').value,store.weeklyGoal);
- $('#coach-title').textContent=report.title;$('#coach-message').textContent=report.message;$('#coach-confidence').textContent=report.confidence;
  const rec=recommendedPlan(),en=document.documentElement.lang==='en';
  const t=(fr,english)=>en?english:fr;
+ const titles={baseline:['Construire une base','Build a baseline'],recovery:['Récupération et contrôle','Recovery and control'],control:['Priorité au contrôle','Prioritize control'],consolidate:['Consolider la progression','Consolidate progress'],consistent:['Régularité','Consistency']};
+ $('#coach-title').textContent=t(...titles[rec.reason]);
+ $('#coach-message').textContent=t('Ta recommandation utilise le logiciel et la compétence sélectionnés, sur les 30 derniers jours.','Your recommendation uses the selected app and skill over the past 30 days.');
+ $('#coach-confidence').textContent=rec.delta===null?t('Données insuffisantes','Insufficient data'):t('Tendance indicative','Indicative trend');
  $('#coach-plan-duration').textContent=sessionMinutes(rec.plan)+' min';
  $('#coach-plan-pause').textContent=rec.plan.breakSeconds+' s';
  $('#coach-plan-tool').textContent=rec.plan.exercises[0].tool;
