@@ -656,6 +656,32 @@ test('Progress range keeps the frequency chart and recorded sessions in sync',as
  await expect(page.locator('#v14-source-signin')).toBeHidden();
 });
 
+test('Comparable progress shows only six real scores and follows the scenario and language filters',async ({page})=>{
+ await useVerifiedTestAccount(page);
+ const count=await page.evaluate(()=>{
+  const sessions=Array.from({length:6},(_,i)=>({
+   id:'comparison-'+i,date:new Date(Date.now()-(5-i)*86400000-60000).toISOString(),
+   rank:'silver',focus:'micro',tool:'Aim Lab',scenario:'Microshot',
+   minutes:15,accuracy:60+i*4,feeling:'good',notes:''
+  }));
+  sessions.push({...sessions[5],id:'comparison-other',scenario:'Gridshot',accuracy:99});
+  return window.AIMWeb.mergeData({sessions,presets:[],weeklyGoal:3});
+ });
+ expect(count).toBe(7);
+ await page.goto('/progress.html',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#v14-compare-data')).toBeHidden();
+ await page.locator('#v14-progress-scenario').selectOption({label:'Microshot · Aim Lab'});
+ await expect(page.locator('#v14-p-comparison')).toHaveAttribute('data-comparison','ready');
+ await expect(page.locator('#v14-compare-previous')).toHaveText('64 %');
+ await expect(page.locator('#v14-compare-recent')).toHaveText('76 %');
+ await expect(page.locator('#v14-compare-delta')).toHaveText('+12 pts');
+ await page.locator('[data-switch-lang]').click();
+ await expect(page.locator('#v14-compare-message')).toContainText('Comparing the latest six');
+ await page.locator('#v14-progress-scenario').selectOption({label:'Gridshot · Aim Lab'});
+ await expect(page.locator('#v14-p-comparison')).toHaveAttribute('data-comparison','insufficient');
+ await expect(page.locator('#v14-compare-data')).toBeHidden();
+});
+
 test('V17 honest progress and unchanged authentication forms',async ({page})=>{
  await page.goto('/progress.html',{waitUntil:'domcontentloaded'});
  await expect(page.locator('.r17-progress-wrap .r17-hero')).toBeVisible();

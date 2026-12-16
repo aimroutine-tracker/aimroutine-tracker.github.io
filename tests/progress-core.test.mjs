@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {progressPeriod,progressScenarioOptions,filterProgressSessions} from '../progress-core.mjs';
+import {progressPeriod,progressScenarioOptions,filterProgressSessions,progressComparison} from '../progress-core.mjs';
 
 const now = new Date(2026, 10, 22, 9, 0);
 const session = (daysAgo, hour = 8) => ({
@@ -46,4 +46,33 @@ test('scenario filters keep matching names from different tools separate', () =>
   assert.deepEqual(filterProgressSessions(history,'VALORANT',aimLabOption.value),[]);
   assert.deepEqual(filterProgressSessions(history,'Aim Lab',''),[aimLab,unnamed]);
   assert.deepEqual(filterProgressSessions(history,'',''),history);
+});
+
+test('accuracy comparison requires six scored sessions of the selected scenario and focus',()=>{
+ const rows=Array.from({length:8},(_,i)=>({date:new Date(2026,10,10+i,8).toISOString(),tool:'Aim Lab',scenario:'Microshot',focus:'micro',accuracy:50+i*5}));
+ const scenario=progressScenarioOptions(rows)[0].value;
+ const different={...rows[7],scenario:'Gridshot',accuracy:100};
+ const result=progressComparison([...rows].reverse().concat(different),scenario);
+ assert.equal(result.status,'ready');
+ assert.equal(result.previous,65);
+ assert.equal(result.recent,80);
+ assert.equal(result.delta,15);
+ assert.equal(result.count,8);
+ assert.deepEqual(progressComparison(rows,''),{status:'select'});
+ assert.deepEqual(progressComparison(rows.slice(0,5),scenario),{status:'insufficient',count:5});
+ const missing=rows.slice(0,6).map((s,i)=>i===0?{...s,accuracy:null}:s);
+ assert.deepEqual(progressComparison(missing,scenario),{status:'insufficient',count:5});
+ const mixed=rows.map((s,i)=>i===7?{...s,focus:'tracking'}:s);
+ assert.equal(progressComparison(mixed,scenario).status,'mixed');
+ const otherTool=rows.slice(0,5).concat({...rows[6],tool:'VALORANT'});
+ assert.deepEqual(progressComparison(otherTool,scenario),{status:'insufficient',count:5});
+ const unscored=rows.slice(0,5).concat({...rows[6],accuracy:101});
+ assert.equal(progressComparison(unscored,scenario).status,'insufficient');
+});
+test('accuracy comparison handles unchanged and lower results without inventing a positive trend',()=>{
+ const values=[80,80,80,70,70,70];
+ const rows=values.map((accuracy,i)=>({date:new Date(2026,10,i+1,8).toISOString(),tool:'Aim Lab',scenario:'Microshot',focus:'micro',accuracy}));
+ const scenario=progressScenarioOptions(rows)[0].value;
+ assert.equal(progressComparison(rows,scenario).delta,-10);
+ assert.equal(progressComparison(rows.map(s=>({...s,accuracy:75})),scenario).delta,0);
 });
