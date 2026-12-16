@@ -4,9 +4,9 @@ Bilingual FR/EN presentation on [GitHub Pages](https://aimroutine-tracker.github
 
 ## Current product presentation
 
-[product.html](https://aimroutine-tracker.github.io/product.html) presents the Windows 3.11.0 portable app. It covers the first-launch account options, training routines, weekly reviews, automatic training-history sync, and imported VALORANT matches. Official Riot history synchronization and Riot Sign On require production approval. The website offers no public desktop download.
+[product.html](https://aimroutine-tracker.github.io/product.html) presents Windows 3.12.2 in a video tour, with the older Windows 3.11.0 screenshots explicitly identified as archives. It covers the first-launch account options, training routines, weekly reviews, automatic training-history sync, and imported VALORANT matches. Official Riot history synchronization and Riot Sign On require production approval. The website offers no public desktop download.
 
-The four current WebP captures show the real 3.11.0 app with a fictional profile and demo data. The desktop interface is French and the presentation is available in French and English.
+The four archived WebP captures show the real 3.11.0 app with a fictional profile and demo data. The desktop interface is French and the presentation is available in French and English.
 
 ## Website behavior
 
@@ -124,3 +124,11 @@ Security verification on 6 November 2026: owner-only RLS policies and delete cas
 - Automatic Cloud account and auth code stays untouched, and the existing real exercises, goals and graphs remain operational.
 - Responsive layout at wide desktop, tablet and phone; prefers-reduced-motion supported.
 - CI tests verify four page wiring and disallow shadow persistence.
+
+
+## Current website status — 2026-12-16
+
+- Product video and availability pages identify Windows 3.12.2; the authentic 3.11.0 gallery and detailed release notes retain their historical labels. No public installer has been verified or published.
+- The current web Progression screen compares the earlier three and latest three scores among six recent comparable sessions from one selected tool/scenario and a consistent training focus. No Riot match scores are invented, and no training trend implies causation or in-game rank improvement.
+- Windows/web training history linking already exists (Windows 3.10+). The Windows history and web sessions remain distinct formats; routine editing, favorites and full match analytics are not claimed to be unified.
+- Historical entries below describe prior states and must not be used as evidence that current provider settings or approvals are unchanged. Recheck the latest Auth runbook, live service configuration and Riot developer approval before broad release. Do not expose or paste private keys.

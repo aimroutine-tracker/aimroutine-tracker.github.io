@@ -283,3 +283,26 @@ body.site31.site31-progress .progress-workspace #v14-p-skills-panel .v14-chart-e
   .progress-workspace .progress-overview-head .r17-toolbar { width: 100%; }
   .progress-workspace .ar-progress-filters:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Comparable accuracy: an independent panel outside the three existing charts. */
+body.site31.site31-progress .progress-workspace .progress-comparison {
+  min-width: 0;
+  margin-top: var(--progress-gap);
+  padding: clamp(14px, 2.1vw, 24px) !important;
+  border: 1px solid var(--progress-rule) !important;
+  background: var(--progress-surface) !important;
+}
+.progress-comparison-data:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: var(--progress-gap);
+  margin: 0 0 14px;
+}
+.progress-comparison-data > div { min-width:0; border: 1px solid var(--progress-rule); padding: 12px 14px; }
+.progress-comparison-data dt { color:var(--progress-muted); font-size:13px; overflow-wrap:anywhere; }
+.progress-comparison-data dd { margin: 5px 0 0; color:var(--progress-text); font:800 30px/1.1 var(--ar-display); font-variant-numeric:tabular-nums; }
+.progress-comparison-message { color:var(--progress-text); font-size:14px; margin:0; line-height:1.55; }
+.progress-comparison-caution { color:var(--progress-muted); font-size:12px; line-height:1.5; margin:8px 0 0; }
+@media (max-width: 540px) {
+  .progress-comparison-data:not([hidden]) {grid-template-columns:minmax(0,1fr);}
+}

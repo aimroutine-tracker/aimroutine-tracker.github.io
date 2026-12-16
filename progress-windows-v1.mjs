@@ -135,8 +135,9 @@ function install(){
       }
       context={client:supabase,uid:session.user.id,token:session.access_token,generation:run};
       const c=context;
-      devices=normalizeWindowsProgressDevices(await verifiedRequest(c,{action:'devices'}));
-      if(generation!==run)return;
+      const loadedDevices=normalizeWindowsProgressDevices(await verifiedRequest(c,{action:'devices'}));
+      if(generation!==run||context!==c)return;
+      devices=loadedDevices;
       selected=devices[0]?.id??'';
       if(selected)await page(c,selected,0);
       else state='unlinked';
