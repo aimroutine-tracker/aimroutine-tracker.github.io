@@ -32,3 +32,14 @@
 .rd-small{font-size:.78rem}
 @media(max-width:850px){.rd-split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.rd-filters{grid-template-columns:minmax(0,1fr)}.rd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-search{grid-template-columns:minmax(0,1fr)}}
+
+/* Official artwork remains decorative; names and statistics stay as readable text. */
+.rd-match-identity{display:flex;align-items:center;gap:9px;min-width:0}
+.rd-match-identity>div{min-width:0}
+.rd-portrait{display:block;width:40px;height:40px;flex:none;object-fit:contain;background:var(--riot-surface);border:1px solid var(--riot-line);border-radius:4px}
+.rd-map-art{display:block;width:100%;height:auto;max-height:62px;object-fit:cover;border-radius:3px;margin-bottom:9px}
+.rd-weapon-art{display:block;width:64px;height:24px;object-fit:contain}
+.rd-match-stats{align-items:center}
+.rd-trend-label{display:grid;grid-template-columns:1fr minmax(0,1.1fr);align-items:center;gap:8px;font-size:.8rem;color:var(--riot-muted)}
+.rd-score{flex:none}
+@media(max-width:380px){.rd-portrait{width:32px;height:32px}.rd-match-head{gap:5px}}

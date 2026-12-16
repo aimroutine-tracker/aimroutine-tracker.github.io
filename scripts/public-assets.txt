@@ -184,3 +184,9 @@ progress-windows-v1.css
 riot-demo-core-v1.mjs
 riot-demo-v1.mjs
 riot-demo-v1.css
+riot-agent-jett.webp
+riot-agent-sova.webp
+riot-map-ascent.webp
+riot-map-haven.webp
+riot-weapon-vandal.webp
+riot-weapon-phantom.webp

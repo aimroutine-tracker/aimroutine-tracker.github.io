@@ -1016,3 +1016,22 @@ test('Riot review demo requires consent, keeps opt-ins independent, and clears o
  await expect(page.locator('#rd-consent')).not.toBeChecked();
  await expect(page.locator('#rd-link')).toBeDisabled();
 });
+
+test('Riot demo artwork is local and K/D trend follows the active selection',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();
+ await page.locator('#rd-link').click();
+ await expect(page.locator('#rd-matches .rd-portrait')).toHaveCount(6);
+ await expect(page.locator('#rd-matches .rd-map-art')).toHaveCount(6);
+ await expect(page.locator('#rd-matches .rd-weapon-art')).toHaveCount(6);
+ const sources=await page.locator('#rd-matches img').evaluateAll(imgs=>imgs.map(i=>new URL(i.src).origin===location.origin));
+ expect(sources.every(Boolean)).toBe(true);
+ await page.locator('#rd-trend-metric').selectOption('kd');
+ await expect(page.locator('#rd-trend li')).toHaveCount(6);
+ await expect(page.locator('#rd-trend li').first()).not.toContainText('%');
+ await page.locator('#rd-map').selectOption('Ascent');
+ await expect(page.locator('#rd-trend li')).toHaveCount(3);
+ await page.locator('#rd-unlink').click();
+ await expect(page.locator('#rd-trend-metric')).toHaveValue('hs');
+ await expect(page.locator('#rd-matches img')).toHaveCount(0);
+});
