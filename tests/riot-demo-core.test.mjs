@@ -31,7 +31,7 @@ test('complete ranked catalog is covered by fictional matches',()=>{
  assert.equal(DEMO_MATCHES.length,30);
  for(const key of ['map','agent','weapon'])for(const name of CATALOG[key])assert.ok(filterMatches(DEMO_MATCHES,{[key]:name}).length>0,name);
  assert.ok(CATALOG.weapon.includes('Warden'));assert.ok(CATALOG.agent.includes('Hush'));
- assert.equal(catalogArtwork('weapon','Warden').file,'riot-catalog-warden-v1.webp');
+ assert.equal(catalogArtwork('weapon','Warden').file,'riot-weapon-warden-v2.webp');
  for(const key of ['agent','map','weapon'])for(const name of CATALOG[key])assert.ok(catalogArtwork(key,name));
 });
 
@@ -53,4 +53,18 @@ test('ranked map images are distinct local panoramic files, not tactical atlas c
   return image.file;
  });
  assert.equal(new Set(files).size,7);
+});
+
+test('all main weapons have separate packaged transparent WebP assets',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url));
+ const files=CATALOG.weapon.map(name=>{
+  const art=catalogArtwork('weapon',name);
+  assert.equal(art.file,'riot-weapon-'+name.toLowerCase().replaceAll(' ','-')+'-v2.webp');
+  assert.equal(art.width,384);assert.equal(art.height,144);
+  const bytes=read(art.file);assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.ok(bytes.includes(Buffer.from('ALPH'))||bytes.includes(Buffer.from('VP8L')));
+  assert.ok(read('scripts/public-assets.txt').toString().split(/\r?\n/).includes(art.file));
+  return art.file;
+ });
+ assert.equal(new Set(files).size,21);
 });
