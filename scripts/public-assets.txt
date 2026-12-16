@@ -194,3 +194,4 @@ valorant-catalog-v1.mjs
 riot-catalog-agents-v1.webp
 riot-catalog-maps-v1.webp
 riot-catalog-arsenal-v1.webp
+riot-catalog-warden-v1.webp

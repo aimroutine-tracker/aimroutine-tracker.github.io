@@ -1047,7 +1047,8 @@ test('ranked catalog has all filters and paginated matches',async({page})=>{
  await page.locator('#rd-agent').selectOption('Hush');await expect(page.locator('#rd-matches li')).toHaveCount(1);
  await page.locator('#rd-agent').selectOption('');await page.locator('#rd-weapon').selectOption('Warden');
  await expect(page.locator('#rd-matches li')).toHaveCount(1);
- await expect(page.locator('#rd-matches .rd-art-missing')).toContainText('Warden');
+ await expect(page.locator('#rd-matches .rd-weapon-art .rd-sprite')).toHaveCSS('background-image',/riot-catalog-warden-v1\.webp/);
+ await expect(page.locator('#rd-matches .rd-art-missing')).toHaveCount(0);
 });
 
 test('shared motion is loaded on all main pages and animates Riot chart fills',async({page})=>{

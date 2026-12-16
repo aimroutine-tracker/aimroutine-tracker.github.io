@@ -6,6 +6,7 @@ export const CATALOG=Object.freeze({map:RANKED_ROTATION.maps,agent:AGENTS,weapon
 const atlas={agent:{file:'riot-catalog-agents-v1.webp',cols:6,rows:5},map:{file:'riot-catalog-maps-v1.webp',cols:5,rows:2},weapon:{file:'riot-catalog-arsenal-v1.webp',cols:5,rows:5}};
 export function catalogArtwork(kind,name){
  const a=atlas[kind],index=CATALOG[kind]?.indexOf(name)??-1;
- if(!a||index<0||kind==='weapon'&&name==='Warden')return null;
+ if(!a||index<0)return null;
+ if(kind==='weapon'&&name==='Warden')return {file:'riot-catalog-warden-v1.webp',size:'100% 100%',position:'50% 50%'};
  return {file:a.file,size:(a.cols*100)+'% '+(a.rows*100)+'%',position:(index%a.cols/(a.cols-1)*100)+'% '+(Math.floor(index/a.cols)/(a.rows-1)*100)+'%'};
 }

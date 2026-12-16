@@ -1,6 +1,6 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
 import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from './riot-demo-core-v1.mjs?v=2';
-import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs';
+import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs?v=2';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
 if(root){
@@ -13,7 +13,7 @@ if(root){
  const filters=['map','agent','weapon'];
  const names={map:()=>tr('Toutes les cartes','All maps'),agent:()=>tr('Tous les agents','All agents'),weapon:()=>tr('Toutes les armes','All weapons')};
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-// Optimized local artwork from Riot official website. Warden has a text fallback.
+// Optimized local artwork from Riot official website and VALORANT Wiki.
  const picture=(kind,name,cls)=>{
   const src=catalogArtwork(kind,name);
   const wrap=el('span',undefined,cls+' rd-catalog-art');wrap.setAttribute('aria-hidden','true');

@@ -31,8 +31,8 @@ test('complete ranked catalog is covered by fictional matches',()=>{
  assert.equal(DEMO_MATCHES.length,30);
  for(const key of ['map','agent','weapon'])for(const name of CATALOG[key])assert.ok(filterMatches(DEMO_MATCHES,{[key]:name}).length>0,name);
  assert.ok(CATALOG.weapon.includes('Warden'));assert.ok(CATALOG.agent.includes('Hush'));
- assert.equal(catalogArtwork('weapon','Warden'),null);
- for(const key of ['agent','map'])for(const name of CATALOG[key])assert.ok(catalogArtwork(key,name));
+ assert.equal(catalogArtwork('weapon','Warden').file,'riot-catalog-warden-v1.webp');
+ for(const key of ['agent','map','weapon'])for(const name of CATALOG[key])assert.ok(catalogArtwork(key,name));
 });
 
 test('all public pages use the same revised shared motion module',()=>{
