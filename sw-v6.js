@@ -1,10 +1,11 @@
 /* AimRoutine offline shell — V7 cache refresh fix.
    All same-origin static assets are network-first to stop stale CSS from persisting
    across deployments. Offline fallback allows a guest preview, but saving now requires a verified account. */
-const CACHE='aimroutine-v12-windows-auth-palette1-home-restore';
+const CACHE='aimroutine-v13-windows-progress';
 const BASE=new URL(self.registration.scope);
 const OFFLINE=[
  './','./index.html','./training.html','./account.html','./product.html','./releases.html',
+ './progress-windows-v1.mjs','./progress-windows-v1.css',
  './training.css','./training-v5.css','./training-v6.css','./progress-v15.css','./account-v7.css','./windows-sync-v1.css',
  './training-v5.js','./training-v6.js','./training-core-v5.mjs','./training-v6-core.mjs',
  './training-entry-v7.mjs','./cloud-core-v7.mjs','./cloud-sync-v7.mjs',
