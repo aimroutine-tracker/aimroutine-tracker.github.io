@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="site-official-v16.css?v=1&amp;palette=1">
 <script src="site.js?v=9" defer></script><script src="site-quality-v34.js?v=2" defer></script>
 <script src="site-future-v13.js?v=1" defer></script><script src="site-v14-gallery.js?v=2&amp;palette=1" defer></script>
-<script src="pwa-v6.js?v=1" defer></script><script type="module" src="progress-v14.mjs?v=5"></script><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+<script src="pwa-v6.js?v=1" defer></script><script type="module" src="progress-v14.mjs?v=6"></script><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="stylesheet" href="site-rebuild-v17.css?v=1&amp;palette=1">
 <link rel="stylesheet" href="site-interface-v18.css?v=1&amp;palette=1">
 <link rel="stylesheet" href="site-interface-v19.css?v=1&amp;palette=1">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="site-valorant-ui.css?v=2&amp;palette=1">
 <link rel="stylesheet" href="site-valorant-theme.css?v=3&amp;palette=1">
 <link rel="stylesheet" href="site-v22.css?v=5&amp;palette=1">
-<link rel="stylesheet" href="progress-v15.css?v=2&amp;palette=1">
+<link rel="stylesheet" href="progress-v15.css?v=3&amp;palette=1">
 </head>
 <body class="site31 site31-progress site-valorant r17">
 <a class="site31-skip" href="#main"><span class="fr">Aller au contenu</span><span class="en">Skip to content</span></a>
@@ -113,6 +113,16 @@
     <div class="progress-distribution" id="v14-p-distribution"></div>
   </section>
 </div>
+<section class="v14-panel progress-comparison" id="v14-p-comparison" aria-labelledby="progress-comparison-title" data-comparison="select">
+  <header class="progress-panel-head"><h2 id="progress-comparison-title"><span class="fr">Évolution sur un même exercice</span><span class="en">Progress on the same exercise</span></h2><p><span class="fr">Moyenne des 3 premières et des 3 dernières séances parmi les 6 résultats les plus récents.</span><span class="en">Average of the earlier 3 and the latest 3 sessions among your 6 most recent scores.</span></p></header>
+  <dl class="progress-comparison-data" id="v14-compare-data" hidden>
+    <div><dt><span class="fr">Moyenne précédente</span><span class="en">Earlier average</span></dt><dd id="v14-compare-previous">—</dd></div>
+    <div><dt><span class="fr">Moyenne récente</span><span class="en">Recent average</span></dt><dd id="v14-compare-recent">—</dd></div>
+    <div><dt><span class="fr">Écart de précision</span><span class="en">Accuracy change</span></dt><dd id="v14-compare-delta">—</dd></div>
+  </dl>
+  <p id="v14-compare-message" role="status" class="progress-comparison-message"><span class="fr">Sélectionne un scénario nommé pour comparer des résultats équivalents.</span><span class="en">Select a named scenario to compare like-for-like scores.</span></p>
+  <p class="progress-comparison-caution"><span class="fr">Tendance indicative de ton entraînement, pas une mesure du K/D ou du pourcentage de headshots en partie.</span><span class="en">An indicative training trend, not a measure of in-match K/D or headshot percentage.</span></p>
+</section>
 <div class="v14-progress-secondary r17-secondary-grid">
   <section class="v14-panel" id="v14-p-recent-panel" aria-labelledby="progress-recent-title">
     <header class="progress-panel-head"><h2 id="progress-recent-title"><span class="fr">Séances récentes</span><span class="en">Recent sessions</span></h2><p><span class="fr">Dernières séances de la sélection</span><span class="en">Latest sessions in this selection</span></p></header>
