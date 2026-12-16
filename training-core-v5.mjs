@@ -131,6 +131,48 @@ export function coach(sessions,focus,tool,weeklyGoal=3,now=new Date()){
   if(delta>=3)return {title:'Consolider la progression',message:'Sur le même scénario, tes deux dernières précisions progressent de '+delta.toFixed(1)+' points.'+caution,confidence:'Tendance indicative',focus};
   return {title:'Régularité',message:'La précision varie de moins de 3 points sur le même scénario. Vise '+weeklyGoal+' séances par semaine.'+caution,confidence:'Tendance indicative',focus};
 }
+// Conservative session planning: a recommendation is not a diagnosis of a mechanical weakness.
+export function coachPlan(sessions,{rank,focus,tool,minutes=25,breakSeconds=30,now=new Date()}={}){
+ if(!Object.hasOwn(RANK,rank)||!Object.hasOwn(FOCUS,focus)||!TOOLS.includes(tool))throw Error('Choix de routine invalide');
+ const limit=now.getTime(),since=limit-30*86400000;
+ const seen=new Set(),recent=[];
+ for(const s of sessions){
+  if(!validSession(s)||seen.has(s.id)||s.focus!==focus||s.tool!==tool)continue;
+  const time=Date.parse(s.date);
+  if(time<since||time>limit)continue;
+  seen.add(s.id);recent.push(s);
+ }
+ recent.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.id.localeCompare(b.id));
+ const durations=[10,15,20,25,35,45];
+ const preferred=Number(minutes);
+ const budget=durations.filter(n=>n<=(Number.isFinite(preferred)?preferred:25)).at(-1)??10;
+ const groups=new Map();
+ for(const s of recent){
+  const scenario=typeof s.scenario==='string'?s.scenario.trim():'';
+  if(s.accuracy===null||!scenario)continue;
+  if(!groups.has(scenario))groups.set(scenario,[]);
+  groups.get(scenario).push(s);
+ }
+ const eligible=[...groups.entries()].filter(([,xs])=>xs.length>=4)
+  .sort((a,b)=>Date.parse(b[1].at(-1).date)-Date.parse(a[1].at(-1).date)||b[1].length-a[1].length||a[0].localeCompare(b[0]));
+ const [scenario,xs]=eligible[0]??[null,[]];
+ const mean=arr=>arr.reduce((sum,s)=>sum+s.accuracy,0)/arr.length;
+ const delta=xs.length>=4?mean(xs.slice(-2))-mean(xs.slice(-4,-2)):null;
+ const last=recent.slice(-3);
+ const hard=last.filter(s=>s.feeling==='hard').length;
+ let reason='baseline',duration=Math.min(budget,15),pause=Number(breakSeconds);
+ if(![0,15,30,60,90].includes(pause))pause=30;
+ if(hard>=2){reason='recovery';duration=Math.min(budget,15);pause=Math.max(60,pause);}
+ else if(delta!==null&&delta<=-3){reason='control';duration=Math.min(budget,20);pause=Math.max(30,pause);}
+ else if(delta!==null&&delta>=3){reason='consolidate';duration=budget;}
+ else if(delta!==null){reason='consistent';duration=Math.min(budget,25);}
+ const plan=createRoutine(rank,focus,tool,duration,pause);
+ // Preserve a known scenario when it matches the built-in catalog; custom names are never fabricated.
+ const match=CATALOG.find(x=>x.tool===tool&&x.focus===focus&&x.name===scenario);
+ if(match){plan.exercises[0]={...plan.exercises[0],name:match.name,tip:match.tip};}
+ return {plan,reason,scenario,delta,count:recent.length,comparableCount:xs.length,hardCount:hard};
+}
+
 export function exportPayload(store){
   return {format:'aimroutine-web-v2',exportedAt:new Date().toISOString(),sessions:store.sessions,presets:store.presets,weeklyGoal:store.weeklyGoal};
 }

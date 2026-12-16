@@ -11,6 +11,7 @@ for(const [fr,english] of [
  ["Mode aperçu sans sauvegarde · Connecte-toi pour enregistrer tes résultats.","Preview mode · Sign in to save your results."],
  ["Synchronisation automatique de la progression…","Syncing your progress automatically…"]
 ])dictionary.set(fr,english);
+for(const [fr,en] of [["Construire un historique comparable","Build a comparable history"],["Données insuffisantes","Insufficient data"],["Tendance indicative","Indicative trend"],["Priorité au contrôle","Prioritize control"],["Consolider la progression","Consolidate progress"],["Prépare une séance courte, note ton ressenti, puis répète plusieurs fois les mêmes exercices.","Prepare a short session, record how it felt, then repeat the same exercises."],["Enregistre au moins quatre précisions avec le même logiciel et le même scénario nommé. Des exercices différents ne permettent pas de conclure.","Record at least four accuracy scores for the same app and named scenario. Different exercises cannot support a conclusion."]])dictionary.set(fr,en);
 const cloudErrorTranslations=[
  ["Cloud indisponible · Tes données de compte restent en cache et seront synchronisées : ","Cloud unavailable · Your account data is cached and will sync later: "],
  ["Connexion non vérifiée · Aucune nouvelle sauvegarde : ","Sign-in could not be verified · No new data saved: "],
@@ -19,6 +20,11 @@ const cloudErrorTranslations=[
 function lookup(phrase){
   const exact=dictionary.get(phrase);
   if(exact)return exact;
+  let coachMatch=phrase.match(/^Sur le même scénario, tes deux dernières précisions (baissent|progressent) de ([\d.]+) points\.( Privilégie le contrôle avant la vitesse\.)? Cette tendance reste indicative : conserve une difficulté et des réglages similaires\.$/);
+  if(coachMatch)return 'On the same scenario, your two latest accuracy scores '+(coachMatch[1]==='baissent'?'decreased':'improved')+' by '+coachMatch[2]+' points.'+(coachMatch[3]?' Prioritize control before speed.':'')+' This trend is indicative: keep difficulty and settings consistent.';
+  coachMatch=phrase.match(/^La précision varie de moins de 3 points sur le même scénario\. Vise (\d+) séances par semaine\. Cette tendance reste indicative : conserve une difficulté et des réglages similaires\.$/);
+  if(coachMatch)return 'Accuracy changes by less than 3 points on the same scenario. Aim for '+coachMatch[1]+' sessions per week. This trend is indicative: keep difficulty and settings consistent.';
+
   for(const [fr,english] of cloudErrorTranslations)if(phrase.startsWith(fr))return english+phrase.slice(fr.length);
   let match=phrase.match(/^(\d+) jours · (.+)$/);
   if(match)return match[1]+' days · '+match[2];
