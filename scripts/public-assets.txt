@@ -179,3 +179,5 @@ home-before-palette-styles.css
 home-before-palette-v5.css
 home-before-palette-visual-v8.css
 home-before-palette-aimroutine-arena.svg
+progress-windows-v1.mjs
+progress-windows-v1.css

@@ -1,0 +1,35 @@
+/* Read-only Windows results, visually separated from the web totals. */
+body.site31.site31-progress .progress-workspace .progress-windows-panel {
+  min-width:0;margin-top:var(--progress-gap);padding:clamp(14px,2.1vw,24px)!important;
+  border:1px solid var(--progress-rule)!important;background:var(--progress-surface)!important;
+}
+.progress-windows-panel .progress-windows-actions,.progress-windows-controls,.progress-windows-pagination {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;
+}
+.progress-windows-panel .progress-windows-actions {justify-content:space-between}
+.progress-windows-status,.progress-windows-summary {color:var(--progress-muted);font-size:13px;line-height:1.55;margin:5px 0}
+.progress-windows-panel button,.progress-windows-panel select {
+  font:inherit;min-height:44px;color:var(--progress-text);background:var(--progress-page);
+  border:1px solid var(--progress-rule);border-radius:0;padding:8px 12px;max-width:100%;
+}
+.progress-windows-panel button:not(:disabled) {cursor:pointer}
+.progress-windows-panel button:disabled {opacity:.55}
+.progress-windows-panel button:not(:disabled):hover {border-color:var(--progress-soft)}
+.progress-windows-controls {margin-block:12px}
+.progress-windows-controls label {color:var(--progress-muted);font-size:13px}
+.progress-windows-controls select {flex:1;min-width:0}
+.progress-windows-results {
+  list-style:none;padding:0;margin:12px 0;max-height:420px;overflow:auto;overscroll-behavior:contain;
+}
+.progress-windows-results li {display:flex;justify-content:space-between;align-items:flex-start;gap:10px 24px;padding:12px 3px;border-top:1px solid var(--progress-rule);overflow-wrap:anywhere}
+.progress-windows-results li>div {display:grid;min-width:0;gap:4px}
+.progress-windows-results li>div:last-child {text-align:right}
+.progress-windows-results strong {color:var(--progress-text);font-size:14px}
+.progress-windows-results small {color:var(--progress-muted);font-size:12px}
+.progress-windows-pagination {justify-content:flex-end}
+@media(max-width:480px){
+  .progress-windows-controls {align-items:stretch}
+  .progress-windows-controls label,.progress-windows-controls select {width:100%;flex-basis:100%}
+  .progress-windows-results li {flex-wrap:wrap}
+  .progress-windows-results li>div:last-child {text-align:left}
+}

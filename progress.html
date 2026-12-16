@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="site-valorant-theme.css?v=3&amp;palette=1">
 <link rel="stylesheet" href="site-v22.css?v=5&amp;palette=1">
 <link rel="stylesheet" href="progress-v15.css?v=3&amp;palette=1">
+<link rel="stylesheet" href="progress-windows-v1.css?v=1">
 </head>
 <body class="site31 site31-progress site-valorant r17">
 <a class="site31-skip" href="#main"><span class="fr">Aller au contenu</span><span class="en">Skip to content</span></a>
@@ -142,6 +143,28 @@
     <a class="progress-text-action" href="training.html#panel-dashboard"><span class="fr">Modifier mon objectif</span><span class="en">Edit my goal</span> <span class="ar-ui-icon ar-ui-icon--arrow-right" aria-hidden="true"></span></a>
   </section>
 </div>
+<section class="v14-panel progress-windows-panel" id="progress-windows" aria-labelledby="progress-windows-title">
+  <header class="progress-panel-head"><h2 id="progress-windows-title"><span class="fr">Mes résultats Windows</span><span class="en">My Windows results</span></h2>
+  <p><span class="fr">Les exercices synchronisés depuis le logiciel sont affichés séparément des séances Web. Les filtres Web et l'objectif hebdomadaire ci-dessus ne s'appliquent pas ici.</span><span class="en">Synced desktop exercises are shown separately from web sessions. The web filters and weekly goal above do not apply here.</span></p></header>
+  <div class="progress-windows-actions">
+    <p id="progress-windows-status" class="progress-windows-status" role="status"><span class="fr">Connecte-toi pour consulter tes résultats Windows.</span><span class="en">Sign in to view your Windows results.</span></p>
+    <a class="progress-text-action" id="progress-windows-signin" href="account.html#auth-panel"><span class="fr">Se connecter</span><span class="en">Sign in</span></a>
+    <button type="button" id="progress-windows-load" hidden><span class="fr">Charger / actualiser</span><span class="en">Load / refresh</span></button>
+  </div>
+  <div class="progress-windows-controls" id="progress-windows-controls" hidden>
+    <label for="progress-windows-device"><span class="fr">Appareil Windows</span><span class="en">Windows device</span></label>
+    <select id="progress-windows-device"></select>
+  </div>
+  <div id="progress-windows-data" hidden>
+    <p class="progress-windows-summary" id="progress-windows-summary"></p>
+    <ul class="progress-windows-results" id="progress-windows-results"></ul>
+    <div class="progress-windows-pagination">
+      <button id="progress-windows-prev" type="button"><span class="fr">Page précédente</span><span class="en">Previous page</span></button>
+      <button id="progress-windows-next" type="button"><span class="fr">Page suivante</span><span class="en">Next page</span></button>
+    </div>
+  </div>
+  <a class="progress-text-action" href="account.html#windows-sync"><span class="fr">Gérer mes appareils Windows</span><span class="en">Manage my Windows devices</span> <span class="ar-ui-icon ar-ui-icon--arrow-right" aria-hidden="true"></span></a>
+</section>
 <div class="progress-note">
   <p><span class="fr">La précision moyenne de scénarios différents ne mesure pas ton niveau VALORANT. Pour comparer tes résultats, rejoue le même scénario.</span><span class="en">Average accuracy across different scenarios does not measure your VALORANT rank. Repeat the same scenario to compare results.</span></p>
   <a class="progress-text-action" href="training.html#panel-builder"><span class="fr">Lancer une routine ciblée</span><span class="en">Start a focused routine</span> <span class="ar-ui-icon ar-ui-icon--arrow-right" aria-hidden="true"></span></a>
@@ -174,4 +197,5 @@
 <script defer src="site-interface-v18.js?v=2"></script>
 <script type="module" src="site-interface-v19.mjs?v=1"></script>
 <script type="module" src="site-reference-v20.mjs?v=1&amp;palette=1"></script>
+<script type="module" src="progress-windows-v1.mjs?v=1"></script>
 </body></html>

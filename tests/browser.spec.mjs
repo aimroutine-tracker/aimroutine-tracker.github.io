@@ -618,6 +618,39 @@ test('V17 training five days and skill choices prepare the actual routine builde
  await expect(page.locator('#tool')).toHaveValue('Aim Lab');
  expect(await page.evaluate(()=>window.AIMWeb.getPlan().focus)).toBe('tracking');
 });
+test('Windows results on Progression stay separate from the web totals and paginate by device',async ({page})=>{
+ await page.goto('/progress.html',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#progress-windows-signin')).toBeVisible();
+ await expect(page.locator('#progress-windows-results li')).toHaveCount(0);
+ await page.route('**/cloud-client-v7.mjs*',route=>route.fulfill({status:200,contentType:'application/javascript',body:
+  "const uid='11111111-1111-4111-8111-111111111111';\n"+
+  "const a='a5c2d5f5-91be-4c57-9d3c-b2a3e45dc6c8',b='0401980e-fea9-4531-8f39-27c72616ca5b';\n"+
+  "const row=(i,name)=>({id:'id-'+i,date:'2026-12-16',software:'Aim Lab',exercise:name,durationSeconds:60,accuracy:i===0?0:80,score:null});\n"+
+  "export const supabase={auth:{getSession:async()=>({data:{session:{user:{id:uid},access_token:'test-token'}}}),getUser:async()=>({data:{user:{id:uid}}})},"+
+  "from(){return {select(){return {order(){return {range:async()=>({data:[],error:null})}},eq(){return {maybeSingle:async()=>({data:null,error:null})}}}},upsert:async()=>({error:null}),update(){return {eq(){return {eq:async()=>({error:null})}}}}}}, "+
+  "functions:{invoke:async(name,{body})=>({data:body.action==='devices'?{devices:[{id:a,resultCount:51},{id:b,resultCount:1}]}:body.id===b?{results:[row(0,'Other device')],nextOffset:null}:body.offset===0?{results:Array.from({length:50},(_,i)=>row(i,'Microshot')),nextOffset:50}:{results:[row(50,'Last result')],nextOffset:null}})}};"
+ }));
+ await page.evaluate(()=>localStorage.setItem('sb-lmzswtzboobpokumxzhy-auth-token','test-token'));
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('#progress-windows-load').click();
+ await expect(page.locator('#progress-windows-results li')).toHaveCount(50);
+ await expect(page.locator('#progress-windows-results li').first()).toContainText('0 %');
+ await expect(page.locator('#v14-p-sessions')).toHaveText('0');
+ await page.locator('#progress-windows-next').click();
+ await expect(page.locator('#progress-windows-results li')).toHaveCount(1);
+ await expect(page.locator('#progress-windows-results')).toContainText('Last result');
+ await expect(page.locator('#progress-windows-next')).toBeDisabled();
+ await page.locator('#progress-windows-device').selectOption({index:1});
+ await expect(page.locator('#progress-windows-results')).toContainText('Other device');
+ await expect(page.locator('#progress-windows-prev')).toBeDisabled();
+ await page.evaluate(()=>{
+  localStorage.removeItem('sb-lmzswtzboobpokumxzhy-auth-token');
+  dispatchEvent(new StorageEvent('storage',{key:'sb-lmzswtzboobpokumxzhy-auth-token'}));
+ });
+ await expect(page.locator('#progress-windows-results li')).toHaveCount(0);
+ await expect(page.locator('#progress-windows-signin')).toBeVisible();
+});
+
 test('Progress range keeps the frequency chart and recorded sessions in sync',async ({page})=>{
  await useVerifiedTestAccount(page);
  const imported=await page.evaluate(()=>{
