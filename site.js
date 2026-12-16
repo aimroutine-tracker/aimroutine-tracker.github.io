@@ -100,3 +100,51 @@
   const initial=tabs.findIndex(x=>x.getAttribute('aria-selected')==='true');
   activate(initial<0?0:initial,false);
 })();
+
+/* Shared progressive motion for audited statistic/progress fills. Values and layout remain page-owned. */
+(()=>{
+ if(window.__aimBarMotion)return;window.__aimBarMotion=true;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const horizontal=['.rd-track > span','.ar-progress-frequency-track > span','.progress-distribution-track > span','#v14-p-goalbar','#weekly-meter-bar','.ar5-meter > span','.r17-meter > span','[data-r17-meter]','[data-r17-week-meter]','[data-v15-week-meter]','.ti-progress-track > i','#ti-tour-progress-fill','[data-v16-tour-progress]'].join(',');
+ const vertical='.ar10-flow__bars > i',selector=horizontal+','+vertical;
+ const known=new WeakMap(),running=new Map();let observer;
+ function stop(el){const a=running.get(el);if(a){a.cancel();running.delete(el)}}
+ function play(el,frames,duration=850){
+  if(reduce.matches||!el.isConnected||typeof el.animate!=='function')return;
+  stop(el);const a=el.animate(frames,{duration,easing:'cubic-bezier(.22,1,.36,1)'});
+  running.set(el,a);a.onfinish=a.oncancel=()=>{if(running.get(el)===a)running.delete(el)};
+ }
+ function visible(el){return !!(el.getClientRects().length&&el.getBoundingClientRect().width>0)}
+ function reveal(el){
+  const k=known.get(el);if(!k||k.shown||!visible(el))return;
+  k.shown=true;observer?.unobserve(el);
+  const vert=el.matches(vertical);
+  play(el,[{transform:vert?'scaleY(0)':'scaleX(0)',transformOrigin:vert?'50% 100%':'0 50%'},{transform:vert?'scaleY(1)':'scaleX(1)',transformOrigin:vert?'50% 100%':'0 50%'}]);
+ }
+ if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)reveal(entry.target)},{threshold:0.01});
+ function register(el){
+  if(!el.matches?.(selector))return;
+  let k=known.get(el);const width=el.style.width;
+  if(!k){k={shown:false,width};known.set(el,k);if(observer)observer.observe(el);else reveal(el);return}
+  if(width===k.width)return;
+  const before=k.width;k.width=width;
+  if(!k.shown){const r=el.getBoundingClientRect();if(!observer||r.bottom>=0&&r.top<=innerHeight&&r.right>=0&&r.left<=innerWidth)reveal(el);return}
+  if(!visible(el)||reduce.matches||!(/^\d+(?:\.\d+)?%$/).test(before)||!(/^\d+(?:\.\d+)?%$/).test(width))return;
+  play(el,[{width:before},{width}],650);
+ }
+ function scan(node){if(node.nodeType!==1)return;register(node);for(const el of node.querySelectorAll(selector))register(el)}
+ function start(){
+  scan(document.documentElement);
+  new MutationObserver(records=>{
+   for(const m of records){
+    if(m.type==='childList'){
+     for(const node of m.addedNodes)scan(node);
+     for(const node of m.removedNodes){if(node.nodeType!==1)continue;for(const el of [node,...node.querySelectorAll(selector)])if(!el.isConnected){observer?.unobserve(el);stop(el);known.delete(el)}}
+    }else if(m.target.matches(selector))register(m.target);
+   }
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+  reduce.addEventListener?.('change',()=>{if(reduce.matches)for(const el of [...running.keys()])stop(el)});
+  window.addEventListener('pagehide',()=>{for(const el of [...running.keys()])stop(el)});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();

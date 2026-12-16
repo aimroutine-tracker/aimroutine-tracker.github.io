@@ -996,11 +996,11 @@ test('Riot review demo requires consent, keeps opt-ins independent, and clears o
  await expect(page.locator('#rd-workspace')).toBeHidden();
  await page.locator('#rd-consent').check();
  await page.locator('#rd-link').click();
- await expect(page.locator('#rd-matches li')).toHaveCount(6);
+ await expect(page.locator('#rd-matches li')).toHaveCount(8);
  await expect(page.locator('#rd-public')).not.toBeChecked();
  await expect(page.locator('#rd-aggregate')).not.toBeChecked();
- await page.locator('#rd-map').selectOption('Ascent');
- await expect(page.locator('#rd-matches li')).toHaveCount(3);
+ await page.locator('#rd-map').selectOption('Abyss');
+ await expect(page.locator('#rd-matches li')).toHaveCount(5);
  await page.locator('#rd-query').fill('Demo#AIM');
  await page.locator('#rd-search').click();
  await expect(page.locator('#rd-profile-result')).not.toContainText('K/D');
@@ -1021,17 +1021,49 @@ test('Riot demo artwork is local and K/D trend follows the active selection',asy
  await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
  await page.locator('#rd-consent').check();
  await page.locator('#rd-link').click();
- await expect(page.locator('#rd-matches .rd-portrait')).toHaveCount(6);
- await expect(page.locator('#rd-matches .rd-map-art')).toHaveCount(6);
- await expect(page.locator('#rd-matches .rd-weapon-art')).toHaveCount(6);
- const sources=await page.locator('#rd-matches img').evaluateAll(imgs=>imgs.map(i=>new URL(i.src).origin===location.origin));
- expect(sources.every(Boolean)).toBe(true);
+ await expect(page.locator('#rd-matches .rd-portrait')).toHaveCount(8);
+ await expect(page.locator('#rd-matches .rd-map-art')).toHaveCount(8);
+ await expect(page.locator('#rd-matches .rd-weapon-art')).toHaveCount(8);
+ const sources=await page.locator('#rd-matches .rd-sprite').evaluateAll(xs=>xs.map(i=>i.style.backgroundImage));
+ expect(sources.length).toBeGreaterThan(0);expect(sources.every(s=>s.includes('riot-catalog-')&&!s.includes('http'))).toBe(true);
  await page.locator('#rd-trend-metric').selectOption('kd');
- await expect(page.locator('#rd-trend li')).toHaveCount(6);
+ await expect(page.locator('#rd-trend li')).toHaveCount(8);
  await expect(page.locator('#rd-trend li').first()).not.toContainText('%');
- await page.locator('#rd-map').selectOption('Ascent');
- await expect(page.locator('#rd-trend li')).toHaveCount(3);
+ await page.locator('#rd-map').selectOption('Abyss');
+ await expect(page.locator('#rd-trend li')).toHaveCount(5);
  await page.locator('#rd-unlink').click();
  await expect(page.locator('#rd-trend-metric')).toHaveValue('hs');
- await expect(page.locator('#rd-matches img')).toHaveCount(0);
+ await expect(page.locator('#rd-matches .rd-catalog-art')).toHaveCount(0);
+});
+
+test('ranked catalog has all filters and paginated matches',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ await expect(page.locator('#rd-map option')).toHaveCount(8);
+ await expect(page.locator('#rd-agent option')).toHaveCount(31);
+ await expect(page.locator('#rd-weapon option')).toHaveCount(22);
+ await expect(page.locator('#rd-count')).toContainText('30');
+ await page.locator('#rd-next').click();await expect(page.locator('#rd-page')).toContainText('2 / 4');
+ await page.locator('#rd-agent').selectOption('Hush');await expect(page.locator('#rd-matches li')).toHaveCount(1);
+ await page.locator('#rd-agent').selectOption('');await page.locator('#rd-weapon').selectOption('Warden');
+ await expect(page.locator('#rd-matches li')).toHaveCount(1);
+ await expect(page.locator('#rd-matches .rd-weapon-art .rd-sprite')).toHaveCSS('background-image',/riot-catalog-warden-v1\.webp/);
+ await expect(page.locator('#rd-matches .rd-art-missing')).toHaveCount(0);
+});
+
+test('shared motion is loaded on all main pages and animates Riot chart fills',async({page})=>{
+ for(const path of ['index.html','training.html','progress.html','riot-integration.html']){
+  await page.goto('/'+path,{waitUntil:'domcontentloaded'});
+  await expect.poll(()=>page.evaluate(()=>window.__aimBarMotion===true)).toBe(true);
+ }
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ await page.locator('#rd-trend').scrollIntoViewIfNeeded();
+ await page.locator('#rd-trend-metric').selectOption('kd');
+ await page.locator('#rd-trend').scrollIntoViewIfNeeded();
+ const active=()=>page.locator('#rd-trend .rd-track > span').evaluateAll(xs=>xs.some(x=>x.getAnimations().some(a=>a.playState==='running'&&a.effect?.getKeyframes().some(k=>k.transform==='scaleX(0)'))));
+ await expect.poll(active,{timeout:2000,intervals:[20,40,80]}).toBe(true);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.locator('#rd-trend-metric').selectOption('hs');
+ await expect.poll(active).toBe(false);
 });

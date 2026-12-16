@@ -1,43 +1,43 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
-import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from './riot-demo-core-v1.mjs';
+import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from './riot-demo-core-v1.mjs?v=2';
+import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs?v=2';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
 if(root){
  const tr=(fr,en)=>document.documentElement.lang==='en'?en:fr;
  const format=(n,d=1,suffix='')=>n===null?'—':new Intl.NumberFormat(tr('fr-FR','en-GB'),{maximumFractionDigits:d,minimumFractionDigits:d}).format(n)+suffix;
- const state={linked:false,public:false,aggregate:false,query:''};
+ const state={linked:false,public:false,aggregate:false,query:'',page:0};
+ const PAGE_SIZE=8;
  const status=$('rd-status'),consent=$('rd-consent'),link=$('rd-link'),workspace=$('rd-workspace');
  const publicBox=$('rd-public'),aggregateBox=$('rd-aggregate'),query=$('rd-query');
  const filters=['map','agent','weapon'];
  const names={map:()=>tr('Toutes les cartes','All maps'),agent:()=>tr('Tous les agents','All agents'),weapon:()=>tr('Toutes les armes','All weapons')};
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-// Static asset identities from Riot Public Content Catalog 08.09 (no API calls).
- const artwork=Object.freeze({
-  Jett:['riot-agent-jett.webp',144,144],Sova:['riot-agent-sova.webp',144,144],
-  Ascent:['riot-map-ascent.webp',440,96],Haven:['riot-map-haven.webp',440,96],
-  Vandal:['riot-weapon-vandal.webp',240,71],Phantom:['riot-weapon-phantom.webp',240,54]
- });
- const picture=(name,cls)=>{
-  const src=artwork[name];if(!src)return null;
-  const img=el('img',undefined,cls);img.src=src[0];img.width=src[1];img.height=src[2];img.alt='';img.loading='lazy';img.decoding='async';
-  return img;
+// Optimized local artwork from Riot official website and VALORANT Wiki.
+ const picture=(kind,name,cls)=>{
+  const src=catalogArtwork(kind,name);
+  const wrap=el('span',undefined,cls+' rd-catalog-art');wrap.setAttribute('aria-hidden','true');
+  if(!src){wrap.classList.add('rd-art-missing');wrap.textContent=name;return wrap;}
+  const sprite=el('span',undefined,'rd-sprite');
+  sprite.style.backgroundImage='url("'+src.file+'")';sprite.style.backgroundSize=src.size;sprite.style.backgroundPosition=src.position;
+  wrap.append(sprite);return wrap;
  };
  for(const key of filters){
   const field=$('rd-'+key);
-  for(const name of [...new Set(DEMO_MATCHES.map(m=>m[key]))].sort())field.append(new Option(name,name));
+  for(const name of CATALOG[key])field.append(new Option(name,name));
  }
  function metrics(container,m){
-  const specs=[['K/D',format(m.kd,2)],['HS %',format(m.hs,1,' %')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],['Win rate',format(m.winRate,1,' %')]];
+  const specs=[['K/D',format(m.kd,2)],['HS %',format(m.hs,1,' %')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,' %')]];
   container.replaceChildren(...specs.map(([label,value])=>{const box=el('div',undefined,'rd-metric');box.append(el('dt',label),el('dd',value));return box;}));
  }
  function list(container,rows){
-  container.replaceChildren(...rows.slice().reverse().map(r=>{
+  container.replaceChildren(...rows.map(r=>{
    const m=matchMetrics([r]),item=el('li',undefined,'rd-match'),head=el('div',undefined,'rd-match-head'),stats=el('div',undefined,'rd-match-stats');
-   const left=el('div',undefined,'rd-match-identity'),labels=el('div');labels.append(el('strong',r.map+' · '+r.agent),el('small',r.weapon+' · '+tr('Jour ','Day ')+r.day));const portrait=picture(r.agent,'rd-portrait');if(portrait)left.append(portrait);left.append(labels);
+   const left=el('div',undefined,'rd-match-identity'),labels=el('div');labels.append(el('strong',r.map+' · '+r.agent),el('small',r.weapon+' · '+tr('Jour ','Day ')+r.day));const portrait=picture('agent',r.agent,'rd-portrait');if(portrait)left.append(portrait);left.append(labels);
    const score=el('div',undefined,'rd-score');score.append(el('strong',r.score),el('small',r.won?tr('Victoire','Win'):tr('Défaite','Loss')));
    head.append(left,score);
    stats.append(el('span',r.kills+'/'+r.deaths+'/'+r.assists+' K/D/A'),el('span','K/D '+format(m.kd,2)),el('span','HS '+format(m.hs,1,' %')),el('span','ACS '+format(m.acs,0)),el('span','ADR '+format(m.adr,0)));
-   const map=picture(r.map,'rd-map-art'),weapon=picture(r.weapon,'rd-weapon-art');if(map)item.append(map);item.append(head);if(weapon)stats.prepend(weapon);item.append(stats);return item;
+   const map=picture('map',r.map,'rd-map-art'),weapon=picture('weapon',r.weapon,'rd-weapon-art');if(map)item.append(map);item.append(head);if(weapon)stats.prepend(weapon);item.append(stats);return item;
   }));
  }
  function trends(rows){
@@ -62,7 +62,13 @@ if(root){
    return;
   }
   const rows=filterMatches(DEMO_MATCHES,Object.fromEntries(filters.map(k=>[k,$('rd-'+k).value])));
-  metrics($('rd-kpis'),matchMetrics(rows));list($('rd-matches'),rows);trends(rows);
+  const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
+  state.page=Math.max(0,Math.min(state.page,pages-1));
+  const visible=rows.slice().reverse().slice(state.page*PAGE_SIZE,(state.page+1)*PAGE_SIZE);
+  metrics($('rd-kpis'),matchMetrics(rows));list($('rd-matches'),visible);trends(visible.slice().reverse());
+  $('rd-page').textContent=tr('Page ','Page ')+(state.page+1)+' / '+pages;
+  $('rd-prev').disabled=state.page===0;$('rd-next').disabled=state.page>=pages-1;
+  $('rd-pagination').hidden=pages===1;
   $('rd-count').textContent=rows.length+' '+tr('partie(s) fictive(s)','fictional match(es)');
   $('rd-empty').hidden=rows.length!==0;
   const breakdown=$('rd-breakdown');breakdown.replaceChildren(...['agent','map','weapon'].flatMap(key=>matchGroups(rows,key).map(g=>{
@@ -77,14 +83,15 @@ if(root){
  }
  consent.addEventListener('change',render);
  link.addEventListener('click',()=>{if(!consent.checked||state.linked)return;state.linked=true;render();$('rd-workspace-title').focus();});
- for(const k of filters)$('rd-'+k).addEventListener('change',render);
+ for(const k of filters)$('rd-'+k).addEventListener('change',()=>{state.page=0;render()});
+ $('rd-prev').addEventListener('click',()=>{state.page--;render()});$('rd-next').addEventListener('click',()=>{state.page++;render()});
  $('rd-trend-metric').addEventListener('change',render);
  publicBox.addEventListener('change',()=>{state.public=publicBox.checked;render()});
  aggregateBox.addEventListener('change',()=>{state.aggregate=aggregateBox.checked;render()});
  $('rd-search').addEventListener('click',()=>{state.query=query.value;render()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();state.query=query.value;render()}});
  $('rd-unlink').addEventListener('click',()=>{
-  state.linked=state.public=state.aggregate=false;state.query='';query.value='';consent.checked=publicBox.checked=aggregateBox.checked=false;
+  state.linked=state.public=state.aggregate=false;state.page=0;state.query='';query.value='';consent.checked=publicBox.checked=aggregateBox.checked=false;
   for(const k of filters)$('rd-'+k).value='';$('rd-trend-metric').value='hs';$('rd-trend-scale').textContent='';
   render();consent.focus();
  });

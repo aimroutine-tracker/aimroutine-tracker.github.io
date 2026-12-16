@@ -1,13 +1,15 @@
 /* Synthetic review fixture. No network, storage, credentials or real player data. */
 export const DEMO_ID='Demo#AIM';
-export const DEMO_MATCHES=Object.freeze([
- {id:'demo-1',day:1,map:'Ascent',agent:'Sova',weapon:'Vandal',won:false,score:'9–13',rounds:22,kills:17,deaths:19,assists:5,head:12,body:26,leg:2,damage:2860,combat:4400,phase:'before'},
- {id:'demo-2',day:2,map:'Haven',agent:'Jett',weapon:'Phantom',won:true,score:'13–10',rounds:23,kills:21,deaths:17,assists:4,head:16,body:29,leg:3,damage:3358,combat:5290,phase:'before'},
- {id:'demo-3',day:3,map:'Ascent',agent:'Sova',weapon:'Vandal',won:false,score:'11–13',rounds:24,kills:18,deaths:20,assists:8,head:14,body:28,leg:3,damage:3264,combat:4896,phase:'before'},
- {id:'demo-4',day:4,map:'Haven',agent:'Jett',weapon:'Vandal',won:true,score:'13–8',rounds:21,kills:23,deaths:13,assists:5,head:19,body:27,leg:2,damage:3549,combat:5670,phase:'after'},
- {id:'demo-5',day:5,map:'Ascent',agent:'Sova',weapon:'Phantom',won:true,score:'13–11',rounds:24,kills:24,deaths:16,assists:8,head:21,body:33,leg:2,damage:3960,combat:6312,phase:'after'},
- {id:'demo-6',day:6,map:'Haven',agent:'Jett',weapon:'Vandal',won:false,score:'10–13',rounds:23,kills:20,deaths:18,assists:6,head:16,body:29,leg:2,damage:3312,combat:5290,phase:'after'}
-].map(Object.freeze));
+import {AGENTS,WEAPONS,RANKED_ROTATION} from './valorant-catalog-v1.mjs';
+// Deterministic fictional matches; every current map, agent and weapon is selectable.
+export const DEMO_MATCHES=Object.freeze(AGENTS.map((agent,i)=>{
+ const won=i%3!==0,opposing=8+i%5,rounds=13+opposing;
+ return Object.freeze({id:'demo-'+(i+1),day:i+1,map:RANKED_ROTATION.maps[i%RANKED_ROTATION.maps.length],
+  agent,weapon:WEAPONS[i%WEAPONS.length],won,score:won?'13–'+opposing:opposing+'–13',rounds,
+  kills:15+(i*7)%13,deaths:12+(i*3)%10,assists:3+i%7,
+  head:12+(i*5)%14,body:25+i%12,leg:2+i%4,damage:rounds*(128+(i*11)%48),
+  combat:rounds*(192+(i*17)%90),phase:i<AGENTS.length/2?'before':'after'});
+}));
 const ratio=(a,b)=>b>0?a/b:null;
 export function matchMetrics(rows){
  const sums=rows.reduce((s,r)=>{for(const k of ['kills','deaths','head','body','leg','rounds','damage','combat'])s[k]+=r[k];s.wins+=Number(r.won);return s;},{kills:0,deaths:0,head:0,body:0,leg:0,rounds:0,damage:0,combat:0,wins:0});

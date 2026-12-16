@@ -1,11 +1,12 @@
 /* AimRoutine offline shell — V7 cache refresh fix.
    All same-origin static assets are network-first to stop stale CSS from persisting
    across deployments. Offline fallback allows a guest preview, but saving now requires a verified account. */
-const CACHE='aimroutine-v12-windows-auth-palette1-home-restore-progress-v1-riot-demo-art-v2';
+const CACHE='aimroutine-v12-windows-auth-palette1-home-restore-progress-v1-riot-catalog-motion-v4';
 const BASE=new URL(self.registration.scope);
 const OFFLINE=[
  './','./index.html','./training.html','./account.html','./product.html','./releases.html',
  './riot-agent-jett.webp','./riot-agent-sova.webp','./riot-map-ascent.webp','./riot-map-haven.webp','./riot-weapon-vandal.webp','./riot-weapon-phantom.webp',
+ './valorant-catalog-v1.mjs','./riot-catalog-agents-v1.webp','./riot-catalog-maps-v1.webp','./riot-catalog-arsenal-v1.webp','./riot-catalog-warden-v1.webp',
  './riot-integration.html','./riot-presentation-v32.css','./riot-demo-core-v1.mjs','./riot-demo-v1.mjs','./riot-demo-v1.css',
  './progress-windows-v1.mjs','./progress-windows-v1.css',
  './training.css','./training-v5.css','./training-v6.css','./progress-v15.css','./account-v7.css','./windows-sync-v1.css',
