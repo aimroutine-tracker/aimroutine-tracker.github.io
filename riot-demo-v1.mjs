@@ -1,6 +1,6 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
 import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from './riot-demo-core-v1.mjs?v=2';
-import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs?v=2';
+import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs?v=3';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
 if(root){
@@ -18,6 +18,9 @@ if(root){
   const src=catalogArtwork(kind,name);
   const wrap=el('span',undefined,cls+' rd-catalog-art');wrap.setAttribute('aria-hidden','true');
   if(!src){wrap.classList.add('rd-art-missing');wrap.textContent=name;return wrap;}
+  if(kind==='map'){
+   const img=el('img',undefined,'rd-map-banner');img.src=src.file;img.width=src.width;img.height=src.height;img.alt='';img.loading='lazy';img.decoding='async';wrap.append(img);return wrap;
+  }
   const sprite=el('span',undefined,'rd-sprite');
   sprite.style.backgroundImage='url("'+src.file+'")';sprite.style.backgroundSize=src.size;sprite.style.backgroundPosition=src.position;
   wrap.append(sprite);return wrap;
