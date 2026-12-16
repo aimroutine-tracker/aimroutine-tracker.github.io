@@ -128,7 +128,7 @@
   if(!k){k={shown:false,width};known.set(el,k);if(observer)observer.observe(el);else reveal(el);return}
   if(width===k.width)return;
   const before=k.width;k.width=width;
-  if(!k.shown){if(!observer)reveal(el);return}
+  if(!k.shown){const r=el.getBoundingClientRect();if(!observer||r.bottom>=0&&r.top<=innerHeight&&r.right>=0&&r.left<=innerWidth)reveal(el);return}
   if(!visible(el)||reduce.matches||!(/^\d+(?:\.\d+)?%$/).test(before)||!(/^\d+(?:\.\d+)?%$/).test(width))return;
   play(el,[{width:before},{width}],650);
  }

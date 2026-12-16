@@ -34,3 +34,10 @@ test('complete ranked catalog is covered by fictional matches',()=>{
  assert.equal(catalogArtwork('weapon','Warden'),null);
  for(const key of ['agent','map'])for(const name of CATALOG[key])assert.ok(catalogArtwork(key,name));
 });
+
+test('all public pages use the same revised shared motion module',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ for(const p of ['404','account','changelog','index','presentation','privacy','product','progress','releases','riot-integration','terms','training','updates'])
+  assert.match(read(p+'.html'),/site\.js\?v=10/);
+ assert.match(read('site.js'),/prefers-reduced-motion: reduce/);
+});
