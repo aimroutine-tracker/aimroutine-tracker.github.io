@@ -1272,3 +1272,38 @@ test('fictional comparison and partial profile search respect simulated opt-in',
  await expect(profile.locator('#rd-compare-peer')).toHaveCount(0);
  await expect(page.locator('#rd-profile-result .rd-search-result')).toHaveCount(0);
 });
+
+test('Interactive home and Riot controls remain stable while scrolling',async({page},testInfo)=>{
+ await page.goto('/index.html#aim-challenge',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('html')).toHaveCSS('scroll-behavior','auto');
+ const game=page.locator('#aim-challenge');
+ await expect(game).toBeVisible();
+ await game.locator('[data-ar11-start]').scrollIntoViewIfNeeded();
+ await game.locator('[data-ar11-start]').click();
+ await expect(game).toHaveAttribute('data-state','playing');
+ await game.locator('[data-ar11-target]').click();
+ await expect(game.locator('[data-ar11-hits]')).toHaveText('1');
+ await game.locator('[data-ar11-pause]').click();
+ await expect(game).toHaveAttribute('data-state','paused');
+ await game.locator('[data-ar11-pause]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await page.screenshot({path:testInfo.outputPath('responsive-home.png'),animations:'disabled'});
+
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('html')).toHaveCSS('scroll-behavior','auto');
+ const consent=page.locator('#rd-consent');
+ await consent.scrollIntoViewIfNeeded();
+ await expect(page.locator('#riot-demo')).toHaveCSS('transform','none');
+ await expect(page.locator('#rd-link')).toBeDisabled();
+ await consent.check();
+ await expect(consent).toBeChecked();
+ await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile).toBeVisible();
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first()).toContainText('30');
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ await profile.locator('.rd-profile-nav').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await page.screenshot({path:testInfo.outputPath('responsive-riot.png'),animations:'disabled'});
+ await page.locator('#rd-unlink').click();
+ await expect(profile).toBeHidden();
+ await expect(consent).not.toBeChecked();
+});
