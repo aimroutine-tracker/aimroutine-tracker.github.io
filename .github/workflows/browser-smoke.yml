@@ -8,6 +8,10 @@ on:
       - "training.html"
       - "account.html"
       - "progress.html"
+      - "riot-integration.html"
+      - "riot-demo-*.mjs"
+      - "riot-demo-*.css"
+      - "valorant-catalog-*.mjs"
       - "tests/browser.spec.mjs"
       - ".github/workflows/browser-smoke.yml"
   push:
@@ -19,6 +23,10 @@ on:
       - "training.html"
       - "pwa-v6.js"
       - "sw-v6.js"
+      - "riot-integration.html"
+      - "riot-demo-*.mjs"
+      - "riot-demo-*.css"
+      - "valorant-catalog-*.mjs"
       - "tests/browser.spec.mjs"
       - "tests/playwright.config.mjs"
       - ".github/workflows/browser-smoke.yml"
@@ -57,5 +65,7 @@ jobs:
           path: |
             test-results/**/responsive-*.png
             tests/test-results/**/responsive-*.png
+            test-results/**/compact-overview-*.png
+            tests/test-results/**/compact-overview-*.png
           if-no-files-found: warn
           retention-days: 7
