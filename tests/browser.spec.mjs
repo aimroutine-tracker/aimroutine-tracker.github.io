@@ -1272,3 +1272,20 @@ test('fictional comparison and partial profile search respect simulated opt-in',
  await expect(profile.locator('#rd-compare-peer')).toHaveCount(0);
  await expect(page.locator('#rd-profile-result .rd-search-result')).toHaveCount(0);
 });
+
+test('competitive overview uses a compact tracker layout and working shortcuts',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-agents tbody tr')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(8);
+ await expect(profile.locator('.rd-sidebar-weapon')).toHaveCount(3);
+ await expect(profile.locator('.rd-profile-controls #rd-map')).toBeVisible();
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  const fits=await profile.evaluate(el=>({profile:el.scrollWidth<=el.clientWidth+1,document:document.documentElement.scrollWidth<=innerWidth+1}));
+  expect(fits).toEqual({profile:true,document:true});
+ }
+ await profile.locator('.rd-overview-match button').first().click();
+ await expect(profile.locator('.rd-profile-history > li').first().locator('.rd-match-details')).toHaveAttribute('open','');
+});
