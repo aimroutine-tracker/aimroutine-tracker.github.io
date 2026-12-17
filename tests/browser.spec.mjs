@@ -1117,3 +1117,31 @@ test('weapon showcase is integrated without a nested background card and stats s
   expect(fits).toBe(true);
  }
 });
+
+
+test('VALORANT profile overview uses the selected period, tabs and clears on unlink',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile).toBeVisible();
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first()).toContainText('30');
+ await expect(profile.locator('.rd-profile-sequence span')).toHaveCount(10);
+ await expect(profile.locator('.rd-profile-accuracy')).toHaveCount(3);
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first()).toContainText('5');
+ await expect(page.locator('#rd-matches li')).toHaveCount(5);
+ await profile.locator('.rd-profile-nav button').nth(1).click();
+ await expect(profile.locator('.rd-profile-history li')).toHaveCount(5);
+ await profile.locator('.rd-profile-nav button').nth(2).click();
+ await expect(profile.locator('.rd-profile-group')).toHaveCount(5);
+ await profile.locator('.rd-profile-group button').first().click();
+ await expect(profile.locator('.rd-profile-history li')).toHaveCount(1);
+ await page.locator('#rd-trend-metric').selectOption('acs');
+ await expect(page.locator('#rd-trend-scale')).toContainText('ACS');
+ await page.locator('#rd-unlink').click();
+ await expect(profile).toBeHidden();
+ await expect(profile.locator('.rd-profile-body')).toBeEmpty();
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ await expect(page.locator('#rd-profile-period')).toHaveValue('0');
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first()).toContainText('30');
+});
