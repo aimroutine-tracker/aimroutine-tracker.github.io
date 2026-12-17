@@ -1199,3 +1199,22 @@ test('fictional scoreboard and editable AIM goals stay local and reset on unlink
  await page.locator('#rd-unlink').click();await page.locator('#rd-consent').check();await page.locator('#rd-link').click();await profile.locator('.rd-profile-nav button').nth(6).click();
  await expect(page.locator('#rd-goal-kd')).toHaveValue('1');await expect(page.locator('#rd-goal-hs')).toHaveValue('30');
 });
+
+test('advanced fictional statistics and round timeline follow the match selection',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(7).click();
+ await expect(profile.locator('.rd-advanced-stats .rd-profile-stat')).toHaveCount(8);
+ await expect(profile.locator('.rd-advanced-stats .rd-profile-stat').first().locator('strong')).toContainText('%');
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-advanced-stats .rd-profile-stat')).toHaveCount(8);
+ await profile.locator('.rd-profile-nav button').nth(1).click();
+ const match=profile.locator('.rd-profile-history > li').first();
+ await match.locator('.rd-match-details > summary').click();
+ await match.locator('.rd-round-timeline > summary').click();
+ const score=await match.locator('.rd-score strong').textContent();
+ const rounds=score.split('–').map(Number).reduce((a,b)=>a+b,0);
+ await expect(match.locator('.rd-round-cell')).toHaveCount(rounds);
+ await expect(match.locator('.rd-advanced-stats .rd-profile-stat')).toHaveCount(8);
+});

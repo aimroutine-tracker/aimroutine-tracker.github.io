@@ -40,3 +40,36 @@ export function demoScoreboard(id){
  const sort=(a,b)=>b.acs-a.acs||b.kills-a.kills||a.id-b.id;
  return {allies:allies.sort(sort),opponents:opponents.sort(sort)};
 }
+
+/* Round-level synthetic examples for the 30 known demo matches only.
+   These events are not reconstructed from real match totals. */
+export function demoRounds(id){
+ const m=DEMO_MATCHES.find(r=>r.id===id);if(!m)return null;
+ const [wins]=m.score.split('–').map(Number),n=m.rounds;
+ const rows=Array.from({length:n},(_,i)=>({round:i+1,kills:0,assists:0,died:false,won:false,firstBlood:false,firstDeath:false,traded:false,clutch:0}));
+ const order=rows.slice().sort((a,b)=>((a.round*17+m.day*7)%n)-((b.round*17+m.day*7)%n)||a.round-b.round);
+ // Keep the final round consistent with the final match result.
+ rows[n-1].won=m.won;
+ for(const r of order.filter(r=>r.round!==n).slice(0,wins-Number(m.won)))r.won=true;
+ let remaining=m.kills;
+ const pattern=[1,0,2,1,3,0,1,2,0,4,1,0,2,5];
+ for(const [i,r] of order.entries()){r.kills=Math.min(remaining,pattern[(i+m.day)%pattern.length]);remaining-=r.kills;}
+ for(const r of order){const add=Math.min(remaining,5-r.kills);r.kills+=add;remaining-=add;}
+ for(const r of order.slice().reverse().slice(0,m.deaths))r.died=true;
+ for(const r of order.slice(0,m.assists))r.assists=1;
+ for(const r of rows){
+  r.firstBlood=r.kills>0&&(r.round+m.day)%4===0;
+  r.firstDeath=r.died&&!r.firstBlood&&(r.round+m.day)%5===0;
+  r.traded=r.died&&(r.round*3+m.day)%4===0;
+  if(r.won&&!r.died&&r.kills>0&&(r.round+m.day)%5===0)r.clutch=Math.min(r.kills,3);
+ }
+ return rows;
+}
+export function advancedDemoMetrics(matches){
+ const rounds=matches.flatMap(m=>demoRounds(m.id)??[]);
+ const count=fn=>rounds.filter(fn).length;
+ const clutchWins=count(r=>r.clutch>0);
+ return {rounds:rounds.length,kast:ratio(100*count(r=>r.kills>0||r.assists>0||!r.died||r.traded),rounds.length),
+  firstBlood:count(r=>r.firstBlood),firstDeath:count(r=>r.firstDeath),clutchWins,
+  doubleKills:count(r=>r.kills===2),tripleKills:count(r=>r.kills===3),quadKills:count(r=>r.kills===4),aces:count(r=>r.kills===5)};
+}

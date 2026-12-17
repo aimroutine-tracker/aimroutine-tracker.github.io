@@ -157,3 +157,13 @@
 .rd-scoreboard-name .rd-portrait{width:26px;height:26px}
 .rd-scoreboard-self{background:#352629;box-shadow:inset 2px 0 var(--riot-accent)}
 @media(max-width:480px){.rd-profile-goals{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-profile-goals button{grid-column:1/-1}}
+
+/* Synthetic round timeline and advanced statistics. */
+.rd-advanced-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rd-round-timeline{min-width:0;font-size:.82rem}
+.rd-round-timeline summary{cursor:pointer;color:var(--riot-text);padding:8px 0}
+.rd-round-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:5px}
+.rd-round-cell{display:grid;gap:4px;padding:7px;min-width:0;background:#201e1e;border:1px solid var(--riot-line);border-radius:3px;font-size:.72rem}
+.rd-round-win{border-left:3px solid #867669}.rd-round-loss{border-left:3px solid var(--riot-accent)}
+.rd-round-cell small{font-size:.64rem;color:var(--riot-muted);overflow-wrap:anywhere}
+@media(max-width:600px){.rd-advanced-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

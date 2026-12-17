@@ -1,5 +1,5 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
-import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard} from './riot-demo-core-v1.mjs?v=3';
+import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics} from './riot-demo-core-v1.mjs?v=4';
 import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs?v=4';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
@@ -35,8 +35,8 @@ if(root){
  const profile=el('section',undefined,'rd-profile riot311-card'),title=el('h3'),meta=el('p',undefined,'rd-small'),header=el('div',undefined,'rd-profile-header'),identity=el('div'),periodLabel=el('label'),periodText=el('span'),period=el('select'),nav=el('div',undefined,'rd-profile-nav'),body=el('div',undefined,'rd-profile-body');
  period.id='rd-profile-period';periodLabel.htmlFor=period.id;periodLabel.append(periodText,period);for(const n of [0,5,10,20])period.append(new Option(String(n),String(n)));
  identity.append(title,meta);header.append(identity,periodLabel);profile.append(header,nav,body);workspace.insertBefore(profile,workspace.children[2]);
- const views=['overview','matches','agent','map','weapon','progress','analysis'];let active='overview',profileMetric='kd',sortMetric='count',goals={kd:1,hs:30};
- const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis')})[k];
+ const views=['overview','matches','agent','map','weapon','progress','analysis','advanced'];let active='overview',profileMetric='kd',sortMetric='count',goals={kd:1,hs:30};
+ const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis'),advanced:tr('Statistiques avancées','Advanced statistics')})[k];
  const tabs=views.map(k=>{const b=el('button',undefined,'rd-profile-tab');b.type='button';b.addEventListener('click',()=>{active=k;render()});nav.append(b);return b;});
  nav.setAttribute('role','group');period.addEventListener('change',()=>{state.page=0;render()});
  function stat(label,value){const b=el('div',undefined,'rd-profile-stat');b.append(el('small',label),el('strong',value));return b;}
@@ -119,14 +119,34 @@ if(root){
    }wrap.append(table);section.append(wrap);
   }return section;
  }
+
+ function advancedPanel(rows){
+  const card=panel(tr('Statistiques avancées · simulation','Advanced statistics · simulation'));
+  const m=advancedDemoMetrics(rows),grid=el('div',undefined,'rd-profile-stats rd-advanced-stats');
+  const metrics=[['KAST',format(m.kast,1,'%')],[tr('First Blood','First Blood'),m.firstBlood],[tr('First Death','First Death'),m.firstDeath],[tr('Clutches gagnés','Clutches won'),m.clutchWins],['2K',m.doubleKills],['3K',m.tripleKills],['4K',m.quadKills],['Ace / 5K',m.aces]];
+  for(const [label,value] of metrics)grid.append(stat(label,m.rounds?String(value):'—'));
+  card.append(el('p',tr('Événements par round entièrement fictifs · ','Entirely fictional round events · ')+m.rounds+' rounds','rd-small'),grid,
+   el('p',tr('KAST : pourcentage de rounds avec une élimination, une assistance, une survie ou une mort échangée. Les multikills comptent les rounds avec exactement 2, 3, 4 ou 5 éliminations.','KAST: percentage of rounds with a kill, an assist, survival or a traded death. Multikills count rounds with exactly 2, 3, 4 or 5 kills.'),'rd-small'));
+  return card;
+ }
+ function roundTimeline(r){
+  const card=advancedPanel([r]),details=el('details',undefined,'rd-round-timeline'),summary=el('summary',tr('Voir les rounds','View rounds')),grid=el('div',undefined,'rd-round-grid');
+  for(const round of demoRounds(r.id)??[]){
+   const cell=el('div',undefined,'rd-round-cell '+(round.won?'rd-round-win':'rd-round-loss'));
+   const flags=[round.firstBlood?'FB':'',round.firstDeath?'FD':'',round.traded?tr('Échange','Trade'):'',round.clutch?'1v'+round.clutch:''].filter(Boolean).join(' · ');
+   cell.append(el('strong','R'+round.round+' · '+(round.won?tr('V','W'):tr('D','L'))),el('span',round.kills+'K / '+Number(round.died)+'D / '+round.assists+'A'));
+   if(flags)cell.append(el('small',flags));grid.append(cell);
+  }
+  details.append(summary,grid);card.append(details);return card;
+ }
  function matchDetails(r,m){
   const details=el('details',undefined,'rd-match-details'),summary=el('summary',tr('Détails de la partie','Match details')),grid=el('div',undefined,'rd-match-detail-grid');
   const [won,lost]=r.score.split('–').map(Number),total=r.head+r.body+r.leg;
   for(const [l,v] of [[tr('Rounds joués','Rounds played'),String(r.rounds)],[tr('Rounds gagnés','Rounds won'),String(won)],[tr('Rounds perdus','Rounds lost'),String(lost)],[tr('Dégâts','Damage'),String(r.damage)],[tr('Score de combat','Combat score'),String(r.combat)],[tr('Impacts enregistrés','Recorded hits'),String(total)]])grid.append(stat(l,v));
   details.append(summary,grid);
   for(const [k,l] of [['head',tr('Tête','Head')],['body',tr('Corps','Body')],['leg',tr('Jambes','Legs')]]){const value=total?r[k]*100/total:null,line=el('div',undefined,'rd-profile-accuracy');line.append(el('span',l),bar(value),el('strong',format(value,1,'%')));details.append(line);}
-  details.append(el('p',tr('RR et événements par round non disponibles.','RR and round events unavailable.'),'rd-small'));
-  details.addEventListener('toggle',()=>{if(details.open&&!details.querySelector('.rd-scoreboard'))details.append(scoreboard(r));});return details;
+  details.append(el('p',tr('RR non disponible.','RR unavailable.'),'rd-small'));
+  details.addEventListener('toggle',()=>{if(details.open&&!details.querySelector('.rd-scoreboard'))details.append(scoreboard(r),roundTimeline(r));});return details;
  }
  function drawProfile(rows){
   title.textContent=DEMO_ID+' · VALORANT';meta.textContent=tr('PC · Compétitif · V26 Acte VI · Données fictives','PC · Competitive · V26 Act VI · Fictional data');periodText.textContent=tr('Période','Period');
@@ -135,6 +155,7 @@ if(root){
   if(active==='matches'){const p=panel(tr('Historique de la sélection','Selected match history'));if(!rows.length)p.append(el('p',tr('Aucune partie.','No matches.')));else{const h=el('ul',undefined,'rd-history rd-profile-history');list(h,rows.slice().reverse());p.append(h)}body.append(p);return;}
   if(active==='progress'){body.append(progressPanel(rows));return;}
   if(active==='analysis'){body.append(analysisPanel(rows));return;}
+  if(active==='advanced'){body.append(advancedPanel(rows));return;}
   if(active!=='overview'){body.append(groupPanel(rows,active,Infinity));return;}
   const m=matchMetrics(rows),sum=k=>rows.reduce((s,r)=>s+r[k],0),wins=rows.filter(r=>r.won).length,p=panel(tr('Statistiques compétitives','Competitive statistics')),grid=el('div',undefined,'rd-profile-stats');
   for(const [l,v] of [[tr('Parties','Matches'),String(rows.length)],[tr('Victoires / défaites','Wins / losses'),wins+' / '+(rows.length-wins)],['K/D',format(m.kd,2)],['HS %',format(m.hs,1,'%')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,'%')],['K / D / A',sum('kills')+' / '+sum('deaths')+' / '+sum('assists')]])grid.append(stat(l,v));
@@ -145,7 +166,7 @@ if(root){
   for(const r of rows.slice(-10).reverse()){const chip=el('span',r.won?tr('V','W'):tr('D','L'),r.won?'rd-profile-win':'rd-profile-loss');chip.title=r.map+' · '+r.score;chip.setAttribute('aria-label',(r.won?tr('Victoire','Win'):tr('Défaite','Loss'))+' · '+chip.title);sequence.append(chip);}
   recent.append(sequence,el('p',rows.length?tr('Du plus récent au plus ancien.','Newest to oldest.'):tr('Aucun résultat.','No results.'),'rd-small'));two.append(accuracy,recent);body.append(two);
   for(const k of ['agent','map','weapon'])body.append(groupPanel(rows,k,3));
-  body.append(el('p',tr('Rang, RR, KAST et statistiques détaillées par arme indisponibles dans cette démo.','Rank, RR, KAST and detailed per-weapon statistics unavailable in this demo.'),'rd-small'));
+  body.append(el('p',tr('Rang, RR et statistiques détaillées par arme indisponibles dans cette démo.','Rank, RR and detailed per-weapon statistics unavailable in this demo.'),'rd-small'));
  }
  function metrics(container,m){
   const specs=[['K/D',format(m.kd,2)],['HS %',format(m.hs,1,' %')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,' %')]];
