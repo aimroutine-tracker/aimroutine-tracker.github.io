@@ -273,3 +273,7 @@
  .rd-last-match-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
  .rd-last-match-cell .rd-portrait{width:26px;height:26px}
 }
+
+/* Consent and demo controls must stay at stable positions when brought into view. */
+html { scroll-behavior: auto; }
+body.site31 #riot-demo.ar10-reveal { transform: none; }
