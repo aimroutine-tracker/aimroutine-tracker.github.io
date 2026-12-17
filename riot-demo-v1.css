@@ -192,3 +192,59 @@
 /* Consent and demo controls must stay at stable positions when brought into view. */
 html { scroll-behavior: auto; }
 body.site31 #riot-demo.ar10-reveal { transform: none; }
+
+/* Compact competitive overview. Scoped to the demo; detailed tabs retain their layout. */
+.rd-overview-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.8fr);grid-template-areas:"side main";gap:12px;align-items:start;min-width:0}
+.rd-overview-main,.rd-overview-side{display:grid;gap:12px;min-width:0;align-content:start}
+.rd-overview-main{grid-area:main}.rd-overview-side{grid-area:side}
+.rd-overview-layout .rd-profile-panel{gap:9px;padding:12px}
+.rd-overview-rankline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.35fr);align-items:center;gap:10px;padding:10px;background:#131216;border:1px solid var(--riot-line);border-radius:4px}
+.rd-overview-rankgraph{min-width:0}.rd-overview-rankgraph .rd-profile-graph{max-height:80px;border:0;background:transparent}
+.rd-overview-rankgraph small,.rd-overview-record small{display:block;color:var(--riot-muted);font-size:.64rem;text-align:center}
+.rd-overview-record{display:grid;justify-items:center;gap:4px}
+.rd-overview-donut{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(#b9a99e var(--rd-win-angle),#bb4557 0);position:relative}
+.rd-overview-donut:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#131216}
+.rd-overview-donut strong{position:relative;font-size:.72rem;color:var(--riot-text);white-space:nowrap}
+.rd-overview-primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rd-overview-primary>.rd-profile-stat{padding:10px;background:#242127;border-left:3px solid var(--riot-accent);border-radius:3px}
+.rd-overview-primary strong{font-size:clamp(1rem,2vw,1.45rem)}
+.rd-overview-secondary.rd-profile-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rd-overview-secondary.rd-profile-stats>.rd-profile-stat{padding:6px 8px;background:transparent;border-left:1px solid var(--riot-line)}
+.rd-overview-secondary strong{font-size:.95rem}
+.rd-overview-scoreband{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+.rd-overview-scorevalue,.rd-overview-scorepart{padding:8px;min-width:0;background:#131216;border-bottom:1px solid var(--riot-line);border-radius:3px}
+.rd-overview-scorevalue{display:grid;align-content:center;justify-items:center;color:var(--riot-text)}
+.rd-overview-scorevalue strong{font-size:clamp(1.4rem,3vw,2.25rem);color:var(--riot-accent);line-height:1;font-variant-numeric:tabular-nums}
+.rd-overview-scorevalue small{font-size:.7rem}.rd-overview-scorepart{display:grid;align-content:center;gap:7px}
+.rd-overview-link{width:100%;min-height:38px;text-align:center;font-size:.78rem}
+.rd-overview-table-scroll{overflow:auto;max-width:100%;min-width:0}
+.rd-overview-agent-table{width:100%;border-collapse:collapse;min-width:390px;font-size:.78rem;font-variant-numeric:tabular-nums}
+.rd-overview-agent-table th,.rd-overview-agent-table td{text-align:center;padding:8px 5px;border-bottom:1px solid var(--riot-line);white-space:nowrap}
+.rd-overview-agent-table thead th{font-size:.67rem;color:var(--riot-muted);font-weight:550}
+.rd-overview-agent-table tbody th{text-align:left}
+.rd-overview-agent-table tbody tr:nth-child(odd){background:#131216}
+.rd-overview-agent-name,.rd-overview-map-id{display:flex;align-items:center;gap:6px;min-width:0}
+.rd-overview-agent-name .rd-portrait,.rd-overview-match-id .rd-portrait{width:34px;height:34px;flex-shrink:0}
+.rd-overview-matchlist{display:grid;gap:5px}
+.rd-overview-match{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.8fr) minmax(0,1fr) repeat(2,minmax(0,.7fr));align-items:center;gap:7px;text-align:left;color:var(--riot-text);background:#131216;border:1px solid var(--riot-line);border-left:3px solid var(--riot-accent);border-radius:4px;padding:8px;min-width:0;width:100%;font:inherit;cursor:pointer}
+.rd-overview-match:hover,.rd-overview-match:focus-visible{background:#242127;outline-offset:2px}
+.rd-overview-won{border-left-color:#b9a99e}.rd-overview-lost{border-left-color:#e05b6c}
+.rd-overview-match-id{display:flex;align-items:center;gap:7px;min-width:0}
+.rd-overview-match-id>span:last-child{display:grid;min-width:0;gap:3px}
+.rd-overview-match-id small{color:var(--riot-muted);font-size:.65rem;overflow-wrap:anywhere}
+.rd-overview-match-id strong,.rd-overview-match .rd-profile-stat strong{font-size:.84rem}
+.rd-overview-match .rd-profile-stat small{font-size:.65rem}
+.rd-overview-side .rd-profile-stat strong{font-size:.94rem}
+.rd-overview-side .rd-profile-accuracy{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:5px;font-size:.72rem}
+.rd-overview-side .rd-profile-accuracy strong{font-size:.72rem}
+.rd-overview-weapon,.rd-overview-map{display:grid;gap:5px;align-items:center;border-top:1px solid var(--riot-line);padding:7px 0}
+.rd-overview-weapon{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.rd-overview-weapon-id{display:grid;gap:3px;min-width:0;font-size:.78rem}
+.rd-overview-weapon-id .rd-weapon-art.rd-catalog-art{width:100%;height:34px;min-width:0}
+.rd-overview-weapon-hits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.rd-overview-weapon-hits .rd-profile-stat small{font-size:.63rem}
+.rd-overview-map{grid-template-columns:minmax(0,1fr) auto}
+.rd-overview-map-id strong{font-size:.78rem;overflow-wrap:anywhere}.rd-overview-map-id .rd-profile-map{width:44px;height:28px}
+.rd-profile-win{background:#34312e;color:#f3e5d6;border-color:#867669}
+@media(max-width:1000px){.rd-overview-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}.rd-overview-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rd-overview-layout,.rd-overview-main,.rd-overview-side{gap:8px}.rd-overview-side{grid-template-columns:minmax(0,1fr)}.rd-overview-layout .rd-profile-panel{padding:8px}.rd-overview-rankline{grid-template-columns:minmax(0,1fr) auto}.rd-overview-rankgraph{grid-column:1/-1}.rd-overview-primary,.rd-overview-secondary.rd-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-overview-scoreband{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-overview-scorevalue{grid-column:1/-1}.rd-overview-match{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-overview-match-id{grid-column:span 2}}

@@ -222,16 +222,52 @@ if(root){
   if(active==='score'){body.append(scorePanel(rows));return;}
   if(active==='compare'){body.append(comparePanel(rows));return;}
   if(active!=='overview'){body.append(groupPanel(rows,active,Infinity));return;}
-  const m=matchMetrics(rows),sum=k=>rows.reduce((s,r)=>s+r[k],0),wins=rows.filter(r=>r.won).length,p=panel(tr('Statistiques compétitives','Competitive statistics')),grid=el('div',undefined,'rd-profile-stats');
-  for(const [l,v] of [[tr('Parties','Matches'),String(rows.length)],[tr('Victoires / défaites','Wins / losses'),wins+' / '+(rows.length-wins)],['K/D',format(m.kd,2)],['HS %',format(m.hs,1,'%')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,'%')],['K / D / A',sum('kills')+' / '+sum('deaths')+' / '+sum('assists')]])grid.append(stat(l,v));
-  p.append(grid);body.append(p);
-  const two=el('div',undefined,'rd-profile-two'),accuracy=panel(tr('Répartition des impacts','Hit distribution')),total=sum('head')+sum('body')+sum('leg');
-  for(const [k,l] of [['head',tr('Tête','Head')],['body',tr('Corps','Body')],['leg',tr('Jambes','Legs')]]){const v=total?sum(k)*100/total:null,line=el('div',undefined,'rd-profile-accuracy');line.append(el('span',l),bar(v),el('strong',format(v,1,'%')));accuracy.append(line);}
-  const recent=panel(tr('Derniers résultats','Recent results')),sequence=el('div',undefined,'rd-profile-sequence');
+  const m=matchMetrics(rows),sum=k=>rows.reduce((s,r)=>s+r[k],0),wins=rows.filter(r=>r.won).length,rounds=sum('rounds'),adv=advancedDemoMetrics(rows);
+  const layout=el('div',undefined,'rd-overview-layout'),main=el('div',undefined,'rd-overview-main'),side=el('aside',undefined,'rd-overview-side');
+  const go=(key)=>{active=key;render();tabs[views.indexOf(key)].focus();};
+  const action=(key,caption)=>{const b=el('button',caption,'rd-profile-tab rd-overview-link');b.type='button';b.addEventListener('click',()=>go(key));return b;};
+  const p=panel(tr('Vue d’ensemble compétitive','Competitive overview')),rank=demoRankSummary(act.value),rankline=el('div',undefined,'rd-overview-rankline');
+  rankline.append(stat(tr('Rang actuel · fictif','Current rank · fictional'),rank?rank.current.rank+' · '+rank.current.rr+' RR':'—'));
+  const donut=el('div',undefined,'rd-overview-record'),circle=el('div',undefined,'rd-overview-donut');
+  circle.style.setProperty('--rd-win-angle',(m.winRate??0)*3.6+'deg');
+  circle.append(el('strong',wins+' '+tr('V','W')+' / '+(rows.length-wins)+' '+tr('D','L')));
+  donut.append(circle,el('small',tr('Bilan de la sélection','Selected record')));rankline.append(donut);
+  if(rank){const graph=rankPanel().querySelector('svg'),holder=el('div',undefined,'rd-overview-rankgraph');if(graph)holder.append(graph);holder.append(el('small',tr('RR fictifs · acte complet','Fictional RR · full act')));rankline.append(holder);}
+  p.append(rankline);
+  const primary=el('div',undefined,'rd-overview-primary');
+  for(const [l,v] of [['ADR',format(m.adr,0)],['K/D',format(m.kd,2)],['HS %',format(m.hs,1,'%')],[tr('Taux de victoire','Win rate'),format(m.winRate,1,'%')]])primary.append(stat(l,v));
+  const grid=el('div',undefined,'rd-profile-stats rd-overview-secondary');
+  for(const [l,v] of [[tr('Parties','Matches'),String(rows.length)],[tr('Victoires','Wins'),String(wins)],['KAST',format(adv.kast,1,'%')],[tr('Éliminations','Kills'),String(sum('kills'))],[tr('Morts','Deaths'),String(sum('deaths'))],[tr('Assistances','Assists'),String(sum('assists'))],['ACS',format(m.acs,0)],['KDA',format(sum('deaths')?(sum('kills')+sum('assists'))/sum('deaths'):null,2)],[tr('Kills / round','Kills / round'),format(rounds?sum('kills')/rounds:null,2)],['First Blood',rounds?String(adv.firstBlood):'—'],[tr('Aces','Aces'),rounds?String(adv.aces):'—'],[tr('Clutches','Clutches'),rounds?String(adv.clutchWins):'—']])grid.append(stat(l,v));
+  p.append(primary,grid);main.append(p);
+  const score=aimPerformanceScore(rows),scoreBand=panel(tr('AimRoutine Score · expérimental','AimRoutine Score · experimental')),band=el('div',undefined,'rd-overview-scoreband'),totalScore=el('div',undefined,'rd-overview-scorevalue');
+  totalScore.append(el('strong',score.score===null?'—':String(score.score)),el('small',' / 1000'));band.append(totalScore);
+  for(const component of score.parts){const part=el('div',undefined,'rd-overview-scorepart'),d=component.key==='kd'?2:component.key==='hs'?1:0,suffix=component.key==='hs'?'%':'';
+   part.append(stat(component.key==='kd'?'K/D':component.key.toUpperCase(),format(component.value,d,suffix)),bar(component.points===null?null:component.points/component.weight*100));band.append(part);}
+  scoreBand.append(band,action('score',tr('Formule et objectifs','Formula and targets')));main.append(scoreBand);
+  const agents=panel(tr('Meilleurs agents','Top agents')),agentRows=matchGroups(rows,'agent').slice(0,3),scroll=el('div',undefined,'rd-overview-table-scroll'),table=el('table',undefined,'rd-overview-agent-table'),thead=el('thead'),headers=el('tr'),tbody=el('tbody');
+  for(const text of [tr('Agent','Agent'),tr('Parties','Matches'),'WR','K/D','ADR','ACS']){const th=el('th',text);th.scope='col';headers.append(th);}thead.append(headers);table.append(thead,tbody);
+  for(const g of agentRows){const row=el('tr'),name=el('th'),identity=el('span',undefined,'rd-overview-agent-name');name.scope='row';identity.append(picture('agent',g.label,'rd-portrait'),el('strong',g.label));name.append(identity);row.append(name);
+   for(const v of [g.count,format(g.winRate,1,'%'),format(g.kd,2),format(g.adr,0),format(g.acs,0)])row.append(el('td',String(v)));tbody.append(row);}
+  if(agentRows.length){scroll.append(table);agents.append(scroll);}else agents.append(el('p',tr('Aucune donnée.','No data.')));
+  agents.append(action('agent',tr('Voir tous les agents','View all agents')));main.append(agents);
+  const recent=panel(tr('Dernières parties','Recent matches')),sequence=el('div',undefined,'rd-profile-sequence'),recentList=el('div',undefined,'rd-overview-matchlist');
   for(const r of rows.slice(-10).reverse()){const chip=el('span',r.won?tr('V','W'):tr('D','L'),r.won?'rd-profile-win':'rd-profile-loss');chip.title=r.map+' · '+r.score;chip.setAttribute('aria-label',(r.won?tr('Victoire','Win'):tr('Défaite','Loss'))+' · '+chip.title);sequence.append(chip);}
-  recent.append(sequence,el('p',rows.length?tr('Du plus récent au plus ancien.','Newest to oldest.'):tr('Aucun résultat.','No results.'),'rd-small'));two.append(accuracy,recent);body.append(two);
-  for(const k of ['agent','map','weapon'])body.append(groupPanel(rows,k,3));
-  body.append(scorePanel(rows));
+  recent.append(sequence,el('p',rows.length?tr('Du plus récent au plus ancien.','Newest to oldest.'):tr('Aucun résultat.','No results.'),'rd-small'));
+  for(const [index,r] of rows.slice(-8).reverse().entries()){const stats=matchMetrics([r]),b=el('button',undefined,'rd-overview-match '+(r.won?'rd-overview-won':'rd-overview-lost')),id=el('span',undefined,'rd-overview-match-id'),name=el('span');
+   b.type='button';name.append(el('small',tr('Jour ','Day ')+r.day+' · '+r.agent),el('strong',r.map));id.append(picture('agent',r.agent,'rd-portrait'),name);b.append(id,stat(r.won?tr('Victoire','Win'):tr('Défaite','Loss'),r.score),stat('K/D/A',r.kills+'/'+r.deaths+'/'+r.assists),stat('HS %',format(stats.hs,1,'%')),stat('ACS',format(stats.acs,0)));
+   b.addEventListener('click',()=>{active='matches';render();const detail=body.querySelectorAll('.rd-profile-history > li')[index]?.querySelector('.rd-match-details');if(detail){detail.open=true;detail.querySelector('summary')?.focus();}});recentList.append(b);}
+  recent.append(recentList,action('matches',tr('Voir toutes les parties','View all matches')));main.append(recent);
+  const rating=panel(tr('Classement','Rating'));
+  rating.append(stat(tr('Rang actuel · démo','Current rank · demo'),rank?rank.current.rank+' · '+rank.current.rr+' RR':'—'),stat(tr('Meilleur rang · démo','Peak rank · demo'),rank?rank.peak.rank+' · '+rank.peak.rr+' RR':'—'),action('rank',tr('Historique du rang','Rank history')));side.append(rating);
+  const accuracy=panel(tr('Précision','Accuracy')),total=sum('head')+sum('body')+sum('leg');
+  for(const [k,l] of [['head',tr('Tête','Head')],['body',tr('Corps','Body')],['leg',tr('Jambes','Legs')]]){const v=total?sum(k)*100/total:null,line=el('div',undefined,'rd-profile-accuracy');line.append(el('span',l),bar(v),el('strong',format(v,1,'%')));accuracy.append(line);}side.append(accuracy);
+  const weapons=panel(tr('Meilleures armes','Top weapons')),weaponRows=demoWeaponStats(rows).slice(0,3);
+  for(const g of weaponRows){const line=el('div',undefined,'rd-overview-weapon'),id=el('div',undefined,'rd-overview-weapon-id'),hits=el('div',undefined,'rd-overview-weapon-hits');id.append(picture('weapon',g.weapon,'rd-weapon-art'),el('strong',g.weapon));hits.append(stat(tr('Kills','Kills'),String(g.kills)),stat('HS %',format(g.hs,1,'%')));line.append(id,hits);weapons.append(line);}
+  if(!weaponRows.length)weapons.append(el('p',tr('Aucune donnée.','No data.')));weapons.append(action('weaponDetail',tr('Voir toutes les armes','View all weapons')));side.append(weapons);
+  const maps=panel(tr('Meilleures cartes','Top maps')),mapRows=matchGroups(rows,'map').sort((a,b)=>b.winRate-a.winRate||b.count-a.count);
+  for(const g of mapRows){const line=el('div',undefined,'rd-overview-map'),id=el('span',undefined,'rd-overview-map-id');id.append(picture('map',g.label,'rd-profile-map'),el('strong',g.label));line.append(id,stat('WR',format(g.winRate,1,'%')));maps.append(line);}
+  if(!mapRows.length)maps.append(el('p',tr('Aucune donnée.','No data.')));maps.append(action('map',tr('Voir toutes les cartes','View all maps')));side.append(maps);
+  layout.append(main,side);body.append(layout);
  }
  function metrics(container,m){
   const specs=[['K/D',format(m.kd,2)],['HS %',format(m.hs,1,' %')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,' %')]];
