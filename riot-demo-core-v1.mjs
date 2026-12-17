@@ -90,3 +90,29 @@ export function demoRankSummary(act=DEMO_ACT){
  const history=demoRankHistory(act);if(!history.length)return null;
  return {current:history.at(-1),peak:history.reduce((a,b)=>a.points>=b.points?a:b),net:history.at(-1).points-history[0].previous,history};
 }
+
+/* Fictional weapon-level allocations; real weapon usage requires event data. */
+export function demoWeaponBreakdown(id){
+ const m=DEMO_MATCHES.find(r=>r.id===id);if(!m)return [];
+ const others=WEAPONS.filter(w=>w!==m.weapon&&w!=='Tactical Knife');
+ const names=[m.weapon,others[m.day%others.length],others[(m.day+7)%others.length]];
+ const split=n=>{const a=Math.floor(n*.65),b=Math.floor((n-a)*.65);return [a,b,n-a-b];};
+ const rows=names.map(weapon=>({weapon,kills:0,head:0,body:0,leg:0,damage:0}));
+ for(const k of ['kills','head','body','leg','damage'])split(m[k]).forEach((value,i)=>rows[i][k]=value);
+ return rows;
+}
+export function demoWeaponStats(matches){
+ const groups=new Map();
+ for(const m of matches)for(const row of demoWeaponBreakdown(m.id)){
+  const g=groups.get(row.weapon)??{weapon:row.weapon,matches:0,kills:0,head:0,body:0,leg:0,damage:0};
+  g.matches++;for(const k of ['kills','head','body','leg','damage'])g[k]+=row[k];groups.set(row.weapon,g);
+ }
+ return [...groups.values()].map(g=>({...g,hits:g.head+g.body+g.leg,hs:ratio(g.head*100,g.head+g.body+g.leg)})).sort((a,b)=>b.kills-a.kills||a.weapon.localeCompare(b.weapon));
+}
+/* Original goal-attainment index, not a population ranking or Riot metric.
+   Four fixed reference targets, capped independently; missing data is not zero. */
+export const SCORE_TARGETS=Object.freeze([{key:'kd',target:1.5,weight:30},{key:'hs',target:40,weight:25},{key:'acs',target:250,weight:25},{key:'adr',target:160,weight:20}].map(Object.freeze));
+export function aimPerformanceScore(rows){
+ const m=matchMetrics(rows),parts=SCORE_TARGETS.map(t=>({...t,value:m[t.key],points:Number.isFinite(m[t.key])?Math.min(1,Math.max(0,m[t.key]/t.target))*t.weight:null}));
+ return {count:m.count,score:parts.every(p=>p.points!==null)?Math.round(parts.reduce((s,p)=>s+p.points,0)*10):null,parts};
+}

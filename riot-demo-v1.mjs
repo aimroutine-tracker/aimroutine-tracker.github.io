@@ -1,5 +1,5 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
-import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary} from './riot-demo-core-v1.mjs?v=5';
+import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary,demoWeaponStats,aimPerformanceScore} from './riot-demo-core-v1.mjs?v=6';
 import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs?v=4';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
@@ -36,8 +36,8 @@ if(root){
  period.id='rd-profile-period';periodLabel.htmlFor=period.id;periodLabel.append(periodText,period);for(const n of [0,5,10,20])period.append(new Option(String(n),String(n)));
  const actLabel=el('label'),actText=el('span'),act=el('select');act.id='rd-profile-act';actLabel.htmlFor=act.id;actLabel.append(actText,act);act.append(new Option('V26 Act VI',DEMO_ACT),new Option('V26 Act V','V26-5'));act.addEventListener('change',()=>{state.page=0;render()});
  identity.append(title,meta);header.append(identity,actLabel,periodLabel);profile.append(header,nav,body);workspace.insertBefore(profile,workspace.children[2]);
- const views=['overview','matches','agent','map','weapon','progress','analysis','advanced','rank'];let active='overview',profileMetric='kd',sortMetric='count',goals={kd:1,hs:30};
- const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis'),advanced:tr('Statistiques avancées','Advanced statistics'),rank:tr('Classement','Rank')})[k];
+ const views=['overview','matches','agent','map','weapon','progress','analysis','advanced','rank','weaponDetail','score'];let active='overview',profileMetric='kd',sortMetric='count',goals={kd:1,hs:30};
+ const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis'),advanced:tr('Statistiques avancées','Advanced statistics'),rank:tr('Classement','Rank'),weaponDetail:tr('Armes détaillées','Weapon stats'),score:tr('Score AimRoutine','AimRoutine score')})[k];
  const tabs=views.map(k=>{const b=el('button',undefined,'rd-profile-tab');b.type='button';b.addEventListener('click',()=>{active=k;render()});nav.append(b);return b;});
  nav.setAttribute('role','group');period.addEventListener('change',()=>{state.page=0;render()});
  function stat(label,value){const b=el('div',undefined,'rd-profile-stat');b.append(el('small',label),el('strong',value));return b;}
@@ -169,6 +169,31 @@ if(root){
   for(const r of s.history.slice().reverse()){const row=el('li',undefined,'rd-rank-row');row.append(el('span',tr('Partie ','Match ')+r.day),el('strong',r.rank),el('span',r.rr+' RR'),el('strong',sign(r.delta)+' RR',r.delta>=0?'rd-rank-gain':'rd-rank-loss'));list.append(row);}
   p.append(list);return p;
  }
+
+ function weaponDetailPanel(rows){
+  const card=panel(tr('Performances par arme · simulation','Weapon performance · simulation')),groups=demoWeaponStats(rows);
+  card.append(el('p',tr('Répartition fictive des éliminations, impacts et dégâts par arme. Les filtres de carte, agent, arme principale et période sélectionnent les parties, pas les événements de tir.','Fictional allocation of kills, hits and damage by weapon. Map, agent, main weapon and period filters select matches, not individual weapon events.'),'rd-small'));
+  if(!groups.length){card.append(el('p',tr('Aucune donnée.','No data.')));return card;}
+  for(const g of groups){
+   const row=el('div',undefined,'rd-profile-group rd-weapon-detail-row'),name=el('div',undefined,'rd-profile-group-name'),values=el('div',undefined,'rd-profile-group-values');
+   name.append(picture('weapon',g.weapon,'rd-weapon-art'),el('strong',g.weapon));
+   values.append(stat(tr('Parties','Matches'),String(g.matches)),stat(tr('Éliminations','Kills'),String(g.kills)),stat('HS %',format(g.hs,1,'%')),stat(tr('Dégâts','Damage'),String(g.damage)),stat(tr('Impacts','Hits'),String(g.hits)),stat(tr('Tête / Corps / Jambes','Head / Body / Legs'),g.head+' / '+g.body+' / '+g.leg));
+   row.append(name,values,bar(g.hs));card.append(row);
+  }
+  return card;
+ }
+ function scorePanel(rows){
+  const card=panel(tr('AimRoutine Performance Score · expérimental','AimRoutine Performance Score · experimental')),s=aimPerformanceScore(rows);
+  const total=el('div',undefined,'rd-score-total');total.append(el('strong',s.score===null?'—':String(s.score)),el('span',' / 1000'));card.append(total);
+  card.append(el('p',tr('Indice d’atteinte de quatre objectifs fixes, calculé sur la sélection. Ce n’est ni un classement mondial ni un score Riot ou Tracker Network.','Fixed four-target attainment index, calculated on the selection. Not a global ranking or a Riot or Tracker Network score.'),'rd-small'));
+  for(const p of s.parts){
+   const line=el('div',undefined,'rd-score-component'),name=el('div'),d=p.key==='kd'?2:p.key==='hs'?1:0,suffix=p.key==='hs'?'%':'';
+   name.append(el('strong',p.key==='kd'?'K/D':p.key.toUpperCase()),el('small',tr('Objectif ','Target ')+format(p.target,d,suffix)));
+   line.append(name,stat(tr('Valeur','Value'),format(p.value,d,suffix)),stat(tr('Points','Points'),format(p.points===null?null:p.points*10,0)+' / '+p.weight*10),bar(p.points===null?null:p.points/p.weight*100));card.append(line);
+  }
+  card.append(el('p',tr('Formule : somme des poids × min(1, valeur / objectif), puis × 10 et arrondi. K/D 30 %, HS 25 %, ACS 25 %, ADR 20 %. Objectifs indicatifs, non validés sur une population de joueurs.','Formula: sum of weight × min(1, value / target), then × 10 and round. K/D 30%, HS 25%, ACS 25%, ADR 20%. Illustrative targets, not validated on a player population.'),'rd-small'));
+  return card;
+ }
  function drawProfile(rows){
   title.textContent=DEMO_ID+' · VALORANT';meta.textContent=tr('PC · Compétitif · Données fictives','PC · Competitive · Fictional data');actText.textContent=tr('Saison / Acte','Season / Act');act.options[0].textContent=tr('V26 · Acte VI','V26 · Act VI');act.options[1].textContent=tr('V26 · Acte V — aucune donnée','V26 · Act V — no data');periodText.textContent=tr('Période','Period');
   period.options[0].textContent=tr('Toutes les parties','All matches');for(let i=1;i<period.options.length;i++)period.options[i].textContent=tr('Dernières ','Last ')+period.options[i].value+tr(' parties',' matches');
@@ -178,6 +203,8 @@ if(root){
   if(active==='analysis'){body.append(analysisPanel(rows));return;}
   if(active==='advanced'){body.append(advancedPanel(rows));return;}
   if(active==='rank'){body.append(rankPanel());return;}
+  if(active==='weaponDetail'){body.append(weaponDetailPanel(rows));return;}
+  if(active==='score'){body.append(scorePanel(rows));return;}
   if(active!=='overview'){body.append(groupPanel(rows,active,Infinity));return;}
   const m=matchMetrics(rows),sum=k=>rows.reduce((s,r)=>s+r[k],0),wins=rows.filter(r=>r.won).length,p=panel(tr('Statistiques compétitives','Competitive statistics')),grid=el('div',undefined,'rd-profile-stats');
   for(const [l,v] of [[tr('Parties','Matches'),String(rows.length)],[tr('Victoires / défaites','Wins / losses'),wins+' / '+(rows.length-wins)],['K/D',format(m.kd,2)],['HS %',format(m.hs,1,'%')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,'%')],['K / D / A',sum('kills')+' / '+sum('deaths')+' / '+sum('assists')]])grid.append(stat(l,v));
@@ -188,7 +215,7 @@ if(root){
   for(const r of rows.slice(-10).reverse()){const chip=el('span',r.won?tr('V','W'):tr('D','L'),r.won?'rd-profile-win':'rd-profile-loss');chip.title=r.map+' · '+r.score;chip.setAttribute('aria-label',(r.won?tr('Victoire','Win'):tr('Défaite','Loss'))+' · '+chip.title);sequence.append(chip);}
   recent.append(sequence,el('p',rows.length?tr('Du plus récent au plus ancien.','Newest to oldest.'):tr('Aucun résultat.','No results.'),'rd-small'));two.append(accuracy,recent);body.append(two);
   for(const k of ['agent','map','weapon'])body.append(groupPanel(rows,k,3));
-  body.append(el('p',tr('Les statistiques détaillées par arme restent indisponibles dans cette démo.','Detailed per-weapon statistics remain unavailable in this demo.'),'rd-small'));
+  body.append(scorePanel(rows));
  }
  function metrics(container,m){
   const specs=[['K/D',format(m.kd,2)],['HS %',format(m.hs,1,' %')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,' %')]];

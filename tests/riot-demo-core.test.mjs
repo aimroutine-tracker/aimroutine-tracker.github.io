@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary} from '../riot-demo-core-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -116,4 +116,23 @@ test('fictional rank history is chronological and unavailable for unpopulated ac
  }
  assert.equal(s.current,h.at(-1));assert.equal(s.peak.points,Math.max(...h.map(r=>r.points)));
  assert.equal(s.net,h.reduce((sum,r)=>sum+r.delta,0));
+});
+
+test('weapon allocations conserve the totals of each synthetic match',()=>{
+ assert.deepEqual(demoWeaponBreakdown('real-match'),[]);
+ for(const m of DEMO_MATCHES){
+  const rr=demoWeaponBreakdown(m.id);assert.equal(new Set(rr.map(x=>x.weapon)).size,3);
+  assert.ok(rr.some(x=>x.weapon===m.weapon));
+  for(const k of ['kills','head','body','leg','damage'])assert.equal(rr.reduce((s,x)=>s+x[k],0),m[k]);
+ }
+ const all=demoWeaponStats(DEMO_MATCHES);assert.equal(all.length,21);
+ assert.equal(all.reduce((s,r)=>s+r.kills,0),DEMO_MATCHES.reduce((s,r)=>s+r.kills,0));
+ for(const r of all)assert.equal(r.hs,r.hits?100*r.head/r.hits:null);
+});
+test('experimental score is bounded, transparent and preserves missing values',()=>{
+ const s=aimPerformanceScore(DEMO_MATCHES);assert.ok(s.score>=0&&s.score<=1000);
+ assert.equal(s.parts.reduce((n,p)=>n+p.weight,0),100);
+ assert.equal(s.score,Math.round(s.parts.reduce((n,p)=>n+p.points,0)*10));
+ assert.equal(aimPerformanceScore([]).score,null);
+ assert.equal(aimPerformanceScore([{kills:30,deaths:10,head:50,body:50,leg:0,rounds:20,combat:6000,damage:4000,won:true}]).score,1000);
 });

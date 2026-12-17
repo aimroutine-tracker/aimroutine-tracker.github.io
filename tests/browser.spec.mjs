@@ -1236,3 +1236,18 @@ test('rank history uses full synthetic act and shows an explicit empty act',asyn
  await page.locator('#rd-unlink').click();await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
  await expect(page.locator('#rd-profile-act')).toHaveValue('V26-6');
 });
+
+test('weapon event statistics and experimental score follow the selected matches',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(9).click();
+ await expect(profile.locator('.rd-weapon-detail-row')).toHaveCount(21);
+ await page.locator('#rd-profile-period').selectOption('5');
+ expect(await profile.locator('.rd-weapon-detail-row').count()).toBeLessThan(21);
+ await profile.locator('.rd-profile-nav button').nth(10).click();
+ await expect(profile.locator('.rd-score-component')).toHaveCount(4);
+ expect(Number(await profile.locator('.rd-score-total strong').textContent())).toBeLessThanOrEqual(1000);
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-score-total strong')).toHaveText('—');
+});
