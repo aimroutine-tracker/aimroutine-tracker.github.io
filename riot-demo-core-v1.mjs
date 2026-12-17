@@ -4,7 +4,7 @@ import {AGENTS,WEAPONS,RANKED_ROTATION,AGENT_ROLES,ROLE_NAMES} from './valorant-
 // Deterministic fictional matches; every current map, agent and weapon is selectable.
 export const DEMO_MATCHES=Object.freeze(AGENTS.map((agent,i)=>{
  const won=i%3!==0,opposing=8+i%5,rounds=13+opposing;
- return Object.freeze({id:'demo-'+(i+1),day:i+1,map:RANKED_ROTATION.maps[i%RANKED_ROTATION.maps.length],
+ return Object.freeze({id:'demo-'+(i+1),day:i+1,playedOn:'2026-12-'+String(1+Math.floor(i/3)).padStart(2,'0'),map:RANKED_ROTATION.maps[i%RANKED_ROTATION.maps.length],
   agent,weapon:WEAPONS[i%WEAPONS.length],won,score:won?'13–'+opposing:opposing+'–13',rounds,
   kills:15+(i*7)%13,deaths:12+(i*3)%10,assists:3+i%7,
   head:12+(i*5)%14,body:25+i%12,leg:2+i%4,damage:rounds*(128+(i*11)%48),
@@ -166,4 +166,19 @@ export function rankPresentation(summary){
  const series=current.rr===null?[]:history.map(r=>r?.rr??null);
  const hasChart=series.filter(n=>n!==null).length>=2;
  return {current,peak,history,series:hasChart?series:[],hasChart};
+}
+
+/* Calendar dates on the fixture are entirely fictional. Unknown dates remain unknown. */
+export function groupMatchesByDate(rows){
+ const groups=new Map();
+ for(const r of rows){
+  const value=r.playedOn,date=typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?new Date(value+'T00:00:00Z'):null;
+  const key=date&&Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?value:null;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(r);
+ }
+ return [...groups].sort(([a],[b])=>a===b?0:a===null?1:b===null?-1:b.localeCompare(a)).map(([date,matches])=>{
+  const wins=matches.filter(r=>r.won).length;
+  return {date,matches,wins,losses:matches.length-wins,...matchMetrics(matches)};
+ });
 }

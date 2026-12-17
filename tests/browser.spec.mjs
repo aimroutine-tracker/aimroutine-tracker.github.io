@@ -1372,3 +1372,39 @@ test('rank and overview hide RR and leaderboard position when public Immortal or
  await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
  await expect(profile.locator('.rd-rank-rr-chart')).toHaveCount(0);
 });
+
+test('profile identity, panoramic map filters and date groups preserve the selected match identity',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-profile-identity')).toContainText('Demo#AIM');
+ await expect(profile.locator('.rd-profile-avatar')).toHaveText('DA');
+ await expect(profile.locator('.rd-overview-day')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-day').first()).toHaveAttribute('data-date','2026-12-10');
+ await expect(profile.locator('.rd-overview-day').first().locator('.rd-day-record')).toContainText('2');
+ await expect(profile.locator('.rd-overview-map')).toHaveCount(7);
+ const map=profile.locator('.rd-overview-map').first();
+ await expect(map.locator('.rd-map-banner')).toHaveCSS('object-fit','cover');
+ const mapName=await map.getAttribute('data-map');await map.click();
+ await expect(page.locator('#rd-map')).toHaveValue(mapName);
+ const history=profile.locator('.rd-profile-history > li');
+ expect(await history.count()).toBeGreaterThan(0);
+ for(const item of await history.all())await expect(item.locator('.rd-match-identity')).toContainText(mapName);
+ await page.locator('#rd-map').selectOption('');
+ await profile.locator('.rd-profile-nav button').first().click();
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-overview-day')).toHaveCount(2);
+ const match=profile.locator('.rd-overview-match').last(),id=await match.getAttribute('data-match-id');
+ await match.click();
+ const detail=profile.locator('.rd-profile-history > li[data-match-id="'+id+'"] .rd-match-details');
+ await expect(detail).toHaveAttribute('open','');
+ await expect(profile.locator('.rd-history-day')).toHaveCount(2);
+ await profile.locator('.rd-profile-nav button').first().click();
+ await page.locator('#rd-profile-period').selectOption('0');
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  if(width!==320)await profile.screenshot({path:testInfo.outputPath('responsive-profile-'+width+'.png'),animations:'disabled'});
+ }
+});
