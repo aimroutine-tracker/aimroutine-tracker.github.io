@@ -182,3 +182,17 @@ export function groupMatchesByDate(rows){
   return {date,matches,wins,losses:matches.length-wins,...matchMetrics(matches)};
  });
 }
+
+/* Trailing sample aggregate: weighted K/D, hit and round ratios, not means
+   of percentages. Null points are preserved when a denominator is absent. */
+export function performanceSeries(rows,metric,window=5){
+ if(!['kd','hs','acs','adr','winRate'].includes(metric)||!Number.isInteger(window)||window<1)return [];
+ return rows.map((r,i)=>{
+  const sample=rows.slice(Math.max(0,i-window+1),i+1);
+  return {id:r.id,day:r.day,value:matchMetrics([r])[metric],rolling:matchMetrics(sample)[metric],count:sample.length};
+ });
+}
+export function sortedWeaponStats(rows,metric='kills'){
+ const key=['kills','matches','hs','damage','hits'].includes(metric)?metric:'kills';
+ return demoWeaponStats(rows).sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity)||a.weapon.localeCompare(b.weapon));
+}

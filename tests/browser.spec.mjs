@@ -1408,3 +1408,29 @@ test('profile identity, panoramic map filters and date groups preserve the selec
   if(width!==320)await profile.screenshot({path:testInfo.outputPath('responsive-profile-'+width+'.png'),animations:'disabled'});
  }
 });
+
+test('performance inspector is keyboard accessible and weapon zones sort without losing observations',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(5).click();
+ const range=profile.locator('#rd-performance-point');
+ await expect(range).toHaveValue('29');await expect(profile.locator('.rd-performance-rolling')).toHaveCount(1);
+ await range.focus();await range.press('Home');await expect(range).toHaveValue('0');await expect(range).toHaveAttribute('aria-valuetext',/1\)/);
+ await profile.locator('.rd-profile-sort select').selectOption('hs');
+ await expect(profile.locator('.rd-performance-info')).toContainText('%');
+ await page.locator('#rd-profile-period').selectOption('5');await expect(range).toHaveValue('4');
+ await expect(profile.locator('.rd-profile-graph-dot')).toHaveCount(5);
+ await profile.screenshot({path:testInfo.outputPath('responsive-performance-1440.png'),animations:'disabled'});
+ await page.locator('#rd-profile-period').selectOption('0');await profile.locator('.rd-profile-nav button').nth(9).click();
+ const sort=profile.locator('#rd-weapon-sort');await sort.selectOption('hs');await expect(sort).toHaveValue('hs');
+ await expect(profile.locator('.rd-weapon-detail-row')).toHaveCount(21);
+ await expect(profile.locator('.rd-weapon-zone')).toHaveCount(63);
+ const values=await profile.locator('.rd-weapon-detail-row .rd-profile-group-values > div:nth-child(3) strong').allTextContents();
+ const nums=values.map(v=>Number(v.replace('%','').replace(',','.')));
+ for(let i=1;i<nums.length;i++)expect(nums[i-1]).toBeGreaterThanOrEqual(nums[i]);
+ await page.setViewportSize({width:390,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ await profile.screenshot({path:testInfo.outputPath('responsive-weapons-390.png'),animations:'disabled'});
+ await page.locator('#rd-profile-act').selectOption('V26-5');await expect(profile.locator('.rd-weapon-detail-row')).toHaveCount(0);
+});
