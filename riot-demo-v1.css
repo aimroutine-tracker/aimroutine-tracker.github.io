@@ -258,3 +258,18 @@
 .rd-last-match-cell .rd-portrait{width:26px;height:26px}.rd-last-match-cell small{font-size:.65rem;white-space:nowrap}
 @media(max-width:560px){.rd-overview-kpis,.rd-last-match-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.rd-last-match-strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Small screens: keep the profile navigation compact and numeric values legible. */
+@media(max-width:600px){
+ .rd-profile-nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:thin;padding-bottom:8px;overscroll-behavior-inline:contain}
+ .rd-profile-nav .rd-profile-tab{flex:0 0 auto;white-space:nowrap;min-height:44px}
+ .rd-profile-controls .rd-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rd-profile-controls .rd-filters>label:last-child{grid-column:1/-1}
+ .rd-overview-agents{display:block;min-width:0;overflow-x:auto;scrollbar-width:thin;table-layout:auto}
+ .rd-overview-agents th,.rd-overview-agents td{white-space:nowrap;overflow-wrap:normal;padding:8px;font-size:.75rem}
+ .rd-overview-agents th:first-child,.rd-overview-agents td:first-child{width:auto;text-align:left}
+ .rd-overview-agents .rd-profile-group-name{display:flex;gap:6px;align-items:center}
+ .rd-overview-agents .rd-profile-group-name strong{white-space:nowrap;overflow-wrap:normal}
+ .rd-last-match-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .rd-last-match-cell .rd-portrait{width:26px;height:26px}
+}

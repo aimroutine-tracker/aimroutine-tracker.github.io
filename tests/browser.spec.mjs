@@ -1303,3 +1303,17 @@ test('overview sidebar roles and recent match strip follow selection',async({pag
  await expect(profile.locator('.rd-last-match-cell')).toHaveCount(0);
  await expect(profile.locator('.rd-accuracy-trend svg')).toHaveCount(0);
 });
+
+test('small mobile tracker keeps the tabs and agent numbers readable without page overflow',async({page})=>{
+ await page.setViewportSize({width:320,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-agents tbody tr')).toHaveCount(3);
+ const nav=profile.locator('.rd-profile-nav');
+ expect(await nav.evaluate(e=>({wrap:getComputedStyle(e).flexWrap,overflow:e.scrollWidth>e.clientWidth}))).toEqual({wrap:'nowrap',overflow:true});
+ await expect(profile.locator('.rd-overview-agents td').nth(1)).toHaveCSS('white-space','nowrap');
+ expect(await profile.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await nav.locator('button').last().click();
+ await expect(nav.locator('button').last()).toHaveAttribute('aria-pressed','true');
+});
