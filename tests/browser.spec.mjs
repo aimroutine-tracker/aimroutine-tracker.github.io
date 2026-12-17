@@ -1307,3 +1307,34 @@ test('Interactive home and Riot controls remain stable while scrolling',async({p
  await expect(profile).toBeHidden();
  await expect(consent).not.toBeChecked();
 });
+
+test('competitive overview has compact columns, filter-aware data and working recent-match links',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-primary .rd-profile-stat')).toHaveCount(4);
+ await expect(profile.locator('.rd-overview-scorepart')).toHaveCount(4);
+ await expect(profile.locator('.rd-overview-agent-table tbody tr')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-map')).toHaveCount(7);
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(8);
+ const layout=profile.locator('.rd-overview-layout');
+ const left=await layout.locator('.rd-overview-side').boundingBox(),right=await layout.locator('.rd-overview-main').boundingBox();
+ expect(left.x).toBeLessThan(right.x);
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(5);
+ await profile.locator('.rd-overview-match').first().click();
+ await expect(profile.locator('.rd-profile-history > li').first().locator('.rd-match-details')).toHaveAttribute('open','');
+ await profile.locator('.rd-profile-nav button').first().click();
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-overview-scorevalue strong')).toHaveText('—');
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(0);
+ await page.locator('#rd-profile-act').selectOption('V26-6');
+ for(const width of [1440,1024,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  const fits=await layout.evaluate(e=>{const r=e.getBoundingClientRect();return [...e.querySelectorAll('.rd-profile-panel,.rd-overview-match,.rd-overview-agent-table')].filter(x=>!x.closest('.rd-overview-table-scroll')).every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;});});
+  expect(fits).toBe(true);
+  if(width===1440||width===390)await layout.screenshot({path:testInfo.outputPath('compact-overview-'+width+'.png'),animations:'disabled'});
+ }
+});
