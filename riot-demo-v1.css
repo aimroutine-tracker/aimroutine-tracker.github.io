@@ -116,3 +116,15 @@
 @media(max-width:850px){.rd-profile-group{grid-template-columns:minmax(0,1fr) auto}.rd-profile-group-values{grid-column:1/-1;grid-row:2}.rd-profile-group>.rd-profile-track{grid-column:1/-1;grid-row:3}.rd-profile-group>button{grid-column:2;grid-row:1}.rd-profile-two,.rd-profile-history{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.rd-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-profile-panel{padding:10px}.rd-profile-tab{padding:7px 10px;font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){.rd-profile-track>span{animation:none}}
+
+/* Detailed statistics and chronological performance graph. */
+.rd-profile-group-values{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+.rd-profile-sort{display:grid;grid-template-columns:auto minmax(0,210px);align-items:center;gap:12px;justify-content:start;color:var(--riot-muted);font-size:.8rem}
+.rd-profile-graph{display:block;width:100%;height:auto;max-height:300px;background:#131216;border:1px solid var(--riot-line);border-radius:4px}
+.rd-profile-gridline{stroke:var(--riot-line);stroke-width:1}
+.rd-profile-graph-line{fill:none;stroke:var(--riot-accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rd-profile-graph-dot{fill:var(--riot-accent);stroke:#131216;stroke-width:1}
+.rd-profile-details{padding:9px 0;color:var(--riot-text);font-size:.85rem}
+.rd-profile-details summary{cursor:pointer}
+.rd-profile-value-list{display:grid;gap:5px;margin:10px 0;padding-left:24px;color:var(--riot-muted)}
+@media(max-width:480px){.rd-profile-sort{grid-template-columns:minmax(0,1fr);gap:4px}}
