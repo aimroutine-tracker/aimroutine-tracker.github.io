@@ -50,6 +50,8 @@ favicon.svg
 google-delete-v7.mjs
 hero-v2-static.css
 index.html
+insights-current.css
+insights-current.js
 insights-guide.css
 insights-guide.js
 insights-v2.css
