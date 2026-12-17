@@ -130,3 +130,17 @@ export function searchDemoProfiles(query,linked,publicOptIn){
  const q=String(query).trim().toLowerCase();if(!q)return [];
  return [DEMO_ID,...DEMO_PEERS].filter(id=>id.toLowerCase().includes(q)).map(id=>({id,...matchMetrics(id===DEMO_ID?DEMO_MATCHES:demoPeerMatches(id,linked,publicOptIn))}));
 }
+
+/* Role mapping for the catalog snapshot. See Riot's official agent roster. */
+const ROLE_AGENTS=Object.freeze({
+ duelist:['Hush','Iso','Jett','Neon','Phoenix','Raze','Reyna','Waylay','Yoru'],
+ controller:['Astra','Brimstone','Clove','Harbor','Miks','Omen','Viper'],
+ initiator:['Breach','Fade','Gekko','KAY/O','Skye','Sova','Tejo'],
+ sentinel:['Chamber','Cypher','Deadlock','Killjoy','Sage','Veto','Vyse']
+});
+export function demoRoleStats(rows){
+ return Object.entries(ROLE_AGENTS).map(([role,agents])=>{
+  const selected=rows.filter(m=>agents.includes(m.agent)),m=matchMetrics(selected),sum=k=>selected.reduce((s,r)=>s+r[k],0),wins=selected.filter(r=>r.won).length;
+  return {role,...m,wins,losses:m.count-wins,kda:ratio(sum('kills')+sum('assists'),sum('deaths'))};
+ });
+}

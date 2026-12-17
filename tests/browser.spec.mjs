@@ -1289,3 +1289,17 @@ test('competitive overview uses a compact tracker layout and working shortcuts',
  await profile.locator('.rd-overview-match button').first().click();
  await expect(profile.locator('.rd-profile-history > li').first().locator('.rd-match-details')).toHaveAttribute('open','');
 });
+
+test('overview sidebar roles and recent match strip follow selection',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-role-row')).toHaveCount(4);
+ await expect(profile.locator('.rd-last-match-cell')).toHaveCount(20);
+ await expect(profile.locator('.rd-accuracy-trend svg')).toBeVisible();
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-last-match-cell')).toHaveCount(5);
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-last-match-cell')).toHaveCount(0);
+ await expect(profile.locator('.rd-accuracy-trend svg')).toHaveCount(0);
+});
