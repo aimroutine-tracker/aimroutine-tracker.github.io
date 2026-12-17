@@ -184,3 +184,7 @@
 .rd-score-component small{font-size:.72rem;color:var(--riot-muted)}
 @media(max-width:850px){.rd-weapon-detail-row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.rd-score-component{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-score-component>.rd-profile-track{grid-column:1/-1}}
+
+/* Fictional profile search and comparison. */
+.rd-search-result{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--riot-line)}
+.rd-profile-comparison-row .rd-profile-stat{min-width:0;overflow-wrap:anywhere}

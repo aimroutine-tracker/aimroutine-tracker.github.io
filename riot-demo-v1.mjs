@@ -1,5 +1,5 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
-import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary,demoWeaponStats,aimPerformanceScore} from './riot-demo-core-v1.mjs?v=6';
+import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles} from './riot-demo-core-v1.mjs?v=7';
 import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs?v=4';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
@@ -36,8 +36,8 @@ if(root){
  period.id='rd-profile-period';periodLabel.htmlFor=period.id;periodLabel.append(periodText,period);for(const n of [0,5,10,20])period.append(new Option(String(n),String(n)));
  const actLabel=el('label'),actText=el('span'),act=el('select');act.id='rd-profile-act';actLabel.htmlFor=act.id;actLabel.append(actText,act);act.append(new Option('V26 Act VI',DEMO_ACT),new Option('V26 Act V','V26-5'));act.addEventListener('change',()=>{state.page=0;render()});
  identity.append(title,meta);header.append(identity,actLabel,periodLabel);profile.append(header,nav,body);workspace.insertBefore(profile,workspace.children[2]);
- const views=['overview','matches','agent','map','weapon','progress','analysis','advanced','rank','weaponDetail','score'];let active='overview',profileMetric='kd',sortMetric='count',goals={kd:1,hs:30};
- const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis'),advanced:tr('Statistiques avancées','Advanced statistics'),rank:tr('Classement','Rank'),weaponDetail:tr('Armes détaillées','Weapon stats'),score:tr('Score AimRoutine','AimRoutine score')})[k];
+ const views=['overview','matches','agent','map','weapon','progress','analysis','advanced','rank','weaponDetail','score','compare'];let active='overview',profileMetric='kd',sortMetric='count',goals={kd:1,hs:30},peerId=DEMO_PEERS[0];
+ const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis'),advanced:tr('Statistiques avancées','Advanced statistics'),rank:tr('Classement','Rank'),weaponDetail:tr('Armes détaillées','Weapon stats'),score:tr('Score AimRoutine','AimRoutine score'),compare:tr('Comparaison','Compare')})[k];
  const tabs=views.map(k=>{const b=el('button',undefined,'rd-profile-tab');b.type='button';b.addEventListener('click',()=>{active=k;render()});nav.append(b);return b;});
  nav.setAttribute('role','group');period.addEventListener('change',()=>{state.page=0;render()});
  function stat(label,value){const b=el('div',undefined,'rd-profile-stat');b.append(el('small',label),el('strong',value));return b;}
@@ -194,6 +194,21 @@ if(root){
   card.append(el('p',tr('Formule : somme des poids × min(1, valeur / objectif), puis × 10 et arrondi. K/D 30 %, HS 25 %, ACS 25 %, ADR 20 %. Objectifs indicatifs, non validés sur une population de joueurs.','Formula: sum of weight × min(1, value / target), then × 10 and round. K/D 30%, HS 25%, ACS 25%, ADR 20%. Illustrative targets, not validated on a player population.'),'rd-small'));
   return card;
  }
+
+ function comparePanel(rows){
+  const card=panel(tr('Comparaison de profils · simulation','Profile comparison · simulation'));
+  card.append(el('p',tr('Profils entièrement fictifs, sans accès aux comptes Riot. La comparaison nécessite ton consentement de partage simulé et applique les mêmes filtres aux deux joueurs.','Entirely fictional profiles, without Riot account access. Comparison requires simulated sharing consent and applies the same filters to both players.'),'rd-small'));
+  if(!state.public){const b=el('button',tr('Accéder aux réglages de partage','Go to sharing settings'),'rd-profile-tab');b.type='button';b.addEventListener('click',()=>publicBox.focus());card.append(b);return card;}
+  const l=el('label',undefined,'rd-profile-sort'),s=el('select');s.id='rd-compare-peer';l.htmlFor=s.id;l.append(el('span',tr('Comparer avec','Compare with')),s);for(const id of DEMO_PEERS)s.append(new Option(id,id));s.value=peerId;s.addEventListener('change',()=>{peerId=s.value;render();body.querySelector('#rd-compare-peer')?.focus();});card.append(l);
+  const n=Number(period.value),all=act.value===DEMO_ACT?demoPeerMatches(peerId,state.linked,state.public):[],peer=filterMatches(n?all.slice(-n):all,Object.fromEntries(filters.map(k=>[k,$('rd-'+k).value])));
+  const a=matchMetrics(rows),b=matchMetrics(peer),table=el('div',undefined,'rd-profile-comparison');
+  card.append(el('p',DEMO_ID+' ('+a.count+') · '+peerId+' ('+b.count+')','rd-small'));
+  for(const [k,title,d,suffix,unit] of [['kd','K/D',2,'',''],['hs','HS %',1,'%',' pts'],['acs','ACS',0,'',''],['adr','ADR',0,'',''],['winRate',tr('Taux de victoire','Win rate'),1,'%',' pts']]){
+   const line=el('div',undefined,'rd-profile-comparison-row'),delta=a[k]===null||b[k]===null?null:a[k]-b[k];
+   line.append(el('strong',title),stat(DEMO_ID,format(a[k],d,suffix)),stat(peerId,format(b[k],d,suffix)),stat(tr('Écart','Difference'),delta===null?'—':(delta>0?'+':'')+format(delta,d,unit)));table.append(line);
+  }
+  card.append(table);return card;
+ }
  function drawProfile(rows){
   title.textContent=DEMO_ID+' · VALORANT';meta.textContent=tr('PC · Compétitif · Données fictives','PC · Competitive · Fictional data');actText.textContent=tr('Saison / Acte','Season / Act');act.options[0].textContent=tr('V26 · Acte VI','V26 · Act VI');act.options[1].textContent=tr('V26 · Acte V — aucune donnée','V26 · Act V — no data');periodText.textContent=tr('Période','Period');
   period.options[0].textContent=tr('Toutes les parties','All matches');for(let i=1;i<period.options.length;i++)period.options[i].textContent=tr('Dernières ','Last ')+period.options[i].value+tr(' parties',' matches');
@@ -205,6 +220,7 @@ if(root){
   if(active==='rank'){body.append(rankPanel());return;}
   if(active==='weaponDetail'){body.append(weaponDetailPanel(rows));return;}
   if(active==='score'){body.append(scorePanel(rows));return;}
+  if(active==='compare'){body.append(comparePanel(rows));return;}
   if(active!=='overview'){body.append(groupPanel(rows,active,Infinity));return;}
   const m=matchMetrics(rows),sum=k=>rows.reduce((s,r)=>s+r[k],0),wins=rows.filter(r=>r.won).length,p=panel(tr('Statistiques compétitives','Competitive statistics')),grid=el('div',undefined,'rd-profile-stats');
   for(const [l,v] of [[tr('Parties','Matches'),String(rows.length)],[tr('Victoires / défaites','Wins / losses'),wins+' / '+(rows.length-wins)],['K/D',format(m.kd,2)],['HS %',format(m.hs,1,'%')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,'%')],['K / D / A',sum('kills')+' / '+sum('deaths')+' / '+sum('assists')]])grid.append(stat(l,v));
@@ -290,8 +306,11 @@ if(root){
   }));
   metrics($('rd-before'),matchMetrics(rows.filter(r=>r.phase==='before')));
   metrics($('rd-after'),matchMetrics(rows.filter(r=>r.phase==='after')));
-  const result=demoProfile(state.query,state.linked,state.public);
-  $('rd-profile-result').textContent=state.query?(result?result.id+' · K/D '+format(result.kd,2)+' · HS '+format(result.hs,1,' %'):tr('Aucun profil public fictif correspondant.','No matching fictional public profile.')):tr('Essaie Demo#AIM.','Try Demo#AIM.');
+  const results=searchDemoProfiles(state.query,state.linked,state.public),resultBox=$('rd-profile-result');
+  resultBox.replaceChildren();
+  if(!state.query)resultBox.textContent=tr('Essaie Demo#AIM ou DemoAlpha#AIM.','Try Demo#AIM or DemoAlpha#AIM.');
+  else if(!results.length)resultBox.textContent=tr('Aucun profil public fictif correspondant.','No matching fictional public profile.');
+  else for(const result of results){const row=el('div',undefined,'rd-search-result');row.append(el('span',result.id+' · K/D '+format(result.kd,2)+' · HS '+format(result.hs,1,' %')));if(DEMO_PEERS.includes(result.id)){const b=el('button',tr('Comparer','Compare'),'rd-profile-tab');b.type='button';b.addEventListener('click',()=>{peerId=result.id;active='compare';render();tabs.at(-1).focus();});row.append(b);}resultBox.append(row);}
   const agg=$('rd-aggregate-result');
   agg.textContent=state.aggregate?tr('Contribution fictive acceptée. Résultats agrégés masqués : échantillon de démonstration trop petit.','Fictional contribution accepted. Aggregate results suppressed: demo sample is too small.'):tr('Aucune contribution aux statistiques collectives.','No contribution to aggregate statistics.');
  }
@@ -305,7 +324,7 @@ if(root){
  $('rd-search').addEventListener('click',()=>{state.query=query.value;render()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();state.query=query.value;render()}});
  $('rd-unlink').addEventListener('click',()=>{
-  state.linked=state.public=state.aggregate=false;state.page=0;active='overview';profileMetric='kd';sortMetric='count';goals={kd:1,hs:30};period.value='0';act.value=DEMO_ACT;state.query='';query.value='';consent.checked=publicBox.checked=aggregateBox.checked=false;
+  state.linked=state.public=state.aggregate=false;state.page=0;active='overview';profileMetric='kd';sortMetric='count';goals={kd:1,hs:30};peerId=DEMO_PEERS[0];period.value='0';act.value=DEMO_ACT;state.query='';query.value='';consent.checked=publicBox.checked=aggregateBox.checked=false;
   for(const k of filters)$('rd-'+k).value='';$('rd-trend-metric').value='hs';$('rd-trend-scale').textContent='';
   render();consent.focus();
  });

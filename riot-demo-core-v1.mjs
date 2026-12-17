@@ -116,3 +116,17 @@ export function aimPerformanceScore(rows){
  const m=matchMetrics(rows),parts=SCORE_TARGETS.map(t=>({...t,value:m[t.key],points:Number.isFinite(m[t.key])?Math.min(1,Math.max(0,m[t.key]/t.target))*t.weight:null}));
  return {count:m.count,score:parts.every(p=>p.points!==null)?Math.round(parts.reduce((s,p)=>s+p.points,0)*10):null,parts};
 }
+
+/* Additional explicitly fictional comparison profiles, never real Riot accounts.
+   All samples use the same synthetic act, maps and days as the main fixture. */
+export const DEMO_PEERS=Object.freeze(['DemoAlpha#AIM','DemoBravo#AIM']);
+export function demoPeerMatches(id,linked,publicOptIn){
+ if(!linked||!publicOptIn)return [];
+ const index=DEMO_PEERS.findIndex(x=>x.toLowerCase()===String(id).trim().toLowerCase());if(index<0)return [];
+ return DEMO_MATCHES.map((m,i)=>({...m,id:'peer-'+index+'-'+m.id,kills:Math.max(0,m.kills+(index===0?2:-2)+(i%3)-1),deaths:Math.max(1,m.deaths+(index===0?-1:2)),head:Math.max(0,m.head+(index===0?3:-3)),combat:Math.max(0,m.combat+(index===0?12:-12)*m.rounds),damage:Math.max(0,m.damage+(index===0?7:-7)*m.rounds)}));
+}
+export function searchDemoProfiles(query,linked,publicOptIn){
+ if(!linked||!publicOptIn)return [];
+ const q=String(query).trim().toLowerCase();if(!q)return [];
+ return [DEMO_ID,...DEMO_PEERS].filter(id=>id.toLowerCase().includes(q)).map(id=>({id,...matchMetrics(id===DEMO_ID?DEMO_MATCHES:demoPeerMatches(id,linked,publicOptIn))}));
+}

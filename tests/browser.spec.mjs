@@ -1251,3 +1251,20 @@ test('weapon event statistics and experimental score follow the selected matches
  await page.locator('#rd-profile-act').selectOption('V26-5');
  await expect(profile.locator('.rd-score-total strong')).toHaveText('—');
 });
+
+test('fictional comparison and partial profile search respect simulated opt-in',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').last().click();
+ await expect(profile.locator('#rd-compare-peer')).toHaveCount(0);
+ await page.locator('#rd-public').check();
+ await expect(profile.locator('.rd-profile-comparison-row')).toHaveCount(5);
+ await profile.locator('#rd-compare-peer').selectOption('DemoBravo#AIM');
+ await expect(profile.locator('.rd-profile-comparison-row').first()).toContainText('DemoBravo#AIM');
+ await page.locator('#rd-query').fill('Demo');await page.locator('#rd-search').click();
+ await expect(page.locator('#rd-profile-result .rd-search-result')).toHaveCount(3);
+ await page.locator('#rd-public').uncheck();
+ await expect(profile.locator('#rd-compare-peer')).toHaveCount(0);
+ await expect(page.locator('#rd-profile-result .rd-search-result')).toHaveCount(0);
+});
