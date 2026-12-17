@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CATALOG,catalogArtwork,AGENT_ROLES,ROLE_NAMES} from '../valorant-catalog-v1.mjs';
+import {CATALOG,catalogArtwork,AGENT_ROLES,ROLE_NAMES,RANK_NAMES,rankArtwork} from '../valorant-catalog-v1.mjs';
 import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,publicRankRecord,rankPresentation,groupMatchesByDate,performanceSeries,sortedWeaponStats,demoScopeAvailable} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
@@ -230,4 +230,10 @@ test('weapon sorting preserves all per-weapon totals and supports each documente
 test('the fictional scope cannot relabel PC competitive matches as another platform, mode or act',()=>{
  assert.equal(demoScopeAvailable('pc','competitive',DEMO_ACT),true);
  for(const args of [['console','competitive',DEMO_ACT],['pc','unrated',DEMO_ACT],['pc','competitive','V26-5'],['pc','unknown',DEMO_ACT],[null,'competitive',DEMO_ACT]])assert.equal(demoScopeAvailable(...args),false);
+});
+
+test('all 26 competitive rank illustrations are bundled PNGs keyed by name',()=>{
+ assert.equal(RANK_NAMES.length,26);assert.equal(new Set(RANK_NAMES).size,26);
+ assert.equal(rankArtwork('Immortal 3'),'riot-rank-immortal-3-v1.png');assert.equal(rankArtwork('Radiant'),'riot-rank-radiant-v1.png');assert.equal(rankArtwork('Unknown'),null);assert.equal(rankArtwork(undefined),null);
+ for(const rank of RANK_NAMES){const data=readFileSync(new URL('../'+rankArtwork(rank),import.meta.url));assert.equal(data.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.ok(data.readUInt32BE(16)>0&&data.readUInt32BE(20)>0);}
 });

@@ -1476,3 +1476,17 @@ test('profile tabs form one row above scope filters and remain reachable on narr
  await tabs.first().click();await expect(tabs.first()).toHaveAttribute('aria-pressed','true');
  await expect(platform).toHaveValue('pc');
 });
+
+test('rank illustrations load locally in overview and history without exposing synthetic RR',async({page},testInfo)=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ const icons=profile.locator('.rd-rank-icon');await expect(icons).toHaveCount(3);
+ await expect.poll(()=>icons.evaluateAll(images=>images.every(i=>i.complete&&i.naturalWidth>0&&i.alt===''&&new URL(i.src).origin===location.origin))).toBe(true);
+ await profile.locator('.rd-overview-rankline').screenshot({path:testInfo.outputPath('responsive-rank-overview.png'),animations:'disabled'});
+ await profile.locator('.rd-profile-nav button').nth(8).click();await expect(profile.locator('.rd-rank-history .rd-rank-icon')).toHaveCount(30);
+ await expect.poll(()=>icons.evaluateAll(images=>images.every(i=>i.complete&&i.naturalWidth>0))).toBe(true);
+ await expect(profile.locator('.rd-rank-rating,.rd-rank-rr-chart')).toHaveCount(0);
+ await profile.locator('.rd-rank-summary').screenshot({path:testInfo.outputPath('responsive-rank-summary.png'),animations:'disabled'});
+ await page.locator('#rd-profile-act').selectOption('V26-5');await expect(icons).toHaveCount(0);
+});

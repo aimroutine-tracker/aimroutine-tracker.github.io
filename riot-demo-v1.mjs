@@ -1,6 +1,6 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
 import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,rankPresentation,groupMatchesByDate,performanceSeries,sortedWeaponStats,demoScopeAvailable} from './riot-demo-core-v1.mjs?v=12';
-import {CATALOG,catalogArtwork,AGENT_ROLES} from './valorant-catalog-v1.mjs?v=5';
+import {CATALOG,catalogArtwork,AGENT_ROLES,rankArtwork} from './valorant-catalog-v1.mjs?v=6';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
 if(root){
@@ -202,12 +202,19 @@ if(root){
  }
 
  function rankLabel(r){return r?r.rank+(r.rr===null?'':' · '+r.rr+' RR'):'—';}
+ function rankIcon(record){
+  const src=rankArtwork(record?.rank);if(!src)return null;
+  const img=el('img',undefined,'rd-rank-icon');img.alt='';img.width=64;img.height=64;img.decoding='async';img.src=src;img.addEventListener('error',()=>img.remove(),{once:true});return img;
+ }
+ function rankStat(label,record,value=rankLabel(record)){
+  const node=stat(label,value),icon=rankIcon(record);if(icon){node.classList.add('rd-rank-stat-with-icon');node.prepend(icon);}return node;
+ }
  function rankPanel(){
   const p=panel(tr('Historique du classement · simulation','Rank history · simulation')),s=rankPresentation(availableScope()?demoRankSummary(act.value):null);
   p.append(el('p',tr('Rangs fictifs, sans accès Riot. Historique complet de l’acte, indépendant des filtres de parties.','Fictional ranks, without Riot access. Full act history, independent of match filters.'),'rd-small'));
   if(!s){p.append(el('p',tr('Aucune donnée de classement pour cet acte.','No rank data for this act.')));return p;}
   const grid=el('div',undefined,'rd-profile-stats rd-rank-summary');
-  grid.append(stat(tr('Rang actuel','Current rank'),s.current.rank),stat(tr('Meilleur rang de la démo','Demo peak rank'),rankLabel(s.peak)));
+  grid.append(rankStat(tr('Rang actuel','Current rank'),s.current,s.current.rank),rankStat(tr('Meilleur rang de la démo','Demo peak rank'),s.peak));
   if(s.current.rr!==null){const value=stat(tr('RR actuels','Current RR'),String(s.current.rr));value.classList.add('rd-rank-rating');grid.append(value);}
   if(s.current.position!==null){const value=stat(tr('Classement régional','Regional placement'),'#'+s.current.position);value.classList.add('rd-rank-leaderboard-position');grid.append(value);}
   p.append(grid);
@@ -225,7 +232,7 @@ if(root){
    p.append(svg);
   }else p.append(el('p',tr('Les RR et leur graphique nécessitent des données publiques du classement Immortal ou Radiant.','RR and the RR chart require public Immortal or Radiant leaderboard data.'),'rd-small rd-rank-unavailable'));
   const list=el('ol',undefined,'rd-rank-history');
-  for(const r of s.history.slice().reverse()){if(!r)continue;const row=el('li',undefined,'rd-rank-row rd-rank-observation');row.append(el('span',tr('Partie ','Match ')+r.day),el('strong',r.rank));
+  for(const r of s.history.slice().reverse()){if(!r)continue;const row=el('li',undefined,'rd-rank-row rd-rank-observation');const name=el('strong',r.rank,'rd-rank-history-name'),icon=rankIcon(r);if(icon)name.prepend(icon);row.append(el('span',tr('Partie ','Match ')+r.day),name);
    if(r.rr!==null)row.append(el('span',r.rr+' RR','rd-rank-rating'));
    if(r.position!==null)row.append(el('span','#'+r.position,'rd-rank-leaderboard-position'));list.append(row);}
   p.append(list);return p;
@@ -329,7 +336,7 @@ if(root){
   const go=(key)=>{active=key;render();tabs[views.indexOf(key)].focus();};
   const action=(key,caption)=>{const b=el('button',caption,'rd-profile-tab rd-overview-link');b.type='button';b.addEventListener('click',()=>go(key));return b;};
   const p=panel(tr('Vue d’ensemble compétitive','Competitive overview')),rank=rankPresentation(availableScope()?demoRankSummary(act.value):null),rankline=el('div',undefined,'rd-overview-rankline');
-  rankline.append(stat(tr('Rang actuel · fictif','Current rank · fictional'),rankLabel(rank?.current)));
+  rankline.append(rankStat(tr('Rang actuel · fictif','Current rank · fictional'),rank?.current));
   const donut=el('div',undefined,'rd-overview-record'),circle=el('div',undefined,'rd-overview-donut');
   circle.style.setProperty('--rd-win-angle',(m.winRate??0)*3.6+'deg');
   circle.append(el('strong',wins+' '+tr('V','W')+' / '+(rows.length-wins)+' '+tr('D','L')));
@@ -365,7 +372,7 @@ if(root){
   }
   recent.append(el('p',tr('Dates fictives · bilan des parties affichées.','Fictional dates · displayed match record.'),'rd-small'),recentList,action('matches',tr('Voir toutes les parties','View all matches')));main.append(recent);
   const rating=panel(tr('Classement','Rating'));
-  rating.append(stat(tr('Rang actuel · démo','Current rank · demo'),rankLabel(rank?.current)),stat(tr('Meilleur rang · démo','Peak rank · demo'),rankLabel(rank?.peak)),action('rank',tr('Historique du rang','Rank history')));if(rank?.current.position!==null&&rank?.current.position!==undefined){const position=stat(tr('Classement régional','Regional placement'),'#'+rank.current.position);position.classList.add('rd-rank-leaderboard-position');rating.insertBefore(position,rating.lastElementChild);}side.append(rating);
+  rating.append(rankStat(tr('Rang actuel · démo','Current rank · demo'),rank?.current),rankStat(tr('Meilleur rang · démo','Peak rank · demo'),rank?.peak),action('rank',tr('Historique du rang','Rank history')));if(rank?.current.position!==null&&rank?.current.position!==undefined){const position=stat(tr('Classement régional','Regional placement'),'#'+rank.current.position);position.classList.add('rd-rank-leaderboard-position');rating.insertBefore(position,rating.lastElementChild);}side.append(rating);
   side.append(rolePanel(rows));
   const accuracy=panel(tr('Précision','Accuracy')),distribution=hitDistribution(sum('head'),sum('body'),sum('leg')),hitLayout=el('div',undefined,'rd-hit-layout'),hitRows=el('div',undefined,'rd-hit-rows');
   for(const [k,l] of [['head',tr('Tête','Head')],['body',tr('Corps','Body')],['leg',tr('Jambes','Legs')]]){const v=distribution?.[k]??null,line=el('div',undefined,'rd-profile-accuracy');line.append(el('span',l),bar(v),el('strong',format(v,1,'%')));hitRows.append(line);}
