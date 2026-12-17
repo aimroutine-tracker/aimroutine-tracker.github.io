@@ -1165,3 +1165,24 @@ test('VALORANT profile progression uses all selected matches and categories can 
  const values=await profile.locator('.rd-profile-group-values').evaluateAll(rows=>rows.map(r=>Number(r.children[1].querySelector('strong').textContent.replace(',','.'))));
  expect(values).toEqual([...values].sort((a,b)=>b-a));
 });
+
+
+test('VALORANT match details and AIM consistency reflect the selected fictional matches',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(1).click();
+ const match=profile.locator('.rd-profile-history > li').first();
+ await match.locator('summary').click();
+ await expect(match.locator('.rd-match-detail-grid .rd-profile-stat')).toHaveCount(6);
+ await expect(match.locator('.rd-profile-accuracy')).toHaveCount(3);
+ const score=await match.locator('.rd-score strong').textContent();
+ const [won,lost]=score.split('–').map(Number);
+ await expect(match.locator('.rd-match-detail-grid .rd-profile-stat').nth(0).locator('strong')).toHaveText(String(won+lost));
+ await expect(match.locator('.rd-match-detail-grid .rd-profile-stat').nth(1).locator('strong')).toHaveText(String(won));
+ await profile.locator('.rd-profile-nav button').nth(6).click();
+ await expect(profile.locator('.rd-profile-comparison-row')).toHaveCount(5);
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-profile-comparison-row').first().locator('.rd-profile-stat').first().locator('strong')).toHaveText('—');
+ await expect(profile.locator('.rd-profile-comparison-row').first().locator('.rd-profile-stat').last().locator('strong')).toHaveText('—');
+});
