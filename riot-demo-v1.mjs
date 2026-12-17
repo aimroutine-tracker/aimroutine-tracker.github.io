@@ -35,8 +35,8 @@ if(root){
  const profile=el('section',undefined,'rd-profile riot311-card'),title=el('h3'),meta=el('p',undefined,'rd-small'),header=el('div',undefined,'rd-profile-header'),identity=el('div'),periodLabel=el('label'),periodText=el('span'),period=el('select'),nav=el('div',undefined,'rd-profile-nav'),body=el('div',undefined,'rd-profile-body');
  period.id='rd-profile-period';periodLabel.htmlFor=period.id;periodLabel.append(periodText,period);for(const n of [0,5,10,20])period.append(new Option(String(n),String(n)));
  identity.append(title,meta);header.append(identity,periodLabel);profile.append(header,nav,body);workspace.insertBefore(profile,workspace.children[2]);
- const views=['overview','matches','agent','map','weapon','progress'];let active='overview',profileMetric='kd',sortMetric='count';
- const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress')})[k];
+ const views=['overview','matches','agent','map','weapon','progress','analysis'];let active='overview',profileMetric='kd',sortMetric='count';
+ const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis')})[k];
  const tabs=views.map(k=>{const b=el('button',undefined,'rd-profile-tab');b.type='button';b.addEventListener('click',()=>{active=k;render()});nav.append(b);return b;});
  nav.setAttribute('role','group');period.addEventListener('change',()=>{state.page=0;render()});
  function stat(label,value){const b=el('div',undefined,'rd-profile-stat');b.append(el('small',label),el('strong',value));return b;}
@@ -75,12 +75,43 @@ if(root){
   for(let i=0;i<rows.length;i++)list.append(el('li',tr('Jour ','Day ')+rows[i].day+' · '+rows[i].map+' · '+format(values[i],profileMetric==='kd'?2:profileMetric==='hs'?1:0,profileMetric==='hs'?'%':'')));
   table.append(summary,list);p.append(table);return p;
  }
+
+ function analysisPanel(rows){
+  const p=panel(tr('Régularité des performances','Performance consistency')),grid=el('div',undefined,'rd-profile-stats');
+  const metricsByMatch=rows.map(r=>matchMetrics([r]));
+  const valid=k=>metricsByMatch.map(m=>m[k]).filter(Number.isFinite);
+  const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+  const sd=v=>v.length>1?Math.sqrt(v.reduce((a,b)=>a+(b-mean(v))**2,0)/v.length):null;
+  const share=(v,target)=>v.length?v.filter(x=>x>=target).length*100/v.length:null;
+  const kd=valid('kd'),hs=valid('hs');
+  grid.append(stat(tr('Parties K/D ≥ 1','Matches K/D ≥ 1'),format(share(kd,1),1,'%')),stat(tr('Parties HS ≥ 30 %','Matches HS ≥ 30%'),format(share(hs,30),1,'%')),stat(tr('Écart-type K/D','K/D standard deviation'),format(sd(kd),2)),stat(tr('Écart-type HS (points)','HS standard deviation (points)'),format(sd(hs),1)));
+  p.append(grid,el('p',tr('Un écart-type plus faible indique des résultats plus réguliers. Les objectifs de cette démo sont K/D ≥ 1 et HS ≥ 30 %.','A lower standard deviation indicates more consistent results. Demo targets are K/D ≥ 1 and HS ≥ 30%.'),'rd-small'));
+  const comparison=panel(tr('Comparaison avant / après AIM','Before / after AIM comparison'));
+  const before=matchMetrics(rows.filter(r=>r.phase==='before')),after=matchMetrics(rows.filter(r=>r.phase==='after'));
+  const table=el('div',undefined,'rd-profile-comparison');
+  for(const [k,l,d,suffix,unit] of [['kd','K/D',2,'',''],['hs','HS %',1,'%',' pts'],['acs','ACS',0,'',''],['adr','ADR',0,'',''],['winRate',tr('Taux de victoire','Win rate'),1,'%',' pts']]){
+   const delta=before[k]===null||after[k]===null?null:after[k]-before[k],line=el('div',undefined,'rd-profile-comparison-row');
+   line.append(el('strong',l),stat(tr('Avant','Before'),format(before[k],d,suffix)),stat(tr('Après','After'),format(after[k],d,suffix)),stat(tr('Variation','Change'),delta===null?'—':(delta>0?'+':'')+format(delta,d,unit)));
+   table.append(line);
+  }
+  comparison.append(el('p',tr('Avant : ','Before: ')+before.count+' · '+tr('Après : ','After: ')+after.count+' '+tr('parties','matches'),'rd-small'),table,el('p',tr('Comparaison descriptive de données fictives. Elle ne démontre pas un effet de l’entraînement.','Descriptive comparison of fictional data. It does not establish a training effect.'),'rd-small'));
+  p.append(comparison);return p;
+ }
+ function matchDetails(r,m){
+  const details=el('details',undefined,'rd-match-details'),summary=el('summary',tr('Détails de la partie','Match details')),grid=el('div',undefined,'rd-match-detail-grid');
+  const [won,lost]=r.score.split('–').map(Number),total=r.head+r.body+r.leg;
+  for(const [l,v] of [[tr('Rounds joués','Rounds played'),String(r.rounds)],[tr('Rounds gagnés','Rounds won'),String(won)],[tr('Rounds perdus','Rounds lost'),String(lost)],[tr('Dégâts','Damage'),String(r.damage)],[tr('Score de combat','Combat score'),String(r.combat)],[tr('Impacts enregistrés','Recorded hits'),String(total)]])grid.append(stat(l,v));
+  details.append(summary,grid);
+  for(const [k,l] of [['head',tr('Tête','Head')],['body',tr('Corps','Body')],['leg',tr('Jambes','Legs')]]){const value=total?r[k]*100/total:null,line=el('div',undefined,'rd-profile-accuracy');line.append(el('span',l),bar(value),el('strong',format(value,1,'%')));details.append(line);}
+  details.append(el('p',tr('Démonstration fictive : tableau des 10 joueurs, RR et événements par round non disponibles.','Fictional demo: 10-player scoreboard, RR and round events unavailable.'),'rd-small'));return details;
+ }
  function drawProfile(rows){
   title.textContent=DEMO_ID+' · VALORANT';meta.textContent=tr('PC · Compétitif · V26 Acte VI · Données fictives','PC · Competitive · V26 Act VI · Fictional data');periodText.textContent=tr('Période','Period');
   period.options[0].textContent=tr('Toutes les parties','All matches');for(let i=1;i<period.options.length;i++)period.options[i].textContent=tr('Dernières ','Last ')+period.options[i].value+tr(' parties',' matches');
   nav.setAttribute('aria-label',tr('Sections du profil','Profile sections'));tabs.forEach((b,i)=>{b.textContent=label(views[i]);b.setAttribute('aria-pressed',String(views[i]===active))});body.replaceChildren();
   if(active==='matches'){const p=panel(tr('Historique de la sélection','Selected match history'));if(!rows.length)p.append(el('p',tr('Aucune partie.','No matches.')));else{const h=el('ul',undefined,'rd-history rd-profile-history');list(h,rows.slice().reverse());p.append(h)}body.append(p);return;}
   if(active==='progress'){body.append(progressPanel(rows));return;}
+  if(active==='analysis'){body.append(analysisPanel(rows));return;}
   if(active!=='overview'){body.append(groupPanel(rows,active,Infinity));return;}
   const m=matchMetrics(rows),sum=k=>rows.reduce((s,r)=>s+r[k],0),wins=rows.filter(r=>r.won).length,p=panel(tr('Statistiques compétitives','Competitive statistics')),grid=el('div',undefined,'rd-profile-stats');
   for(const [l,v] of [[tr('Parties','Matches'),String(rows.length)],[tr('Victoires / défaites','Wins / losses'),wins+' / '+(rows.length-wins)],['K/D',format(m.kd,2)],['HS %',format(m.hs,1,'%')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)],[tr('Taux de victoire','Win rate'),format(m.winRate,1,'%')],['K / D / A',sum('kills')+' / '+sum('deaths')+' / '+sum('assists')]])grid.append(stat(l,v));
@@ -109,7 +140,7 @@ if(root){
    const map=picture('map',r.map,'rd-map-art'),weapon=picture('weapon',r.weapon,'rd-weapon-art');if(map)item.append(map);item.append(head);
    const equipment=el('div',undefined,'rd-equipment'),description=el('div',undefined,'rd-equipment-label');
    description.append(el('small',tr('Arme principale','Main weapon')),el('strong',r.weapon));
-   equipment.append(description);if(weapon)equipment.append(weapon);item.append(equipment,stats);return item;
+   equipment.append(description);if(weapon)equipment.append(weapon);item.append(equipment,stats,matchDetails(r,m));return item;
   }));
  }
  function trends(rows){
