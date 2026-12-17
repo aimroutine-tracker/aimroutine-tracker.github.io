@@ -15,12 +15,12 @@ if(root){
  const names={map:()=>tr('Toutes les cartes','All maps'),agent:()=>tr('Tous les agents','All agents'),weapon:()=>tr('Toutes les armes','All weapons')};
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 // Optimized local artwork from Riot official website and VALORANT Wiki.
- const picture=(kind,name,cls)=>{
+ const picture=(kind,name,cls,eager=false)=>{
   const src=catalogArtwork(kind,name);
   const wrap=el('span',undefined,cls+' rd-catalog-art');wrap.setAttribute('aria-hidden','true');
   if(!src){wrap.classList.add('rd-art-missing');wrap.textContent=name;return wrap;}
   if(kind==='map'||kind==='weapon'){
-   const img=el('img',undefined,kind==='map'?'rd-map-banner':'rd-weapon-image');img.src=src.file;img.width=src.width;img.height=src.height;img.alt='';img.loading='lazy';img.decoding='async';wrap.append(img);return wrap;
+   const img=el('img',undefined,kind==='map'?'rd-map-banner':'rd-weapon-image');img.width=src.width;img.height=src.height;img.alt='';img.loading=eager?'eager':'lazy';img.decoding='async';img.src=src.file;wrap.append(img);return wrap;
   }
   const sprite=el('span',undefined,'rd-sprite');
   sprite.style.backgroundImage='url("'+src.file+'")';sprite.style.backgroundSize=src.size;sprite.style.backgroundPosition=src.position;
@@ -238,7 +238,7 @@ if(root){
   container.replaceChildren(...specs.map(([label,value])=>{const box=el('div',undefined,'rd-metric');box.append(el('dt',label),el('dd',value));return box;}));
  }
  function list(container,rows){
-  container.replaceChildren(...rows.map(r=>{
+  container.replaceChildren(...rows.map((r,index)=>{
    const m=matchMetrics([r]),item=el('li',undefined,'rd-match'),head=el('div',undefined,'rd-match-head'),stats=el('div',undefined,'rd-match-stats');
    const left=el('div',undefined,'rd-match-identity'),labels=el('div');labels.append(el('strong',r.map+' · '+r.agent),el('small',tr('Jour ','Day ')+r.day));const portrait=picture('agent',r.agent,'rd-portrait');if(portrait)left.append(portrait);left.append(labels);
    const score=el('div',undefined,'rd-score');score.append(el('strong',r.score),el('small',r.won?tr('Victoire','Win'):tr('Défaite','Loss')));
@@ -246,7 +246,7 @@ if(root){
    for(const [label,value] of [['K/D/A',r.kills+'/'+r.deaths+'/'+r.assists],['K/D',format(m.kd,2)],['HS %',format(m.hs,1,' %')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)]]){
     const stat=el('span',undefined,'rd-match-stat');stat.append(el('small',label),el('strong',value));stats.append(stat);
    }
-   const map=picture('map',r.map,'rd-map-art'),weapon=picture('weapon',r.weapon,'rd-weapon-art');if(map)item.append(map);item.append(head);
+   const map=picture('map',r.map,'rd-map-art',index===0),weapon=picture('weapon',r.weapon,'rd-weapon-art',index===0);if(map)item.append(map);item.append(head);
    const equipment=el('div',undefined,'rd-equipment'),description=el('div',undefined,'rd-equipment-label');
    description.append(el('small',tr('Arme principale','Main weapon')),el('strong',r.weapon));
    equipment.append(description);if(weapon)equipment.append(weapon);item.append(equipment,stats,matchDetails(r,m));return item;

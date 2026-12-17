@@ -1076,6 +1076,8 @@ test('all seven ranked maps have their own sharp local panoramic banner',async({
   const card=page.locator('#rd-matches li').first(),banner=card.locator('.rd-map-banner');
   await expect(card).toContainText(map);
   await expect(banner).toHaveAttribute('src','riot-map-'+map.toLowerCase()+'-banner-v2.webp');
+  await banner.scrollIntoViewIfNeeded();
+  await expect.poll(()=>banner.evaluate(e=>e.complete&&e.naturalWidth===800&&e.naturalHeight===240)).toBe(true);
   const image=await banner.evaluate(async e=>{await e.decode();return {width:e.naturalWidth,height:e.naturalHeight,fit:getComputedStyle(e).objectFit}});
   expect(image).toEqual({width:800,height:240,fit:'cover'});
   await expect(card.locator('.rd-map-art .rd-sprite')).toHaveCount(0);
@@ -1093,6 +1095,8 @@ test('all twenty-one main weapon filters use distinct transparent local artwork'
   const file='riot-weapon-'+weapon.toLowerCase().replaceAll(' ','-')+'-v2.webp';
   await expect(image).toHaveAttribute('src',file);
   await expect(card.locator('.rd-equipment-label')).toContainText(weapon);
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(()=>image.evaluate(e=>e.complete&&e.naturalWidth===384&&e.naturalHeight===144)).toBe(true);
   const result=await image.evaluate(async e=>{await e.decode();const c=document.createElement('canvas');c.width=e.naturalWidth;c.height=e.naturalHeight;const x=c.getContext('2d');x.drawImage(e,0,0);return {w:c.width,h:c.height,alpha:x.getImageData(0,0,1,1).data[3],fit:getComputedStyle(e).objectFit}});
   expect(result).toEqual({w:384,h:144,alpha:0,fit:'contain'});
   await expect(page.locator('#rd-breakdown .rd-weapon-image')).toHaveAttribute('src',file);
