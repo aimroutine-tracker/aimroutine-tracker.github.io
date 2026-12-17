@@ -144,3 +144,26 @@ export function hitDistribution(head,body,leg){
  const total=counts.reduce((a,b)=>a+b,0);
  return {total,head:ratio(head*100,total),body:ratio(body*100,total),leg:ratio(leg*100,total)};
 }
+
+/* Rank display policy: only explicit public leaderboard observations can supply RR
+   or position at Immortal/Radiant. Internal simulation points are never public RR.
+   This presentation adapter does not fetch or fabricate leaderboard observations. */
+export function publicRankRecord(record){
+ if(!record||typeof record.rank!=='string'||!record.rank.trim())return null;
+ const rank=record.rank.trim(),data=record.leaderboard;
+ const eligible=/^(Immortal(?: [123])?|Radiant)$/i.test(rank)&&data?.public===true;
+ const rr=eligible&&Number.isInteger(data.rankRating)&&data.rankRating>=0?data.rankRating:null;
+ const position=eligible&&Number.isInteger(data.leaderboardRank)&&data.leaderboardRank>0?data.leaderboardRank:null;
+ return {rank,day:record.day,rr,position};
+}
+export function rankPresentation(summary){
+ if(!summary)return null;
+ const current=publicRankRecord(summary.current),peak=publicRankRecord(summary.peak);
+ if(!current)return null;
+ const history=Array.isArray(summary.history)?summary.history.map(publicRankRecord):[];
+ // Only a known current public RR can enable an RR chart. Retain null gaps;
+ // never interpolate through a lower, anonymous or unavailable rank.
+ const series=current.rr===null?[]:history.map(r=>r?.rr??null);
+ const hasChart=series.filter(n=>n!==null).length>=2;
+ return {current,peak,history,series:hasChart?series:[],hasChart};
+}

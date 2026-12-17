@@ -264,3 +264,9 @@ body.site31 #riot-demo.ar10-reveal { transform: none; }
 .rd-overview-agent-label{display:grid;gap:3px;text-align:left}
 .rd-overview-agent-label small{font-size:.65rem;color:var(--riot-muted);font-weight:400}
 @media(min-width:1001px) and (max-width:1220px){.rd-hit-layout{grid-template-columns:minmax(0,1fr)}.rd-hit-silhouette{justify-self:center}}
+
+/* No unused chart column when public leaderboard RR is unavailable. */
+.rd-overview-rankline.rd-overview-rankline-no-chart{grid-template-columns:minmax(0,1fr) auto}
+.rd-rank-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rd-rank-observation{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) repeat(2,minmax(0,.8fr))}
+.rd-rank-observation:not(:has(.rd-rank-rating,.rd-rank-leaderboard-position)){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
