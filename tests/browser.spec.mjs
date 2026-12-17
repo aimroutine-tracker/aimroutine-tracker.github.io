@@ -1457,3 +1457,22 @@ test('scope filters and shareable URL preserve consent boundaries and keep unsup
  expect(new URL(page.url()).searchParams.has('rd-public')).toBe(false);expect(page.url()).not.toContain('DemoAlpha');
  await page.locator('#rd-unlink').click();const cleared=new URL(page.url());expect(cleared.searchParams.get('utm_source')).toBe('review');expect([...cleared.searchParams.keys()].filter(k=>k.startsWith('rd-'))).toEqual([]);
 });
+
+test('profile tabs form one row above scope filters and remain reachable on narrow screens',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile'),nav=profile.locator('.rd-profile-nav'),tabs=nav.locator('button'),platform=profile.locator('#rd-profile-platform');
+ await expect(tabs).toHaveCount(12);
+ for(const width of [1440,1024,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  const layout=await nav.evaluate(e=>{const r=e.getBoundingClientRect(),labels=[...e.querySelectorAll('button')],rects=labels.map(b=>b.getBoundingClientRect()),filter=document.querySelector('#rd-profile-platform').closest('label').getBoundingClientRect();return {singleRow:rects.every(b=>Math.abs(b.top-rects[0].top)<1),aboveFilters:r.bottom<=filter.top+1,overflow:e.scrollWidth-e.clientWidth,nowrap:getComputedStyle(e).flexWrap==='nowrap'}});
+  expect(layout.singleRow).toBe(true);expect(layout.aboveFilters).toBe(true);expect(layout.nowrap).toBe(true);
+  if(width===1440)expect(layout.overflow).toBeLessThanOrEqual(2);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  if(width===1440||width===390)await profile.locator('.rd-profile-header').screenshot({path:testInfo.outputPath('responsive-profile-nav-'+width+'.png'),animations:'disabled'});
+ }
+ await tabs.last().click();await expect(tabs.last()).toHaveAttribute('aria-pressed','true');
+ await tabs.first().click();await expect(tabs.first()).toHaveAttribute('aria-pressed','true');
+ await expect(platform).toHaveValue('pc');
+});

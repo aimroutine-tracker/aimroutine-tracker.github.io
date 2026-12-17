@@ -339,3 +339,10 @@ body.site31 #riot-demo.ar10-reveal { transform: none; }
 /* The site-wide section padding is for landing pages, not nested match groups. */
 #riot-demo .rd-overview-day,#riot-demo .rd-history-day{padding:0;align-content:start;grid-auto-rows:max-content}
 #riot-demo .rd-overview-matchlist{align-content:start;grid-auto-rows:max-content}
+
+/* Profile navigation precedes all scope filters. Keep every tab on one row.
+   On narrow screens the navigation itself scrolls, never the entire page. */
+.rd-profile-header>.rd-profile-nav{grid-column:1/-1;min-width:0;max-width:100%;display:flex;flex-flow:row nowrap;align-items:stretch;gap:3px;overflow-x:auto;overflow-y:hidden;padding:1px 1px 6px;scrollbar-width:thin;scrollbar-color:#786f72 transparent;overscroll-behavior-x:contain}
+.rd-profile-header>.rd-profile-nav>.rd-profile-tab{flex:1 0 auto;min-width:max-content;white-space:nowrap;min-height:38px;padding:7px 5px;font-size:clamp(.65rem,.79vw,.74rem);line-height:1.2;text-align:center;letter-spacing:0}
+.rd-profile-header>.rd-profile-nav>.rd-profile-tab:focus-visible{outline-offset:-2px}
+@media(max-width:850px){.rd-profile-header>.rd-profile-nav>.rd-profile-tab{flex:0 0 auto;font-size:.78rem;min-height:44px;padding-inline:10px}}
