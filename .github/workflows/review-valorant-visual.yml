@@ -1,0 +1,65 @@
+name: Review VALORANT layout PR 69
+on:
+  push:
+    branches: [review/valorant-visual-69]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Capture reviewed profile at desktop and mobile widths
+        run: |
+          python3 -m http.server 8765 > /tmp/aim-visual-server.log 2>&1 &
+          mkdir -p /tmp/aim-visual
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch();
+          try{
+            for(const width of [1440,390,320]){
+              const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce',locale:'fr-FR'});
+              await page.goto('http://127.0.0.1:8765/riot-integration.html',{waitUntil:'domcontentloaded'});
+              await page.locator('#rd-consent').check();
+              await page.locator('#rd-link').click();
+              const profile=page.locator('.rd-profile');
+              await profile.waitFor({state:'visible'});
+              for(const [index,name] of [[0,'overview'],[1,'matches'],[5,'progress'],[8,'rank'],[9,'weapons'],[10,'score']]){
+                await profile.locator('.rd-profile-nav button').nth(index).click();
+                if(index===1)await profile.locator('.rd-profile-history > li').first().locator('.rd-match-details > summary').click();
+                await profile.scrollIntoViewIfNeeded();
+                await page.waitForTimeout(500);
+                const dimensions=await profile.evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,viewport:innerWidth,documentWidth:document.documentElement.scrollWidth}));
+                console.log('VISUAL_LAYOUT '+width+' '+name+' '+JSON.stringify(dimensions));
+                const box=await profile.boundingBox();
+                await page.evaluate(y=>window.scrollBy(0,y),box.y-85);
+                await page.screenshot({path:'/tmp/aim-visual/'+width+'-'+name+'.jpg',type:'jpeg',quality:65,animations:'disabled'});
+                if(index===0){
+                  for(const [suffix,selector] of [['main','.rd-overview-main'],['side','.rd-overview-side'],['agents','.rd-overview-agents'],['recent','.rd-overview-matchlist']]){
+                    const el=profile.locator(selector);const bounds=await el.boundingBox();
+                    await page.evaluate(y=>window.scrollBy(0,y),bounds.y-85);
+                    await page.screenshot({path:'/tmp/aim-visual/'+width+'-'+suffix+'.jpg',type:'jpeg',quality:65,animations:'disabled'});
+                  }
+                }
+              }
+              await page.close();
+            }
+          }finally{await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aimroutine-visual-review
+          path: /tmp/aim-visual/*.jpg
+      - name: Provide compact visual evidence for review
+        run: |
+          python3 - <<'PY'
+          import base64, pathlib
+          for p in sorted(pathlib.Path('/tmp/aim-visual').glob('*.jpg')):
+              print('VISUAL_IMAGE '+p.name+' '+base64.b64encode(p.read_bytes()).decode())
+          PY
