@@ -1,5 +1,5 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
-import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,rankPresentation,groupMatchesByDate} from './riot-demo-core-v1.mjs?v=10';
+import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,rankPresentation,groupMatchesByDate,performanceSeries,sortedWeaponStats} from './riot-demo-core-v1.mjs?v=11';
 import {CATALOG,catalogArtwork,AGENT_ROLES} from './valorant-catalog-v1.mjs?v=5';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
@@ -36,7 +36,7 @@ if(root){
  period.id='rd-profile-period';periodLabel.htmlFor=period.id;periodLabel.append(periodText,period);for(const n of [0,5,10,20])period.append(new Option(String(n),String(n)));
  const actLabel=el('label'),actText=el('span'),act=el('select');act.id='rd-profile-act';actLabel.htmlFor=act.id;actLabel.append(actText,act);act.append(new Option('V26 Act VI',DEMO_ACT),new Option('V26 Act V','V26-5'));act.addEventListener('change',()=>{state.page=0;render()});
  const avatar=el('span','DA','rd-profile-avatar'),identityCopy=el('div',undefined,'rd-profile-identity-copy');avatar.setAttribute('aria-hidden','true');identityCopy.append(title,meta);identity.append(avatar,identityCopy);header.append(identity,actLabel,periodLabel);profile.append(header,nav,body);workspace.insertBefore(profile,workspace.children[2]);
- const views=['overview','matches','agent','map','weapon','progress','analysis','advanced','rank','weaponDetail','score','compare'];let active='overview',profileMetric='kd',sortMetric='count',goals={kd:1,hs:30},peerId=DEMO_PEERS[0];
+ const views=['overview','matches','agent','map','weapon','progress','analysis','advanced','rank','weaponDetail','score','compare'];let active='overview',profileMetric='kd',weaponSort='kills',sortMetric='count',goals={kd:1,hs:30},peerId=DEMO_PEERS[0];
  const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis'),advanced:tr('Statistiques avancées','Advanced statistics'),rank:tr('Classement','Rank'),weaponDetail:tr('Armes détaillées','Weapon stats'),score:tr('Score AimRoutine','AimRoutine score'),compare:tr('Comparaison','Compare')})[k];
  const tabs=views.map(k=>{const b=el('button',undefined,'rd-profile-tab');b.type='button';b.addEventListener('click',()=>{active=k;render()});nav.append(b);return b;});
  nav.setAttribute('role','group');period.addEventListener('change',()=>{state.page=0;render()});
@@ -60,20 +60,43 @@ if(root){
 
  function progressPanel(rows){
   const p=panel(tr('Évolution des performances','Performance progression')),l=el('label',undefined,'rd-profile-sort'),s=el('select');
-  l.append(el('span',tr('Indicateur','Metric')),s);for(const [v,t] of [['kd','K/D'],['hs','HS %'],['acs','ACS'],['adr','ADR']])s.append(new Option(t,v));
+  l.append(el('span',tr('Indicateur','Metric')),s);for(const [v,t] of [['kd','K/D'],['hs','HS %'],['acs','ACS'],['adr','ADR'],['winRate',tr('Taux de victoire','Win rate')]])s.append(new Option(t,v));
   s.value=profileMetric;s.addEventListener('change',()=>{profileMetric=s.value;render();body.querySelector('.rd-profile-sort select')?.focus();});p.append(l);
   if(!rows.length){p.append(el('p',tr('Aucune partie.','No matches.')));return p;}
-  const values=rows.map(r=>matchMetrics([r])[profileMetric]),max=profileMetric==='hs'?100:Math.max(1,...values.map(v=>Math.ceil(v??0)));
+  const points=performanceSeries(rows,profileMetric,5),percentage=['hs','winRate'].includes(profileMetric),digits=profileMetric==='kd'?2:percentage?1:0,suffix=percentage?'%':'';
+  const max=percentage?100:Math.max(1,...points.flatMap(r=>[r.value,r.rolling]).filter(Number.isFinite).map(Math.ceil));
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 640 200');svg.setAttribute('class','rd-profile-graph');svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('viewBox','0 0 640 200');svg.setAttribute('class','rd-profile-graph rd-performance-chart');svg.setAttribute('aria-hidden','true');
   const svgEl=(tag,attrs)=>{const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));return node;};
-  for(let i=0;i<5;i++){const y=12+i*44;svg.append(svgEl('line',{x1:16,x2:624,y1:y,y2:y,class:'rd-profile-gridline'}));}
-  const coords=values.map((v,i)=>[rows.length===1?320:16+i*608/(rows.length-1),188-(v??0)/max*176]);
-  if(coords.length>1)svg.append(svgEl('polyline',{points:coords.map(x=>x.join(',')).join(' '),class:'rd-profile-graph-line'}));
-  for(let i=0;i<coords.length;i++){if(values[i]===null)continue;const [cx,cy]=coords[i],dot=svgEl('circle',{cx,cy,r:3,class:'rd-profile-graph-dot'}),tip=svgEl('title',{});tip.textContent=tr('Jour ','Day ')+rows[i].day+' · '+format(values[i],profileMetric==='kd'?2:1,profileMetric==='hs'?'%':'');dot.append(tip);svg.append(dot);}
-  p.append(el('p',tr('Échelle : 0 à ','Scale: 0 to ')+max+(profileMetric==='hs'?'%':'')+' · '+rows.length+' '+tr('parties','matches'),'rd-small'),svg);
+  for(let i=0;i<5;i++){const y=12+i*44;svg.append(svgEl('line',{x1:44,x2:624,y1:y,y2:y,class:'rd-profile-gridline'}));const label=svgEl('text',{x:38,y:y+4,'text-anchor':'end',class:'rd-performance-axis'});label.textContent=format(max*(1-i/4),profileMetric==='kd'?2:0,suffix);svg.append(label);}
+  const x=i=>rows.length===1?334:44+i*580/(rows.length-1),y=v=>188-v/max*176;
+  const draw=(key,cls)=>{
+   let segment=[];const flush=()=>{if(segment.length>1)svg.append(svgEl('polyline',{points:segment.map(pt=>pt.join(',')).join(' '),class:cls}));segment=[];};
+   for(let i=0;i<points.length;i++){const v=points[i][key];if(Number.isFinite(v))segment.push([x(i),y(v)]);else flush();}flush();
+  };
+  draw('rolling','rd-performance-rolling');draw('value','rd-profile-graph-line');
+  const cursor=svgEl('line',{x1:44,x2:44,y1:12,y2:188,class:'rd-performance-cursor'});svg.append(cursor);
+  const marker=svgEl('circle',{cx:44,cy:188,r:5,class:'rd-performance-marker'});svg.append(marker);
+  const inspect=el('div',undefined,'rd-performance-inspect'),info=el('p',undefined,'rd-performance-info'),rangeLabel=el('label',undefined,'rd-performance-range-label'),range=el('input');
+  range.type='range';range.min='0';range.max=String(rows.length-1);range.step='1';range.value=String(rows.length-1);range.disabled=rows.length===1;range.id='rd-performance-point';
+  rangeLabel.htmlFor=range.id;rangeLabel.append(el('span',tr('Sélectionner une partie','Select a match')),range);
+  const select=i=>{
+   const pt=points[i];if(!pt)return;range.value=String(i);
+   const date=rows[i].playedOn?dayCaption({date:rows[i].playedOn}):tr('Jour ','Day ')+rows[i].day;
+   const line=date+' · '+rows[i].map+' · '+format(pt.value,digits,suffix)+' · '+tr('Moyenne pondérée','Weighted aggregate')+' ('+pt.count+'): '+format(pt.rolling,digits,suffix);
+   info.textContent=line;range.setAttribute('aria-valuetext',line);
+   cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));marker.setAttribute('cx',x(i));
+   marker.setAttribute('visibility',Number.isFinite(pt.value)?'visible':'hidden');if(Number.isFinite(pt.value))marker.setAttribute('cy',y(pt.value));
+  };
+  for(let i=0;i<points.length;i++){const pt=points[i];if(!Number.isFinite(pt.value))continue;
+   const dot=svgEl('circle',{cx:x(i),cy:y(pt.value),r:3,class:'rd-profile-graph-dot'}),tip=svgEl('title',{});tip.textContent=rows[i].map+' · '+format(pt.value,digits,suffix);dot.append(tip);dot.addEventListener('pointerenter',()=>select(i));dot.addEventListener('click',()=>select(i));svg.append(dot);
+  }
+  range.addEventListener('input',()=>select(Number(range.value)));select(rows.length-1);
+  inspect.append(rangeLabel,info);
+  const legend=el('div',undefined,'rd-performance-legend');legend.append(el('span',tr('Par partie','Per match'),'rd-performance-key'),el('span',tr('Agrégat glissant · 5 parties max.','Rolling aggregate · up to 5 matches'),'rd-performance-key rd-performance-key-rolling'));
+  p.append(el('p',tr('Échelle : 0 à ','Scale: 0 to ')+max+suffix+' · '+rows.length+' '+tr('parties','matches'),'rd-small'),legend,svg,inspect);
   const table=el('details',undefined,'rd-profile-details'),summary=el('summary',tr('Voir les valeurs du graphique','View chart values')),list=el('ol',undefined,'rd-profile-value-list');
-  for(let i=0;i<rows.length;i++)list.append(el('li',tr('Jour ','Day ')+rows[i].day+' · '+rows[i].map+' · '+format(values[i],profileMetric==='kd'?2:profileMetric==='hs'?1:0,profileMetric==='hs'?'%':'')));
+  for(let i=0;i<rows.length;i++)list.append(el('li',tr('Jour ','Day ')+rows[i].day+' · '+rows[i].map+' · '+format(points[i].value,digits,suffix)+' · '+tr('Agrégat','Aggregate')+': '+format(points[i].rolling,digits,suffix)));
   table.append(summary,list);p.append(table);return p;
  }
 
@@ -181,17 +204,25 @@ if(root){
  }
 
  function weaponDetailPanel(rows){
-  const card=panel(tr('Performances par arme · simulation','Weapon performance · simulation')),groups=demoWeaponStats(rows);
+  const card=panel(tr('Performances par arme · simulation','Weapon performance · simulation')),groups=sortedWeaponStats(rows,weaponSort);
   card.append(el('p',tr('Répartition fictive des éliminations, impacts et dégâts par arme. Les filtres de carte, agent, arme principale et période sélectionnent les parties, pas les événements de tir.','Fictional allocation of kills, hits and damage by weapon. Map, agent, main weapon and period filters select matches, not individual weapon events.'),'rd-small'));
+  const sortLabel=el('label',undefined,'rd-profile-sort'),sort=el('select');sort.id='rd-weapon-sort';sortLabel.htmlFor=sort.id;
+  for(const [key,label] of [['kills',tr('Éliminations','Kills')],['matches',tr('Parties','Matches')],['hs','HS %'],['damage',tr('Dégâts','Damage')],['hits',tr('Impacts','Hits')]])sort.append(new Option(label,key));
+  sort.value=weaponSort;sortLabel.append(el('span',tr('Trier les armes','Sort weapons')),sort);sort.addEventListener('change',()=>{weaponSort=sort.value;render();$('rd-weapon-sort')?.focus();});card.append(sortLabel);
   if(!groups.length){card.append(el('p',tr('Aucune donnée.','No data.')));return card;}
   for(const g of groups){
    const row=el('div',undefined,'rd-profile-group rd-weapon-detail-row'),name=el('div',undefined,'rd-profile-group-name'),values=el('div',undefined,'rd-profile-group-values');
-   name.append(picture('weapon',g.weapon,'rd-weapon-art'),el('strong',g.weapon));
+   row.dataset.weapon=g.weapon;name.append(picture('weapon',g.weapon,'rd-weapon-art'),el('strong',g.weapon));
    values.append(stat(tr('Parties','Matches'),String(g.matches)),stat(tr('Éliminations','Kills'),String(g.kills)),stat('HS %',format(g.hs,1,'%')),stat(tr('Dégâts','Damage'),String(g.damage)),stat(tr('Impacts','Hits'),String(g.hits)),stat(tr('Tête / Corps / Jambes','Head / Body / Legs'),g.head+' / '+g.body+' / '+g.leg));
-   row.append(name,values,bar(g.hs));card.append(row);
+   const distribution=hitDistribution(g.head,g.body,g.leg),zones=el('div',undefined,'rd-weapon-zones'),silhouette=hitSilhouette(distribution),labels=el('div',undefined,'rd-weapon-zone-labels');
+   for(const [key,label] of [['head',tr('Tête','Head')],['body',tr('Corps','Body')],['leg',tr('Jambes','Legs')]]){
+    const value=distribution?.[key]??null,line=el('div',undefined,'rd-weapon-zone');line.append(el('span',label),bar(value),el('strong',format(value,1,'%')));labels.append(line);
+   }
+   zones.append(silhouette,labels);row.append(name,values,zones);card.append(row);
   }
   return card;
  }
+
  function scorePanel(rows){
   const card=panel(tr('AimRoutine Performance Score · expérimental','AimRoutine Performance Score · experimental')),s=aimPerformanceScore(rows);
   const total=el('div',undefined,'rd-score-total');total.append(el('strong',s.score===null?'—':String(s.score)),el('span',' / 1000'));card.append(total);
@@ -410,7 +441,7 @@ if(root){
  $('rd-search').addEventListener('click',()=>{state.query=query.value;render()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();state.query=query.value;render()}});
  $('rd-unlink').addEventListener('click',()=>{
-  state.linked=state.public=state.aggregate=false;state.page=0;active='overview';profileMetric='kd';sortMetric='count';goals={kd:1,hs:30};peerId=DEMO_PEERS[0];period.value='0';act.value=DEMO_ACT;state.query='';query.value='';consent.checked=publicBox.checked=aggregateBox.checked=false;
+  state.linked=state.public=state.aggregate=false;state.page=0;active='overview';profileMetric='kd';weaponSort='kills';sortMetric='count';goals={kd:1,hs:30};peerId=DEMO_PEERS[0];period.value='0';act.value=DEMO_ACT;state.query='';query.value='';consent.checked=publicBox.checked=aggregateBox.checked=false;
   for(const k of filters)$('rd-'+k).value='';$('rd-trend-metric').value='hs';$('rd-trend-scale').textContent='';
   render();consent.focus();
  });

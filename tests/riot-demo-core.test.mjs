@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG,catalogArtwork,AGENT_ROLES,ROLE_NAMES} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,publicRankRecord,rankPresentation,groupMatchesByDate} from '../riot-demo-core-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,publicRankRecord,rankPresentation,groupMatchesByDate,performanceSeries,sortedWeaponStats} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -207,4 +207,22 @@ test('fictional calendar grouping sorts descending, preserves selected matches a
  const missing={...DEMO_MATCHES[0],playedOn:undefined},invalid={...DEMO_MATCHES[1],playedOn:'2026-02-30'};
  const mixed=groupMatchesByDate([missing,DEMO_MATCHES[2],invalid]);
  assert.equal(mixed.length,2);assert.equal(mixed[0].date,DEMO_MATCHES[2].playedOn);assert.equal(mixed[1].date,null);assert.equal(mixed[1].count,2);
+});
+
+test('rolling performance aggregates use weighted selected samples and preserve missing denominators',()=>{
+ const rows=DEMO_MATCHES.slice(0,8),points=performanceSeries(rows,'kd',5);
+ assert.equal(points.length,8);assert.equal(points[0].count,1);assert.equal(points[7].count,5);
+ for(let i=0;i<rows.length;i++){assert.equal(points[i].id,rows[i].id);assert.equal(points[i].value,matchMetrics([rows[i]]).kd);assert.equal(points[i].rolling,matchMetrics(rows.slice(Math.max(0,i-4),i+1)).kd);}
+ const empty={...rows[0],kills:0,deaths:0};assert.equal(performanceSeries([empty],'kd')[0].value,null);
+ assert.deepEqual(performanceSeries(rows,'unknown'),[]);assert.deepEqual(performanceSeries(rows,'kd',0),[]);
+ assert.deepEqual(performanceSeries([],'hs'),[]);
+});
+test('weapon sorting preserves all per-weapon totals and supports each documented metric',()=>{
+ const initial=demoWeaponStats(DEMO_MATCHES);
+ for(const key of ['kills','matches','hs','damage','hits']){
+  const rows=sortedWeaponStats(DEMO_MATCHES,key);
+  assert.equal(rows.length,initial.length);assert.equal(rows.reduce((n,r)=>n+r.kills,0),initial.reduce((n,r)=>n+r.kills,0));
+  for(let i=1;i<rows.length;i++)assert.ok((rows[i-1][key]??-Infinity)>=(rows[i][key]??-Infinity));
+ }
+ assert.deepEqual(sortedWeaponStats([],'hs'),[]);
 });

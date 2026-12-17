@@ -303,3 +303,30 @@ body.site31 #riot-demo.ar10-reveal { transform: none; }
  .rd-profile-header{gap:7px}.rd-profile-identity{gap:9px;padding:10px}.rd-profile-avatar{width:44px;height:44px;font-size:1.15rem}
  .rd-day-header{grid-template-columns:minmax(0,1fr) auto;gap:4px}.rd-day-metrics{grid-column:1/-1;text-align:left}
 }
+
+/* Performance chart: match values, a separate rolling weighted aggregate,
+   and a keyboard-operable range input for inspecting individual observations. */
+.rd-performance-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.73rem;color:var(--riot-muted)}
+.rd-performance-key{display:inline-flex;align-items:center;gap:5px}
+.rd-performance-key:before{content:"";width:20px;border-top:2px solid var(--riot-accent)}
+.rd-performance-key-rolling:before{border-top:2px dashed #b9a99e}
+.rd-performance-rolling{fill:none;stroke:#b9a99e;stroke-width:2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.rd-performance-axis{fill:var(--riot-muted);font-size:10px;font-variant-numeric:tabular-nums}
+.rd-performance-cursor{stroke:var(--riot-muted);stroke-width:1;stroke-dasharray:3 3;pointer-events:none}
+.rd-performance-marker{fill:#131216;stroke:var(--riot-accent);stroke-width:2;pointer-events:none}
+.rd-performance-chart .rd-profile-graph-dot{cursor:pointer}
+.rd-performance-inspect{display:grid;gap:6px;padding:10px;background:#131216;border:1px solid var(--riot-line);border-radius:4px;min-width:0}
+.rd-performance-range-label{display:grid;gap:7px;color:var(--riot-muted);font-size:.77rem}
+.rd-performance-range-label input{width:100%;min-width:0;accent-color:var(--riot-accent)}
+.rd-performance-info{margin:0;color:var(--riot-text);font-size:.78rem;line-height:1.45;overflow-wrap:anywhere}
+/* Dedicated weapon rows with independent hit-zone measurements. */
+.rd-weapon-detail-row.rd-profile-group{grid-template-columns:minmax(0,1.05fr) minmax(0,1.8fr) minmax(0,1.3fr);gap:10px}
+.rd-weapon-detail-row .rd-profile-group-name{display:grid;justify-items:start;gap:5px}
+.rd-weapon-detail-row .rd-profile-group-name .rd-weapon-art.rd-catalog-art{width:100%;height:62px;min-width:0}
+.rd-weapon-zones{display:grid;grid-template-columns:37px minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+.rd-weapon-zones .rd-hit-silhouette{width:37px;max-height:70px}
+.rd-weapon-zone-labels{display:grid;gap:6px;min-width:0}
+.rd-weapon-zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) auto;gap:5px;align-items:center;color:var(--riot-muted);font-size:.69rem}
+.rd-weapon-zone strong{font-size:.71rem;color:var(--riot-text);font-variant-numeric:tabular-nums}
+@media(max-width:850px){.rd-weapon-detail-row.rd-profile-group{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rd-weapon-detail-row>.rd-profile-group-name{grid-column:1}.rd-weapon-detail-row>.rd-weapon-zones{grid-column:2;grid-row:1}.rd-weapon-detail-row>.rd-profile-group-values{grid-column:1/-1;grid-row:2}}
+@media(max-width:420px){.rd-weapon-detail-row.rd-profile-group{grid-template-columns:minmax(0,1fr)}.rd-weapon-detail-row>.rd-profile-group-name{grid-column:1}.rd-weapon-detail-row>.rd-profile-group-values{grid-column:1;grid-row:2}.rd-weapon-detail-row>.rd-weapon-zones{grid-column:1;grid-row:3}.rd-weapon-detail-row .rd-profile-group-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
