@@ -1338,3 +1338,37 @@ test('competitive overview has compact columns, filter-aware data and working re
   if(width===1440||width===390)await layout.screenshot({path:testInfo.outputPath('compact-overview-'+width+'.png'),animations:'disabled'});
  }
 });
+
+test('role and hit-zone summaries follow the same match filters',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-role')).toHaveCount(4);
+ await expect(profile.locator('.rd-hit-zone')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-agent-label small')).toHaveCount(3);
+ await page.locator('#rd-agent').selectOption('Hush');
+ const groups=profile.locator('.rd-overview-role');
+ await expect(groups.first().locator('.rd-role-heading small')).toContainText('1');
+ for(const g of [1,2,3])await expect(groups.nth(g).locator('.rd-role-values strong').first()).toHaveText('—');
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-hit-rows strong')).toHaveText(['—','—','—']);
+ await expect(groups.first().locator('.rd-role-values strong').first()).toHaveText('—');
+});
+
+test('rank and overview hide RR and leaderboard position when public Immortal or Radiant data is unavailable',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-rankgraph')).toHaveCount(0);
+ await expect(profile.locator('.rd-overview-rankline')).not.toContainText(/\d+\s*RR/);
+ await expect(profile.locator('.rd-overview-side')).not.toContainText(/\d+\s*RR/);
+ await profile.locator('.rd-profile-nav button').nth(8).click();
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await expect(profile.locator('.rd-rank-rating,.rd-rank-leaderboard-position,.rd-rank-rr-chart')).toHaveCount(0);
+ await expect(profile.locator('.rd-rank-history')).not.toContainText(/\d+\s*RR/);
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-rank-row,.rd-rank-rr-chart')).toHaveCount(0);
+ await page.locator('#rd-profile-act').selectOption('V26-6');
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await expect(profile.locator('.rd-rank-rr-chart')).toHaveCount(0);
+});

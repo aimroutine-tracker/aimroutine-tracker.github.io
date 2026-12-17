@@ -248,3 +248,25 @@ body.site31 #riot-demo.ar10-reveal { transform: none; }
 .rd-profile-win{background:#34312e;color:#f3e5d6;border-color:#867669}
 @media(max-width:1000px){.rd-overview-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}.rd-overview-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.rd-overview-layout,.rd-overview-main,.rd-overview-side{gap:8px}.rd-overview-side{grid-template-columns:minmax(0,1fr)}.rd-overview-layout .rd-profile-panel{padding:8px}.rd-overview-rankline{grid-template-columns:minmax(0,1fr) auto}.rd-overview-rankgraph{grid-column:1/-1}.rd-overview-primary,.rd-overview-secondary.rd-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-overview-scoreband{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-overview-scorevalue{grid-column:1/-1}.rd-overview-match{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-overview-match-id{grid-column:span 2}}
+
+/* Role summaries and original segmented hit-zone pictogram. */
+.rd-overview-role{display:grid;gap:6px;border-top:1px solid var(--riot-line);padding:8px 0}
+.rd-role-heading{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.78rem}
+.rd-role-heading small{font-size:.65rem;color:var(--riot-muted);text-align:right}
+.rd-role-badge{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--riot-line);border-radius:4px;background:#242127;color:var(--riot-text);font-weight:750}
+.rd-role-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rd-role-values .rd-profile-stat small{font-size:.65rem}
+.rd-hit-layout{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+.rd-hit-silhouette{display:block;width:46px;height:auto;max-height:88px}
+.rd-hit-zone{fill:var(--riot-accent);stroke:var(--riot-muted);stroke-width:1.2}
+.rd-hit-rows{display:grid;gap:9px;min-width:0}
+.rd-overview-side .rd-hit-rows .rd-profile-accuracy{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}
+.rd-overview-agent-label{display:grid;gap:3px;text-align:left}
+.rd-overview-agent-label small{font-size:.65rem;color:var(--riot-muted);font-weight:400}
+@media(min-width:1001px) and (max-width:1220px){.rd-hit-layout{grid-template-columns:minmax(0,1fr)}.rd-hit-silhouette{justify-self:center}}
+
+/* No unused chart column when public leaderboard RR is unavailable. */
+.rd-overview-rankline.rd-overview-rankline-no-chart{grid-template-columns:minmax(0,1fr) auto}
+.rd-rank-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rd-rank-observation{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) repeat(2,minmax(0,.8fr))}
+.rd-rank-observation:not(:has(.rd-rank-rating,.rd-rank-leaderboard-position)){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

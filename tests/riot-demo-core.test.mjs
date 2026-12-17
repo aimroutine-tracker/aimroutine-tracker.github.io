@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles} from '../riot-demo-core-v1.mjs';
+import {CATALOG,catalogArtwork,AGENT_ROLES,ROLE_NAMES} from '../valorant-catalog-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,publicRankRecord,rankPresentation} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -148,4 +148,50 @@ test('fictional profile discovery and comparison require explicit simulated shar
   const rows=demoPeerMatches(id,true,true);assert.equal(rows.length,30);
   assert.equal(rows[0].map,DEMO_MATCHES[0].map);assert.notEqual(rows[0].id,DEMO_MATCHES[0].id);
  }
+});
+
+test('role catalog covers all thirty agents exactly once and grouped metrics conserve totals',()=>{
+ assert.deepEqual(Object.keys(AGENT_ROLES).sort(),[...CATALOG.agent].sort());
+ assert.equal(AGENT_ROLES.Hush,'Duelist');assert.equal(AGENT_ROLES.Miks,'Controller');assert.equal(AGENT_ROLES.Veto,'Sentinel');
+ assert.deepEqual(ROLE_NAMES.map(role=>Object.values(AGENT_ROLES).filter(r=>r===role).length),[9,7,7,7]);
+ const groups=roleMetrics(DEMO_MATCHES);
+ assert.equal(groups.reduce((n,g)=>n+g.count,0),DEMO_MATCHES.length);
+ for(const g of groups){const rows=DEMO_MATCHES.filter(m=>AGENT_ROLES[m.agent]===g.role);assert.equal(g.winRate,matchMetrics(rows).winRate);assert.equal(g.kda,rows.reduce((n,r)=>n+r.kills+r.assists,0)/rows.reduce((n,r)=>n+r.deaths,0));assert.equal(g.wins+g.losses,g.count);}
+ assert.ok(roleMetrics([]).every(g=>g.count===0&&g.kda===null&&g.winRate===null));
+});
+test('hit-zone proportions preserve totals, distinguish zero hits, reject invalid counts',()=>{
+ assert.deepEqual(hitDistribution(30,60,10),{total:100,head:30,body:60,leg:10});
+ assert.deepEqual(hitDistribution(0,0,0),{total:0,head:null,body:null,leg:null});
+ assert.equal(hitDistribution(-1,4,0),null);
+ assert.equal(hitDistribution(NaN,4,0),null);
+});
+
+test('RR and leaderboard position require an eligible rank and explicitly public leaderboard values',()=>{
+ const leaderboard={public:true,rankRating:125,leaderboardRank:173};
+ for(const rank of ['Iron 1','Bronze 3','Silver 2','Gold 3','Platinum 1','Diamond 3','Ascendant 3','Unranked']){
+  const r=publicRankRecord({rank,rr:99,points:800,delta:20,leaderboard});
+  assert.equal(r.rank,rank);assert.equal(r.rr,null);assert.equal(r.position,null);
+ }
+ for(const rank of ['Immortal','Immortal 1','Immortal 2','Immortal 3','Radiant']){
+  assert.deepEqual(publicRankRecord({rank,leaderboard}),{rank,day:undefined,rr:125,position:173});
+  assert.equal(publicRankRecord({rank,rr:100,delta:20}).rr,null);
+  assert.equal(publicRankRecord({rank,leaderboard:{...leaderboard,public:false}}).rr,null);
+  assert.equal(publicRankRecord({rank,leaderboard:{...leaderboard,public:false}}).position,null);
+ }
+ assert.equal(publicRankRecord({rank:'Immortal 1',leaderboard:{public:true,rankRating:0}}).rr,0);
+ assert.equal(publicRankRecord({rank:'Radiant',leaderboard:{public:true,rankRating:-1,leaderboardRank:0}}).position,null);
+ assert.equal(publicRankRecord({rank:'Radiant',leaderboard:{public:true,rankRating:-1}}).rr,null);
+ assert.equal(publicRankRecord(null),null);
+});
+test('rank presentation keeps lower-rank histories without showing invented RR or drawing across missing values',()=>{
+ const demo=rankPresentation(demoRankSummary(DEMO_ACT));
+ assert.ok(demo.history.length>0);assert.equal(demo.current.rr,null);assert.equal(demo.hasChart,false);assert.deepEqual(demo.series,[]);
+ assert.ok(demo.history.every(r=>r.rr===null&&r.position===null&&!('delta' in r)&&!('points' in r)));
+ const top=n=>({rank:'Immortal 2',leaderboard:{public:true,rankRating:n,leaderboardRank:1000}});
+ const anon={rank:'Immortal 2',leaderboard:{public:false,rankRating:123}};
+ const summary={current:top(155),peak:top(180),history:[top(180),anon,{rank:'Ascendant 3',rr:90},top(140),top(155)]};
+ assert.deepEqual(rankPresentation(summary).series,[180,null,null,140,155]);assert.equal(rankPresentation(summary).hasChart,true);
+ assert.equal(rankPresentation({...summary,current:anon}).hasChart,false);
+ assert.equal(rankPresentation({...summary,history:[top(155),anon]}).hasChart,false);
+ assert.equal(rankPresentation(null),null);
 });

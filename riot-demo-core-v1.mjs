@@ -1,6 +1,6 @@
 /* Synthetic review fixture. No network, storage, credentials or real player data. */
 export const DEMO_ID='Demo#AIM';
-import {AGENTS,WEAPONS,RANKED_ROTATION} from './valorant-catalog-v1.mjs';
+import {AGENTS,WEAPONS,RANKED_ROTATION,AGENT_ROLES,ROLE_NAMES} from './valorant-catalog-v1.mjs';
 // Deterministic fictional matches; every current map, agent and weapon is selectable.
 export const DEMO_MATCHES=Object.freeze(AGENTS.map((agent,i)=>{
  const won=i%3!==0,opposing=8+i%5,rounds=13+opposing;
@@ -129,4 +129,41 @@ export function searchDemoProfiles(query,linked,publicOptIn){
  if(!linked||!publicOptIn)return [];
  const q=String(query).trim().toLowerCase();if(!q)return [];
  return [DEMO_ID,...DEMO_PEERS].filter(id=>id.toLowerCase().includes(q)).map(id=>({id,...matchMetrics(id===DEMO_ID?DEMO_MATCHES:demoPeerMatches(id,linked,publicOptIn))}));
+}
+
+/* Classify only known agents; ratios are calculated from the selected match totals. */
+export function roleMetrics(matches){
+ return ROLE_NAMES.map(role=>{
+  const rows=matches.filter(m=>AGENT_ROLES[m.agent]===role),m=matchMetrics(rows),sum=k=>rows.reduce((n,r)=>n+r[k],0),wins=rows.filter(r=>r.won).length;
+  return {role,...m,wins,losses:rows.length-wins,kda:ratio(sum('kills')+sum('assists'),sum('deaths'))};
+ });
+}
+export function hitDistribution(head,body,leg){
+ const counts=[head,body,leg];
+ if(counts.some(n=>!Number.isFinite(n)||n<0))return null;
+ const total=counts.reduce((a,b)=>a+b,0);
+ return {total,head:ratio(head*100,total),body:ratio(body*100,total),leg:ratio(leg*100,total)};
+}
+
+/* Rank display policy: only explicit public leaderboard observations can supply RR
+   or position at Immortal/Radiant. Internal simulation points are never public RR.
+   This presentation adapter does not fetch or fabricate leaderboard observations. */
+export function publicRankRecord(record){
+ if(!record||typeof record.rank!=='string'||!record.rank.trim())return null;
+ const rank=record.rank.trim(),data=record.leaderboard;
+ const eligible=/^(Immortal(?: [123])?|Radiant)$/i.test(rank)&&data?.public===true;
+ const rr=eligible&&Number.isInteger(data.rankRating)&&data.rankRating>=0?data.rankRating:null;
+ const position=eligible&&Number.isInteger(data.leaderboardRank)&&data.leaderboardRank>0?data.leaderboardRank:null;
+ return {rank,day:record.day,rr,position};
+}
+export function rankPresentation(summary){
+ if(!summary)return null;
+ const current=publicRankRecord(summary.current),peak=publicRankRecord(summary.peak);
+ if(!current)return null;
+ const history=Array.isArray(summary.history)?summary.history.map(publicRankRecord):[];
+ // Only a known current public RR can enable an RR chart. Retain null gaps;
+ // never interpolate through a lower, anonymous or unavailable rank.
+ const series=current.rr===null?[]:history.map(r=>r?.rr??null);
+ const hasChart=series.filter(n=>n!==null).length>=2;
+ return {current,peak,history,series:hasChart?series:[],hasChart};
 }
