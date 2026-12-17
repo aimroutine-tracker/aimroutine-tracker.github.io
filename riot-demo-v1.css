@@ -36,16 +36,23 @@
 /* Official artwork remains decorative; names and statistics stay as readable text. */
 .rd-match-identity{display:flex;align-items:center;gap:9px;min-width:0}
 .rd-match-identity>div{min-width:0}
-.rd-portrait{display:block;width:40px;height:40px;flex:none;object-fit:contain;background:var(--riot-surface);border:1px solid var(--riot-line);border-radius:4px}
+.rd-portrait{display:block;width:64px;height:64px;flex:none;background:radial-gradient(ellipse at 50% 70%,rgba(255,215,203,.13),transparent 74%);border:0;border-bottom:2px solid var(--riot-accent);border-radius:3px}
+.rd-agent-image{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.42))}
+.rd-agent-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.rd-agent-labels{display:grid;gap:5px;min-width:0}
+.rd-agent-title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;line-height:1.15}
+.rd-agent-title strong{color:var(--riot-text);font-size:clamp(.95rem,1.3vw,1.15rem);font-weight:750}
+.rd-agent-role{color:var(--riot-muted);font-size:.64rem;letter-spacing:.045em;font-weight:600;text-transform:uppercase}
+.rd-agent-meta{font-size:.72rem;color:var(--riot-muted)}
+.rd-match-head{align-items:center}
 .rd-map-art{display:block;width:100%;height:auto;max-height:62px;object-fit:cover;border-radius:3px;margin-bottom:9px}
 .rd-weapon-art{display:block;width:64px;height:24px;object-fit:contain}
 .rd-match-stats{align-items:center}
 .rd-trend-label{display:grid;grid-template-columns:1fr minmax(0,1.1fr);align-items:center;gap:8px;font-size:.8rem;color:var(--riot-muted)}
 .rd-score{flex:none}
-@media(max-width:380px){.rd-portrait{width:32px;height:32px}.rd-match-head{gap:5px}}
+@media(max-width:380px){ .rd-portrait{width:48px;height:48px}.rd-match-head{gap:5px}.rd-agent-identity{gap:7px}.rd-agent-title{gap:3px;flex-direction:column;align-items:flex-start}}
 
 .rd-catalog-art{display:block;position:relative;overflow:hidden}
-.rd-sprite{display:block;width:100%;height:100%;background-repeat:no-repeat}
 .rd-portrait.rd-catalog-art{flex:none}
 .rd-map-art.rd-catalog-art{height:clamp(72px,7vw,100px);max-height:none;background:var(--riot-surface)}
 .rd-map-art .rd-map-banner{display:block;width:100%;height:100%;object-fit:cover;object-position:center;max-width:none}
@@ -77,3 +84,15 @@
 .rd-pagination{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8rem}
 .rd-breakdown{max-height:420px;overflow:auto;overscroll-behavior:contain}
 .rd-split{align-items:start}
+
+/* Compact agent performance rows use the same visual language as the weapon showcase. */
+.rd-breakdown .rd-agent-breakdown{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:8px;background:transparent;border:0;border-bottom:1px solid var(--riot-line);border-radius:0;padding:6px 2px}
+.rd-agent-breakdown .rd-portrait{width:48px;height:48px}
+.rd-agent-breakdown .rd-agent-title{display:grid;gap:4px}
+.rd-agent-breakdown .rd-agent-title strong{font-size:.86rem}
+.rd-agent-metrics{display:grid;grid-template-columns:.8fr .8fr 1.15fr;gap:8px;text-align:right;font-variant-numeric:tabular-nums}
+.rd-agent-metrics>span{display:grid;gap:4px;min-width:0}
+.rd-agent-metrics small{font-size:.64rem;color:var(--riot-muted);white-space:nowrap;line-height:1.2}
+.rd-agent-metrics strong{color:var(--riot-text);font-size:.82rem;font-weight:650;line-height:1.3}
+@media(max-width:480px){.rd-agent-identity{gap:8px}.rd-agent-title{display:grid;gap:4px}.rd-agent-breakdown .rd-portrait{width:38px;height:38px}.rd-agent-metrics{gap:4px}.rd-agent-metrics small{font-size:.58rem}}
+@media(max-width:380px){.rd-agent-breakdown .rd-agent-identity{gap:4px}.rd-agent-breakdown .rd-portrait{width:32px;height:32px}.rd-breakdown .rd-agent-breakdown{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}.rd-agent-breakdown .rd-agent-role{font-size:.55rem;letter-spacing:0}.rd-agent-metrics strong{font-size:.75rem}}

@@ -1024,8 +1024,8 @@ test('Riot demo artwork is local and K/D trend follows the active selection',asy
  await expect(page.locator('#rd-matches .rd-portrait')).toHaveCount(8);
  await expect(page.locator('#rd-matches .rd-map-art')).toHaveCount(8);
  await expect(page.locator('#rd-matches .rd-weapon-art')).toHaveCount(8);
- const sources=await page.locator('#rd-matches .rd-sprite').evaluateAll(xs=>xs.map(i=>i.style.backgroundImage));
- expect(sources.length).toBeGreaterThan(0);expect(sources.every(s=>s.includes('riot-catalog-')&&!s.includes('http'))).toBe(true);
+ const sources=await page.locator('#rd-matches img').evaluateAll(xs=>xs.map(i=>new URL(i.src).origin===location.origin));
+ expect(sources.length).toBe(24);expect(sources.every(Boolean)).toBe(true);
  await page.locator('#rd-trend-metric').selectOption('kd');
  await expect(page.locator('#rd-trend li')).toHaveCount(8);
  await expect(page.locator('#rd-trend li').first()).not.toContainText('%');
@@ -1114,6 +1114,31 @@ test('weapon showcase is integrated without a nested background card and stats s
   const fits=await card.evaluate(e=>{
    const r=e.getBoundingClientRect();return [...e.querySelectorAll('.rd-equipment,.rd-match-stat,.rd-weapon-art')].every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;});
   });
+  expect(fits).toBe(true);
+ }
+});
+
+test('all thirty agents use individual transparent portraits and localized role labels',async({page})=>{
+ test.setTimeout(90000);
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const agents=await page.locator('#rd-agent option').evaluateAll(xs=>xs.map(x=>x.value).filter(Boolean));
+ expect(agents.length).toBe(30);
+ for(const agent of agents){
+  await page.locator('#rd-agent').selectOption(agent);
+  const card=page.locator('#rd-matches li').first(),image=card.locator('.rd-agent-image');
+  const file='riot-agent-'+agent.toLowerCase().replaceAll('/','')+'-portrait-v2.webp';
+  await expect(image).toHaveAttribute('src',file);
+  await expect(card.locator('.rd-agent-title strong')).toHaveText(agent);
+  await expect(card.locator('.rd-agent-role')).toHaveText(/Contrôleur|Initiateur|Sentinelle|Duelliste|Controller|Initiator|Sentinel|Duelist/);
+  const result=await image.evaluate(async e=>{await e.decode();const c=document.createElement('canvas');c.width=e.naturalWidth;c.height=e.naturalHeight;const x=c.getContext('2d');x.drawImage(e,0,0);const a=x.getImageData(0,0,c.width,c.height).data;let transparent=false;for(let i=3;i<a.length;i+=4)if(a[i]<255){transparent=true;break}return {w:c.width,h:c.height,transparent,fit:getComputedStyle(e).objectFit}});
+  expect(result).toEqual({w:256,h:256,transparent:true,fit:'contain'});
+  await expect(page.locator('#rd-breakdown .rd-agent-image')).toHaveAttribute('src',file);
+ }
+ await page.locator('#rd-agent').selectOption('Brimstone');
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  const fits=await page.locator('#rd-matches li').first().evaluate(e=>{const r=e.getBoundingClientRect();return [...e.querySelectorAll('.rd-agent-identity,.rd-agent-title,.rd-portrait,.rd-score')].every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;})});
   expect(fits).toBe(true);
  }
 });

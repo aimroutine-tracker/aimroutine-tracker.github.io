@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
+import {CATALOG,catalogArtwork,agentRole} from '../valorant-catalog-v1.mjs';
 import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
@@ -67,4 +67,21 @@ test('all main weapons have separate packaged transparent WebP assets',()=>{
   return art.file;
  });
  assert.equal(new Set(files).size,21);
+});
+
+test('all agent portraits are individual transparent local assets with verified roles',()=>{
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url));
+ const files=CATALOG.agent.map(name=>{
+  const art=catalogArtwork('agent',name);
+  assert.equal(art.file,'riot-agent-'+name.toLowerCase().replaceAll('/','')+'-portrait-v2.webp');
+  assert.equal(art.width,256);assert.equal(art.height,256);
+  const bytes=read(art.file);assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  assert.ok(bytes.includes(Buffer.from('ALPH'))||bytes.includes(Buffer.from('VP8L')));
+  assert.ok(read('scripts/public-assets.txt').toString().split(/\r?\n/).includes(art.file));
+  assert.ok(['Controller','Initiator','Sentinel','Duelist'].includes(agentRole(name)));
+  return art.file;
+ });
+ assert.equal(new Set(files).size,30);
+ assert.equal(agentRole('Hush'),'Duelist');assert.equal(agentRole('Miks'),'Controller');assert.equal(agentRole('KAY/O'),'Initiator');
+ assert.equal(agentRole('unknown'),null);assert.equal(catalogArtwork('agent','unknown'),null);
 });
