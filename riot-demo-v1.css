@@ -102,7 +102,7 @@
 @keyframes rd-profile-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .rd-profile-sequence{display:flex;gap:6px;flex-wrap:wrap}
 .rd-profile-sequence span{display:grid;place-items:center;width:30px;height:30px;border-radius:4px;font-weight:800;font-size:.8rem}
-.rd-profile-win{background:#154338;color:#a0f4ce;border:1px solid #337e62}
+.rd-profile-win{background:#34312e;color:#f3e5d6;border:1px solid #867669}
 .rd-profile-loss{background:#572b32;color:#ffc2cb;border:1px solid #a34a55}
 .rd-profile-group{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(0,2fr) minmax(40px,.5fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--riot-line)}
 .rd-profile-group-name{display:flex;gap:8px;align-items:center;min-width:0}
