@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles} from '../riot-demo-core-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,demoRoleStats} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -148,4 +148,12 @@ test('fictional profile discovery and comparison require explicit simulated shar
   const rows=demoPeerMatches(id,true,true);assert.equal(rows.length,30);
   assert.equal(rows[0].map,DEMO_MATCHES[0].map);assert.notEqual(rows[0].id,DEMO_MATCHES[0].id);
  }
+});
+
+test('role breakdown covers all 30 catalog agents once and preserves empty roles',()=>{
+ const groups=demoRoleStats(DEMO_MATCHES);
+ assert.equal(groups.length,4);assert.equal(groups.reduce((n,r)=>n+r.count,0),30);
+ assert.deepEqual(groups.map(r=>r.count),[9,7,7,7]);
+ assert.ok(groups.every(r=>r.wins+r.losses===r.count));
+ assert.ok(demoRoleStats([]).every(r=>r.count===0&&r.kda===null&&r.winRate===null));
 });

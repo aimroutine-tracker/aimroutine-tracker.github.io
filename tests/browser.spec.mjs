@@ -1273,6 +1273,51 @@ test('fictional comparison and partial profile search respect simulated opt-in',
  await expect(page.locator('#rd-profile-result .rd-search-result')).toHaveCount(0);
 });
 
+test('competitive overview uses a compact tracker layout and working shortcuts',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-agents tbody tr')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(8);
+ await expect(profile.locator('.rd-sidebar-weapon')).toHaveCount(3);
+ await expect(profile.locator('.rd-profile-controls #rd-map')).toBeVisible();
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  const fits=await profile.evaluate(el=>({profile:el.scrollWidth<=el.clientWidth+1,document:document.documentElement.scrollWidth<=innerWidth+1}));
+  expect(fits).toEqual({profile:true,document:true});
+ }
+ await profile.locator('.rd-overview-match button').first().click();
+ await expect(profile.locator('.rd-profile-history > li').first().locator('.rd-match-details')).toHaveAttribute('open','');
+});
+
+test('overview sidebar roles and recent match strip follow selection',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-role-row')).toHaveCount(4);
+ await expect(profile.locator('.rd-last-match-cell')).toHaveCount(20);
+ await expect(profile.locator('.rd-accuracy-trend svg')).toBeVisible();
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-last-match-cell')).toHaveCount(5);
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-last-match-cell')).toHaveCount(0);
+ await expect(profile.locator('.rd-accuracy-trend svg')).toHaveCount(0);
+});
+
+test('small mobile tracker keeps the tabs and agent numbers readable without page overflow',async({page})=>{
+ await page.setViewportSize({width:320,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-agents tbody tr')).toHaveCount(3);
+ const nav=profile.locator('.rd-profile-nav');
+ expect(await nav.evaluate(e=>({wrap:getComputedStyle(e).flexWrap,overflow:e.scrollWidth>e.clientWidth}))).toEqual({wrap:'nowrap',overflow:true});
+ await expect(profile.locator('.rd-overview-agents td').nth(1)).toHaveCSS('white-space','nowrap');
+ expect(await profile.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await nav.locator('button').last().click();
+ await expect(nav.locator('button').last()).toHaveAttribute('aria-pressed','true');
+});
+
 test('Interactive home and Riot controls remain stable while scrolling',async({page},testInfo)=>{
  await page.goto('/index.html#aim-challenge',{waitUntil:'domcontentloaded'});
  await expect(page.locator('html')).toHaveCSS('scroll-behavior','auto');
