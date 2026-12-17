@@ -15,3 +15,6 @@ Base URL: https://cmsassets.rgpub.io/sanity/images/dsfx7636/ . © Riot Games.
 
 ## Individual transparent weapon images
 Replaces weapon atlas and low-resolution thumbnail with 21 individual 384×144 transparent WebP canvases, sourced from the named original PNGs on https://wiki.playvalorant.com/en-us/Weapons (original files under /en-us/images/, Tactical Knife uses Melee.png). Transparency was checked and excess transparent padding trimmed before proportional scaling into a fixed canvas. © Riot Games. Main weapon categories continue to represent whole-match metrics, not weapon-specific shot data. No live API or external image request at runtime.
+
+## Individual agent portraits and roles
+Replaces the agent gallery atlas with 30 separate 256×256 transparent WebP portraits, sourced from the roster at https://wiki.playvalorant.com/en-us/Agents (original 1024×1024 named *_icon.png files; KAY/O uses KAYO_icon.png). All 30 original images and role labels were checked against the roster. © Riot Games. Role labels are localized in French and English. History and grouped agent metrics use the same local portrait, with readable textual fallback if the image cannot load. No external runtime image requests, no changes to fictional match values, weapons, maps or authentication.

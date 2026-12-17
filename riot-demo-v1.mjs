@@ -1,6 +1,6 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
 import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from './riot-demo-core-v1.mjs?v=2';
-import {CATALOG,catalogArtwork} from './valorant-catalog-v1.mjs?v=4';
+import {CATALOG,catalogArtwork,agentRole} from './valorant-catalog-v1.mjs?v=5';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
 if(root){
@@ -18,13 +18,18 @@ if(root){
   const src=catalogArtwork(kind,name);
   const wrap=el('span',undefined,cls+' rd-catalog-art');wrap.setAttribute('aria-hidden','true');
   if(!src){wrap.classList.add('rd-art-missing');wrap.textContent=name;return wrap;}
-  if(kind==='map'||kind==='weapon'){
-   const img=el('img',undefined,kind==='map'?'rd-map-banner':'rd-weapon-image');img.src=src.file;img.width=src.width;img.height=src.height;img.alt='';img.loading='lazy';img.decoding='async';wrap.append(img);return wrap;
-  }
-  const sprite=el('span',undefined,'rd-sprite');
-  sprite.style.backgroundImage='url("'+src.file+'")';sprite.style.backgroundSize=src.size;sprite.style.backgroundPosition=src.position;
-  wrap.append(sprite);return wrap;
+  const img=el('img',undefined,kind==='map'?'rd-map-banner':kind==='weapon'?'rd-weapon-image':'rd-agent-image');
+  img.src=src.file;img.width=src.width;img.height=src.height;img.alt='';img.loading='lazy';img.decoding='async';
+  img.addEventListener('error',()=>{wrap.classList.add('rd-art-missing');wrap.replaceChildren(name);},{once:true});
+  wrap.append(img);return wrap;
  };
+ const roleText=name=>{const role=agentRole(name);return tr(({Controller:'Contrôleur',Initiator:'Initiateur',Sentinel:'Sentinelle',Duelist:'Duelliste'})[role]||'',role||'');};
+ function agentIdentity(name,meta){
+  const identity=el('div',undefined,'rd-agent-identity'),labels=el('div',undefined,'rd-agent-labels');
+  const title=el('div',undefined,'rd-agent-title');title.append(el('strong',name),el('span',roleText(name),'rd-agent-role'));
+  labels.append(title);if(meta)labels.append(el('small',meta,'rd-agent-meta'));
+  identity.append(picture('agent',name,'rd-portrait'),labels);return identity;
+ }
  for(const key of filters){
   const field=$('rd-'+key);
   for(const name of CATALOG[key])field.append(new Option(name,name));
@@ -36,7 +41,7 @@ if(root){
  function list(container,rows){
   container.replaceChildren(...rows.map(r=>{
    const m=matchMetrics([r]),item=el('li',undefined,'rd-match'),head=el('div',undefined,'rd-match-head'),stats=el('div',undefined,'rd-match-stats');
-   const left=el('div',undefined,'rd-match-identity'),labels=el('div');labels.append(el('strong',r.map+' · '+r.agent),el('small',tr('Jour ','Day ')+r.day));const portrait=picture('agent',r.agent,'rd-portrait');if(portrait)left.append(portrait);left.append(labels);
+   const left=agentIdentity(r.agent,r.map+' · '+tr('Jour ','Day ')+r.day);left.classList.add('rd-match-identity');
    const score=el('div',undefined,'rd-score');score.append(el('strong',r.score),el('small',r.won?tr('Victoire','Win'):tr('Défaite','Loss')));
    head.append(left,score);
    for(const [label,value] of [['K/D/A',r.kills+'/'+r.deaths+'/'+r.assists],['K/D',format(m.kd,2)],['HS %',format(m.hs,1,' %')],['ACS',format(m.acs,0)],['ADR',format(m.adr,0)]]){
@@ -84,12 +89,12 @@ if(root){
    const heading=el('li',undefined,'rd-breakdown-heading');
    heading.append(el('strong',key==='weapon'?tr('Armes principales','Main weapons'):key==='agent'?tr('Agents','Agents'):tr('Cartes','Maps')));
    return [heading,...groups.map(g=>{
-    const row=el('li',undefined,key==='weapon'?'rd-weapon-breakdown':'');
-    const identity=el('div',undefined,'rd-breakdown-identity');
+    const row=el('li',undefined,key==='weapon'?'rd-weapon-breakdown':key==='agent'?'rd-agent-breakdown':'');
+    const identity=key==='agent'?agentIdentity(g.label):el('div',undefined,'rd-breakdown-identity');
     if(key==='weapon')identity.append(picture('weapon',g.label,'rd-weapon-art'));
-    identity.append(el('strong',g.label));
-    if(key==='weapon'){
-     const details=el('div',undefined,'rd-weapon-metrics');
+    if(key!=='agent')identity.append(el('strong',g.label));
+    if(key==='weapon'||key==='agent'){
+     const details=el('div',undefined,key==='weapon'?'rd-weapon-metrics':'rd-agent-metrics');
      for(const [label,value] of [[tr('Parties','Matches'),g.count],['K/D',format(g.kd,2)],['HS %',format(g.hs,1,' %')]]){
       const metric=el('span');metric.append(el('small',label),el('strong',value));details.append(metric);
      }
