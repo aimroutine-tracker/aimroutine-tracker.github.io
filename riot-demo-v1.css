@@ -202,7 +202,7 @@ body.site31 #riot-demo.ar10-reveal { transform: none; }
 .rd-overview-rankgraph{min-width:0}.rd-overview-rankgraph .rd-profile-graph{max-height:80px;border:0;background:transparent}
 .rd-overview-rankgraph small,.rd-overview-record small{display:block;color:var(--riot-muted);font-size:.64rem;text-align:center}
 .rd-overview-record{display:grid;justify-items:center;gap:4px}
-.rd-overview-donut{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(#4cbd91 var(--rd-win-angle),#bb4557 0);position:relative}
+.rd-overview-donut{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(#b9a99e var(--rd-win-angle),#bb4557 0);position:relative}
 .rd-overview-donut:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#131216}
 .rd-overview-donut strong{position:relative;font-size:.72rem;color:var(--riot-text);white-space:nowrap}
 .rd-overview-primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
@@ -228,7 +228,7 @@ body.site31 #riot-demo.ar10-reveal { transform: none; }
 .rd-overview-matchlist{display:grid;gap:5px}
 .rd-overview-match{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.8fr) minmax(0,1fr) repeat(2,minmax(0,.7fr));align-items:center;gap:7px;text-align:left;color:var(--riot-text);background:#131216;border:1px solid var(--riot-line);border-left:3px solid var(--riot-accent);border-radius:4px;padding:8px;min-width:0;width:100%;font:inherit;cursor:pointer}
 .rd-overview-match:hover,.rd-overview-match:focus-visible{background:#242127;outline-offset:2px}
-.rd-overview-won{border-left-color:#4cbd91}.rd-overview-lost{border-left-color:#e05b6c}
+.rd-overview-won{border-left-color:#b9a99e}.rd-overview-lost{border-left-color:#e05b6c}
 .rd-overview-match-id{display:flex;align-items:center;gap:7px;min-width:0}
 .rd-overview-match-id>span:last-child{display:grid;min-width:0;gap:3px}
 .rd-overview-match-id small{color:var(--riot-muted);font-size:.65rem;overflow-wrap:anywhere}
@@ -245,6 +245,6 @@ body.site31 #riot-demo.ar10-reveal { transform: none; }
 .rd-overview-weapon-hits .rd-profile-stat small{font-size:.63rem}
 .rd-overview-map{grid-template-columns:minmax(0,1fr) auto}
 .rd-overview-map-id strong{font-size:.78rem;overflow-wrap:anywhere}.rd-overview-map-id .rd-profile-map{width:44px;height:28px}
-.rd-profile-win{background:#1d4437;color:#9be0c1;border-color:#427f68}
+.rd-profile-win{background:#34312e;color:#f3e5d6;border-color:#867669}
 @media(max-width:1000px){.rd-overview-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}.rd-overview-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.rd-overview-layout,.rd-overview-main,.rd-overview-side{gap:8px}.rd-overview-side{grid-template-columns:minmax(0,1fr)}.rd-overview-layout .rd-profile-panel{padding:8px}.rd-overview-rankline{grid-template-columns:minmax(0,1fr) auto}.rd-overview-rankgraph{grid-column:1/-1}.rd-overview-primary,.rd-overview-secondary.rd-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-overview-scoreband{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-overview-scorevalue{grid-column:1/-1}.rd-overview-match{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-overview-match-id{grid-column:span 2}}
