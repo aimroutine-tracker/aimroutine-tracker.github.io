@@ -49,3 +49,13 @@ jobs:
           exit 1
       - name: Run desktop and mobile browser scenarios
         run: npx playwright test --config=tests/playwright.config.mjs
+      - name: Save responsive review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-review
+          path: |
+            test-results/**/responsive-*.png
+            tests/test-results/**/responsive-*.png
+          if-no-files-found: warn
+          retention-days: 7
