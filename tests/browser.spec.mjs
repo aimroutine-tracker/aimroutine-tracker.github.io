@@ -1186,3 +1186,16 @@ test('VALORANT match details and AIM consistency reflect the selected fictional 
  await expect(profile.locator('.rd-profile-comparison-row').first().locator('.rd-profile-stat').first().locator('strong')).toHaveText('—');
  await expect(profile.locator('.rd-profile-comparison-row').first().locator('.rd-profile-stat').last().locator('strong')).toHaveText('—');
 });
+
+test('fictional scoreboard and editable AIM goals stay local and reset on unlink',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');await profile.locator('.rd-profile-nav button').nth(1).click();
+ const match=profile.locator('.rd-profile-history > li').first();await match.locator('summary').click();
+ await expect(match.locator('.rd-scoreboard tbody tr')).toHaveCount(10);await expect(match.locator('.rd-scoreboard-self')).toHaveCount(1);
+ await profile.locator('.rd-profile-nav button').nth(6).click();
+ await page.locator('#rd-goal-kd').fill('0');await page.locator('#rd-goal-hs').fill('0');await profile.locator('.rd-profile-goals button').click();
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first().locator('strong')).toContainText('100');
+ await page.locator('#rd-unlink').click();await page.locator('#rd-consent').check();await page.locator('#rd-link').click();await profile.locator('.rd-profile-nav button').nth(6).click();
+ await expect(page.locator('#rd-goal-kd')).toHaveValue('1');await expect(page.locator('#rd-goal-hs')).toHaveValue('30');
+});

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from '../riot-demo-core-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -67,4 +67,16 @@ test('all main weapons have separate packaged transparent WebP assets',()=>{
   return art.file;
  });
  assert.equal(new Set(files).size,21);
+});
+
+test('synthetic 5v5 roster preserves own match and balanced team eliminations',()=>{
+ assert.equal(demoScoreboard('real-match'),null);
+ for(const r of DEMO_MATCHES){
+  const {allies,opponents}=demoScoreboard(r.id);assert.equal(allies.length,5);assert.equal(opponents.length,5);
+  const self=allies.find(p=>p.self);assert.equal(self.kills,r.kills);assert.equal(self.deaths,r.deaths);assert.equal(self.agent,r.agent);
+  assert.equal(self.acs,r.combat/r.rounds);
+  const sum=(xs,k)=>xs.reduce((s,p)=>s+p[k],0);
+  assert.equal(sum(allies,'kills'),sum(opponents,'deaths'));assert.equal(sum(opponents,'kills'),sum(allies,'deaths'));
+  for(const team of [allies,opponents]){assert.equal(new Set(team.map(p=>p.agent)).size,5);assert.ok(team.every(p=>p.deaths<=r.rounds));}
+ }
 });

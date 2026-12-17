@@ -27,3 +27,16 @@ export function matchGroups(rows,key,min=1){
 export function demoProfile(query,linked,publicOptIn){
  return linked&&publicOptIn&&String(query).trim().toLowerCase()===DEMO_ID.toLowerCase()?{id:DEMO_ID,...matchMetrics(DEMO_MATCHES)}:null;
 }
+
+/* Known synthetic fixture IDs only; no real roster is generated. */
+export function demoScoreboard(id){
+ const r=DEMO_MATCHES.find(m=>m.id===id);if(!r)return null;
+ const split=(n,o)=>Array.from({length:5},(_,i)=>Math.floor(n/5)+Number((i+o)%5<n%5));
+ const base=AGENTS.indexOf(r.agent);
+ const allies=[{self:true,agent:r.agent,id:0,kills:r.kills,deaths:r.deaths,assists:r.assists,acs:r.combat/r.rounds}];
+ for(let i=1;i<5;i++)allies.push({agent:AGENTS[(base+i)%AGENTS.length],id:i,kills:10+(r.day*3+i*5)%9,deaths:10+(r.day+i*7)%10,assists:2+(r.day+i*3)%9,acs:150+(r.day*13+i*29)%135});
+ const sum=k=>allies.reduce((n,p)=>n+p[k],0),ek=split(sum('deaths'),r.day%5),ed=split(sum('kills'),(r.day+2)%5);
+ const opponents=ek.map((kills,i)=>({agent:AGENTS[(base+i+5)%AGENTS.length],id:i+1,kills,deaths:ed[i],assists:2+(r.day+i*3)%9,acs:150+(r.day*13+i*29+43)%135}));
+ const sort=(a,b)=>b.acs-a.acs||b.kills-a.kills||a.id-b.id;
+ return {allies:allies.sort(sort),opponents:opponents.sort(sort)};
+}
