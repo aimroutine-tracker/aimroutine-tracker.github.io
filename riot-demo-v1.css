@@ -192,3 +192,213 @@
 /* Consent and demo controls must stay at stable positions when brought into view. */
 html { scroll-behavior: auto; }
 body.site31 #riot-demo.ar10-reveal { transform: none; }
+
+/* Compact competitive overview. Scoped to the demo; detailed tabs retain their layout. */
+.rd-overview-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.8fr);grid-template-areas:"side main";gap:12px;align-items:start;min-width:0}
+.rd-overview-main,.rd-overview-side{display:grid;gap:12px;min-width:0;align-content:start}
+.rd-overview-main{grid-area:main}.rd-overview-side{grid-area:side}
+.rd-overview-layout .rd-profile-panel{gap:9px;padding:12px}
+.rd-overview-rankline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.35fr);align-items:center;gap:10px;padding:10px;background:#131216;border:1px solid var(--riot-line);border-radius:4px}
+.rd-overview-rankgraph{min-width:0}.rd-overview-rankgraph .rd-profile-graph{max-height:80px;border:0;background:transparent}
+.rd-overview-rankgraph small,.rd-overview-record small{display:block;color:var(--riot-muted);font-size:.64rem;text-align:center}
+.rd-overview-record{display:grid;justify-items:center;gap:4px}
+.rd-overview-donut{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:conic-gradient(#b9a99e var(--rd-win-angle),#bb4557 0);position:relative}
+.rd-overview-donut:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#131216}
+.rd-overview-donut strong{position:relative;font-size:.72rem;color:var(--riot-text);white-space:nowrap}
+.rd-overview-primary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rd-overview-primary>.rd-profile-stat{padding:10px;background:#242127;border-left:3px solid var(--riot-accent);border-radius:3px}
+.rd-overview-primary strong{font-size:clamp(1rem,2vw,1.45rem)}
+.rd-overview-secondary.rd-profile-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rd-overview-secondary.rd-profile-stats>.rd-profile-stat{padding:6px 8px;background:transparent;border-left:1px solid var(--riot-line)}
+.rd-overview-secondary strong{font-size:.95rem}
+.rd-overview-scoreband{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(4,minmax(0,1fr));gap:7px;align-items:stretch}
+.rd-overview-scorevalue,.rd-overview-scorepart{padding:8px;min-width:0;background:#131216;border-bottom:1px solid var(--riot-line);border-radius:3px}
+.rd-overview-scorevalue{display:grid;align-content:center;justify-items:center;color:var(--riot-text)}
+.rd-overview-scorevalue strong{font-size:clamp(1.4rem,3vw,2.25rem);color:var(--riot-accent);line-height:1;font-variant-numeric:tabular-nums}
+.rd-overview-scorevalue small{font-size:.7rem}.rd-overview-scorepart{display:grid;align-content:center;gap:7px}
+.rd-overview-link{width:100%;min-height:38px;text-align:center;font-size:.78rem}
+.rd-overview-table-scroll{overflow:auto;max-width:100%;min-width:0}
+.rd-overview-agent-table{width:100%;border-collapse:collapse;min-width:390px;font-size:.78rem;font-variant-numeric:tabular-nums}
+.rd-overview-agent-table th,.rd-overview-agent-table td{text-align:center;padding:8px 5px;border-bottom:1px solid var(--riot-line);white-space:nowrap}
+.rd-overview-agent-table thead th{font-size:.67rem;color:var(--riot-muted);font-weight:550}
+.rd-overview-agent-table tbody th{text-align:left}
+.rd-overview-agent-table tbody tr:nth-child(odd){background:#131216}
+.rd-overview-agent-name,.rd-overview-map-id{display:flex;align-items:center;gap:6px;min-width:0}
+.rd-overview-agent-name .rd-portrait,.rd-overview-match-id .rd-portrait{width:34px;height:34px;flex-shrink:0}
+.rd-overview-matchlist{display:grid;gap:5px}
+.rd-overview-match{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.8fr) minmax(0,1fr) repeat(2,minmax(0,.7fr));align-items:center;gap:7px;text-align:left;color:var(--riot-text);background:#131216;border:1px solid var(--riot-line);border-left:3px solid var(--riot-accent);border-radius:4px;padding:8px;min-width:0;width:100%;font:inherit;cursor:pointer}
+.rd-overview-match:hover,.rd-overview-match:focus-visible{background:#242127;outline-offset:2px}
+.rd-overview-won{border-left-color:#b9a99e}.rd-overview-lost{border-left-color:#e05b6c}
+.rd-overview-match-id{display:flex;align-items:center;gap:7px;min-width:0}
+.rd-overview-match-id>span:last-child{display:grid;min-width:0;gap:3px}
+.rd-overview-match-id small{color:var(--riot-muted);font-size:.65rem;overflow-wrap:anywhere}
+.rd-overview-match-id strong,.rd-overview-match .rd-profile-stat strong{font-size:.84rem}
+.rd-overview-match .rd-profile-stat small{font-size:.65rem}
+.rd-overview-side .rd-profile-stat strong{font-size:.94rem}
+.rd-overview-side .rd-profile-accuracy{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:5px;font-size:.72rem}
+.rd-overview-side .rd-profile-accuracy strong{font-size:.72rem}
+.rd-overview-weapon,.rd-overview-map{display:grid;gap:5px;align-items:center;border-top:1px solid var(--riot-line);padding:7px 0}
+.rd-overview-weapon{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.rd-overview-weapon-id{display:grid;gap:3px;min-width:0;font-size:.78rem}
+.rd-overview-weapon-id .rd-weapon-art.rd-catalog-art{width:100%;height:34px;min-width:0}
+.rd-overview-weapon-hits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.rd-overview-weapon-hits .rd-profile-stat small{font-size:.63rem}
+.rd-overview-map{grid-template-columns:minmax(0,1fr) auto}
+.rd-overview-map-id strong{font-size:.78rem;overflow-wrap:anywhere}.rd-overview-map-id .rd-profile-map{width:44px;height:28px}
+.rd-profile-win{background:#34312e;color:#f3e5d6;border-color:#867669}
+@media(max-width:1000px){.rd-overview-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}.rd-overview-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rd-overview-layout,.rd-overview-main,.rd-overview-side{gap:8px}.rd-overview-side{grid-template-columns:minmax(0,1fr)}.rd-overview-layout .rd-profile-panel{padding:8px}.rd-overview-rankline{grid-template-columns:minmax(0,1fr) auto}.rd-overview-rankgraph{grid-column:1/-1}.rd-overview-primary,.rd-overview-secondary.rd-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-overview-scoreband{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-overview-scorevalue{grid-column:1/-1}.rd-overview-match{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-overview-match-id{grid-column:span 2}}
+
+/* Role summaries and original segmented hit-zone pictogram. */
+.rd-overview-role{display:grid;gap:6px;border-top:1px solid var(--riot-line);padding:8px 0}
+.rd-role-heading{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.78rem}
+.rd-role-heading small{font-size:.65rem;color:var(--riot-muted);text-align:right}
+.rd-role-badge{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--riot-line);border-radius:4px;background:#242127;color:var(--riot-text);font-weight:750}
+.rd-role-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rd-role-values .rd-profile-stat small{font-size:.65rem}
+.rd-hit-layout{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+.rd-hit-silhouette{display:block;width:46px;height:auto;max-height:88px}
+.rd-hit-zone{fill:var(--riot-accent);stroke:var(--riot-muted);stroke-width:1.2}
+.rd-hit-rows{display:grid;gap:9px;min-width:0}
+.rd-overview-side .rd-hit-rows .rd-profile-accuracy{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}
+.rd-overview-agent-label{display:grid;gap:3px;text-align:left}
+.rd-overview-agent-label small{font-size:.65rem;color:var(--riot-muted);font-weight:400}
+@media(min-width:1001px) and (max-width:1220px){.rd-hit-layout{grid-template-columns:minmax(0,1fr)}.rd-hit-silhouette{justify-self:center}}
+
+/* No unused chart column when public leaderboard RR is unavailable. */
+.rd-overview-rankline.rd-overview-rankline-no-chart{grid-template-columns:minmax(0,1fr) auto}
+.rd-rank-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rd-rank-observation{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) repeat(2,minmax(0,.8fr))}
+.rd-rank-observation:not(:has(.rd-rank-rating,.rd-rank-leaderboard-position)){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+
+/* Original AimRoutine profile header; the decorative VALORANT art is already packaged. */
+.rd-profile-header{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px}
+.rd-profile-header label{min-width:0}
+.rd-profile-header select{width:100%;min-width:0}
+.rd-profile-identity{grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:14px;padding:18px;border:1px solid var(--riot-line);border-radius:5px;background:linear-gradient(90deg,rgba(19,18,22,.96),rgba(19,18,22,.68)),url("valorant-hero.webp") center 42% / cover}
+.rd-profile-identity-copy{min-width:0}
+.rd-profile-identity-copy h3{overflow-wrap:anywhere}
+.rd-profile-identity-copy p{margin:5px 0 0}
+.rd-profile-avatar{flex:none;display:grid;place-items:center;width:62px;height:62px;border:2px solid var(--riot-accent);background:#242127;border-radius:8px;font-size:1.55rem;font-weight:800;color:var(--riot-text)}
+/* Full-width panoramic map cards with contrast overlay and selection counts. */
+.rd-overview-map{position:relative;isolation:isolate;width:100%;min-height:62px;overflow:hidden;text-align:left;cursor:pointer;grid-template-columns:minmax(0,1fr) auto;gap:6px;border:1px solid var(--riot-line);border-radius:4px;padding:8px 10px;background:#131216;color:var(--riot-text);font:inherit}
+.rd-overview-map>.rd-profile-map{position:absolute;inset:0;width:100%;height:100%;border-radius:0;z-index:0}
+.rd-overview-map>.rd-profile-map .rd-map-banner{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
+.rd-overview-map:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(19,18,22,.88),rgba(19,18,22,.76));pointer-events:none}
+.rd-overview-map>.rd-overview-map-id,.rd-overview-map>.rd-profile-stat{position:relative;z-index:2}
+.rd-overview-map-id{display:grid;gap:4px}
+.rd-overview-map-id strong{font-size:.92rem}
+.rd-overview-map-id small{font-size:.68rem;color:var(--riot-text)}
+.rd-overview-map .rd-profile-stat{text-align:right}
+.rd-overview-map .rd-profile-stat small{color:var(--riot-text)}
+.rd-overview-map:hover,.rd-overview-map:focus-visible{border-color:var(--riot-accent);outline-offset:2px}
+.rd-overview-map:hover:after,.rd-overview-map:focus-visible:after{background:linear-gradient(90deg,rgba(19,18,22,.82),rgba(19,18,22,.68))}
+/* Group the selected fictional games by their explicit calendar dates. */
+.rd-overview-day,.rd-history-day{display:grid;gap:5px;min-width:0}
+.rd-overview-day+.rd-overview-day,.rd-history-day+.rd-history-day{margin-top:5px}
+.rd-day-header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px;background:#242127;border:1px solid var(--riot-line);border-radius:4px;font-size:.73rem;font-variant-numeric:tabular-nums}
+.rd-day-record{white-space:nowrap;color:var(--riot-text)}
+.rd-day-metrics{color:var(--riot-muted);text-align:right}
+@media(max-width:560px){
+ .rd-profile-header{gap:7px}.rd-profile-identity{gap:9px;padding:10px}.rd-profile-avatar{width:44px;height:44px;font-size:1.15rem}
+ .rd-day-header{grid-template-columns:minmax(0,1fr) auto;gap:4px}.rd-day-metrics{grid-column:1/-1;text-align:left}
+}
+
+/* Performance chart: match values, a separate rolling weighted aggregate,
+   and a keyboard-operable range input for inspecting individual observations. */
+.rd-performance-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.73rem;color:var(--riot-muted)}
+.rd-performance-key{display:inline-flex;align-items:center;gap:5px}
+.rd-performance-key:before{content:"";width:20px;border-top:2px solid var(--riot-accent)}
+.rd-performance-key-rolling:before{border-top:2px dashed #b9a99e}
+.rd-performance-rolling{fill:none;stroke:#b9a99e;stroke-width:2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.rd-performance-axis{fill:var(--riot-muted);font-size:10px;font-variant-numeric:tabular-nums}
+.rd-performance-cursor{stroke:var(--riot-muted);stroke-width:1;stroke-dasharray:3 3;pointer-events:none}
+.rd-performance-marker{fill:#131216;stroke:var(--riot-accent);stroke-width:2;pointer-events:none}
+.rd-performance-chart .rd-profile-graph-dot{cursor:pointer}
+.rd-performance-inspect{display:grid;gap:6px;padding:10px;background:#131216;border:1px solid var(--riot-line);border-radius:4px;min-width:0}
+.rd-performance-range-label{display:grid;gap:7px;color:var(--riot-muted);font-size:.77rem}
+.rd-performance-range-label input{width:100%;min-width:0;accent-color:var(--riot-accent)}
+.rd-performance-info{margin:0;color:var(--riot-text);font-size:.78rem;line-height:1.45;overflow-wrap:anywhere}
+/* Dedicated weapon rows with independent hit-zone measurements. */
+.rd-weapon-detail-row.rd-profile-group{grid-template-columns:minmax(0,1.05fr) minmax(0,1.8fr) minmax(0,1.3fr);gap:10px}
+.rd-weapon-detail-row .rd-profile-group-name{display:grid;justify-items:start;gap:5px}
+.rd-weapon-detail-row .rd-profile-group-name .rd-weapon-art.rd-catalog-art{width:100%;height:62px;min-width:0}
+.rd-weapon-zones{display:grid;grid-template-columns:37px minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+.rd-weapon-zones .rd-hit-silhouette{width:37px;max-height:70px}
+.rd-weapon-zone-labels{display:grid;gap:6px;min-width:0}
+.rd-weapon-zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) auto;gap:5px;align-items:center;color:var(--riot-muted);font-size:.69rem}
+.rd-weapon-zone strong{font-size:.71rem;color:var(--riot-text);font-variant-numeric:tabular-nums}
+@media(max-width:850px){.rd-weapon-detail-row.rd-profile-group{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rd-weapon-detail-row>.rd-profile-group-name{grid-column:1}.rd-weapon-detail-row>.rd-weapon-zones{grid-column:2;grid-row:1}.rd-weapon-detail-row>.rd-profile-group-values{grid-column:1/-1;grid-row:2}}
+@media(max-width:420px){.rd-weapon-detail-row.rd-profile-group{grid-template-columns:minmax(0,1fr)}.rd-weapon-detail-row>.rd-profile-group-name{grid-column:1}.rd-weapon-detail-row>.rd-profile-group-values{grid-column:1;grid-row:2}.rd-weapon-detail-row>.rd-weapon-zones{grid-column:1;grid-row:3}.rd-weapon-detail-row .rd-profile-group-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Scope filters share one compact header row when space permits. */
+.rd-profile-header{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rd-scope-note{grid-column:1/-1;margin:0;padding:8px 10px;border-left:2px solid var(--riot-accent);background:#242127}
+.rd-scope-note[hidden]{display:none}
+@media(max-width:850px){.rd-profile-header{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* The site-wide section padding is for landing pages, not nested match groups. */
+#riot-demo .rd-overview-day,#riot-demo .rd-history-day{padding:0;align-content:start;grid-auto-rows:max-content}
+#riot-demo .rd-overview-matchlist{align-content:start;grid-auto-rows:max-content}
+
+/* Profile navigation precedes all scope filters. Keep every tab on one row.
+   On narrow screens the navigation itself scrolls, never the entire page. */
+.rd-profile-header>.rd-profile-nav{grid-column:1/-1;min-width:0;max-width:100%;display:flex;flex-flow:row nowrap;align-items:stretch;gap:3px;overflow-x:auto;overflow-y:hidden;padding:1px 1px 6px;scrollbar-width:thin;scrollbar-color:#786f72 transparent;overscroll-behavior-x:contain}
+.rd-profile-header>.rd-profile-nav>.rd-profile-tab{flex:1 0 auto;min-width:max-content;white-space:nowrap;min-height:38px;padding:7px 5px;font-size:clamp(.65rem,.79vw,.74rem);line-height:1.2;text-align:center;letter-spacing:0}
+.rd-profile-header>.rd-profile-nav>.rd-profile-tab:focus-visible{outline-offset:-2px}
+@media(max-width:850px){.rd-profile-header>.rd-profile-nav>.rd-profile-tab{flex:0 0 auto;font-size:.78rem;min-height:44px;padding-inline:10px}}
+
+/* Local rank artwork is decorative; the text remains available if an image fails. */
+.rd-rank-icon{display:block;width:52px;height:52px;object-fit:contain;flex:none}
+.rd-profile-stat.rd-rank-stat-with-icon{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:9px;row-gap:2px}
+.rd-rank-stat-with-icon>.rd-rank-icon{grid-row:1/3;grid-column:1}
+.rd-rank-stat-with-icon>small,.rd-rank-stat-with-icon>strong{grid-column:2}
+.rd-rank-history-name{display:flex;align-items:center;gap:7px;min-width:0}
+.rd-rank-history-name>.rd-rank-icon{width:26px;height:26px}
+@media(max-width:560px){.rd-rank-stat-with-icon>.rd-rank-icon{width:38px;height:38px}.rd-profile-stat.rd-rank-stat-with-icon{grid-template-columns:38px minmax(0,1fr);column-gap:5px}}
+
+/* Screenshot-led compact information layout; retain AimRoutine's original palette. */
+#riot-demo .rd-ref-panel{padding:10px;gap:8px}
+.rd-ref-table-scroll{overflow:auto;max-width:100%;min-width:0;overscroll-behavior-x:contain;border:1px solid var(--riot-line);border-radius:5px;scrollbar-width:thin}
+.rd-ref-table{border-collapse:collapse;width:100%;min-width:720px;color:var(--riot-text);font-size:.77rem;font-variant-numeric:tabular-nums}
+.rd-ref-table th,.rd-ref-table td{padding:6px 8px;text-align:right;white-space:nowrap;vertical-align:middle;border-bottom:1px solid var(--riot-line)}
+.rd-ref-table thead th{background:#242127;color:var(--riot-muted);font-size:.68rem;font-weight:650}
+.rd-ref-table th:first-child{text-align:left}
+.rd-ref-table tbody tr:nth-child(odd){background:#131216}
+.rd-ref-table tbody tr:nth-child(even){background:#1a191e}
+.rd-ref-table tbody tr:hover{background:#242127}
+.rd-ref-table .rd-profile-group.rd-ref-group-row{display:table-row;padding:0;border:0}
+.rd-ref-table td[data-metric=dda],.rd-ref-table td[data-metric=time],.rd-ref-table td[data-metric=distance],.rd-ref-table td[data-metric=deaths]{color:var(--riot-muted)}
+.rd-ref-row-name{display:flex;align-items:center;text-align:left;gap:8px;min-width:0;white-space:nowrap;color:var(--riot-text)}
+button.rd-ref-row-name{border:0;background:transparent;padding:0;width:100%;min-height:36px;border-radius:3px}
+button.rd-ref-row-name:hover strong{text-decoration:underline}
+.rd-ref-name-label{display:grid;gap:2px;line-height:1.15}
+.rd-ref-name-label small{color:var(--riot-muted);font-size:.65rem}
+.rd-ref-row-name>.rd-portrait{width:34px;height:34px}
+.rd-ref-row-name>.rd-profile-map{width:90px;height:36px;border-radius:3px}
+.rd-ref-row-name>.rd-profile-map .rd-map-banner{width:100%;height:100%;object-fit:cover}
+.rd-ref-top-agents{display:flex;justify-content:flex-end;gap:5px}
+.rd-ref-top-agent{display:grid;justify-items:center;gap:2px;font-size:.57rem;color:var(--riot-muted)}
+.rd-ref-top-agent>.rd-portrait{width:25px;height:25px}
+.rd-ref-row-name>.rd-weapon-art.rd-catalog-art{width:88px;height:32px}
+.rd-ref-weapon-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.rd-ref-weapon-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:3px;padding:8px;min-width:0;border:1px solid var(--riot-line);background:#131216;border-radius:4px;text-align:center}
+.rd-ref-weapon-card>small{position:absolute;top:7px;right:8px;color:var(--riot-accent);font-weight:800}
+.rd-ref-weapon-card>.rd-weapon-art.rd-catalog-art{width:100%;height:48px}
+.rd-ref-weapon-card>span:last-child{font-size:.72rem;color:var(--riot-muted)}
+.rd-ref-categories{display:flex;flex-flow:row nowrap;overflow:auto;gap:3px;scrollbar-width:thin}
+.rd-ref-categories>.rd-profile-tab{flex:none;padding:6px 9px;min-height:35px;font-size:.72rem;white-space:nowrap}
+.rd-ref-weapon-sort{display:grid;grid-template-columns:auto minmax(0,210px);gap:10px;align-items:center;font-size:.75rem;color:var(--riot-muted)}
+#riot-demo .rd-overview-layout .rd-profile-panel{gap:7px;padding:9px}
+.rd-overview-primary>.rd-profile-stat{padding:7px 8px;gap:3px}
+.rd-overview-secondary.rd-profile-stats>.rd-profile-stat{padding:4px 7px;gap:3px}
+.rd-overview-scorevalue,.rd-overview-scorepart{padding:6px}
+.rd-overview-map{min-height:42px;padding:5px 8px}
+.rd-overview-match{grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,1fr) repeat(4,minmax(0,.66fr));gap:5px;padding:5px}
+.rd-overview-match .rd-profile-stat{gap:2px}
+.rd-overview-match-id .rd-portrait{width:30px;height:30px}
+.rd-overview-match-id>span:last-child{gap:2px}
+.rd-overview-match .rd-profile-stat strong{font-size:.78rem}
+.rd-overview-match .rd-profile-stat small{font-size:.62rem}
+@media(min-width:1001px){.rd-overview-layout{grid-template-columns:minmax(0,1fr) minmax(0,3.55fr)}}
+@media(max-width:850px){.rd-ref-table{min-width:690px}.rd-overview-match{grid-template-columns:repeat(4,minmax(0,1fr))}.rd-overview-match-id{grid-column:span 2}}
+@media(max-width:560px){.rd-ref-weapon-top{grid-template-columns:minmax(0,1fr)}.rd-ref-weapon-card{grid-template-columns:90px minmax(0,1fr);justify-items:start;text-align:left}.rd-ref-weapon-card>.rd-weapon-art{grid-row:1/3}.rd-overview-match{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-ref-weapon-sort{grid-template-columns:minmax(0,1fr);gap:4px}}

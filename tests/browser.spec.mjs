@@ -1166,7 +1166,8 @@ test('VALORANT profile progression uses all selected matches and categories can 
  await profile.locator('.rd-profile-nav button').nth(2).click();
  await profile.locator('.rd-profile-sort select').selectOption('kd');
  await expect(profile.locator('.rd-profile-sort select')).toHaveValue('kd');
- const values=await profile.locator('.rd-profile-group-values').evaluateAll(rows=>rows.map(r=>Number(r.children[1].querySelector('strong').textContent.replace(',','.'))));
+ const values=await profile.locator('.rd-ref-group-row td[data-metric="kd"] strong').evaluateAll(cells=>cells.map(c=>Number(c.textContent.replace(',','.'))));
+ expect(values).toHaveLength(10);
  expect(values).toEqual([...values].sort((a,b)=>b-a));
 });
 
@@ -1306,4 +1307,206 @@ test('Interactive home and Riot controls remain stable while scrolling',async({p
  await page.locator('#rd-unlink').click();
  await expect(profile).toBeHidden();
  await expect(consent).not.toBeChecked();
+});
+
+test('competitive overview has compact columns, filter-aware data and working recent-match links',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-primary .rd-profile-stat')).toHaveCount(4);
+ await expect(profile.locator('.rd-overview-scorepart')).toHaveCount(4);
+ await expect(profile.locator('.rd-overview-agent-table tbody tr')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-map')).toHaveCount(7);
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(20);
+ const layout=profile.locator('.rd-overview-layout');
+ const left=await layout.locator('.rd-overview-side').boundingBox(),right=await layout.locator('.rd-overview-main').boundingBox();
+ expect(left.x).toBeLessThan(right.x);
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(5);
+ await profile.locator('.rd-overview-match').first().click();
+ await expect(profile.locator('.rd-profile-history > li').first().locator('.rd-match-details')).toHaveAttribute('open','');
+ await profile.locator('.rd-profile-nav button').first().click();
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-overview-scorevalue strong')).toHaveText('—');
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(0);
+ await page.locator('#rd-profile-act').selectOption('V26-6');
+ for(const width of [1440,1024,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  const fits=await layout.evaluate(e=>{const r=e.getBoundingClientRect();return [...e.querySelectorAll('.rd-profile-panel,.rd-overview-match,.rd-overview-agent-table')].filter(x=>!x.closest('.rd-overview-table-scroll')).every(x=>{const b=x.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1;});});
+  expect(fits).toBe(true);
+  if(width===1440||width===390)await layout.screenshot({path:testInfo.outputPath('compact-overview-'+width+'.png'),animations:'disabled'});
+ }
+});
+
+test('role and hit-zone summaries follow the same match filters',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-role')).toHaveCount(4);
+ await expect(profile.locator('.rd-hit-zone')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-agent-label small')).toHaveCount(3);
+ await page.locator('#rd-agent').selectOption('Hush');
+ const groups=profile.locator('.rd-overview-role');
+ await expect(groups.first().locator('.rd-role-heading small')).toContainText('1');
+ for(const g of [1,2,3])await expect(groups.nth(g).locator('.rd-role-values strong').first()).toHaveText('—');
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-hit-rows strong')).toHaveText(['—','—','—']);
+ await expect(groups.first().locator('.rd-role-values strong').first()).toHaveText('—');
+});
+
+test('rank and overview hide RR and leaderboard position when public Immortal or Radiant data is unavailable',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-rankgraph')).toHaveCount(0);
+ await expect(profile.locator('.rd-overview-rankline')).not.toContainText(/\d+\s*RR/);
+ await expect(profile.locator('.rd-overview-side')).not.toContainText(/\d+\s*RR/);
+ await profile.locator('.rd-profile-nav button').nth(8).click();
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await expect(profile.locator('.rd-rank-rating,.rd-rank-leaderboard-position,.rd-rank-rr-chart')).toHaveCount(0);
+ await expect(profile.locator('.rd-rank-history')).not.toContainText(/\d+\s*RR/);
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-rank-row,.rd-rank-rr-chart')).toHaveCount(0);
+ await page.locator('#rd-profile-act').selectOption('V26-6');
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await expect(profile.locator('.rd-rank-rr-chart')).toHaveCount(0);
+});
+
+test('profile identity, panoramic map filters and date groups preserve the selected match identity',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-profile-identity')).toContainText('Demo#AIM');
+ await expect(profile.locator('.rd-profile-avatar')).toHaveText('DA');
+ await expect(profile.locator('.rd-overview-day')).toHaveCount(7);
+ await expect(profile.locator('.rd-overview-day').first()).toHaveAttribute('data-date','2026-12-10');
+ await expect(profile.locator('.rd-overview-day').first().locator('.rd-day-record')).toContainText('2');
+ await expect(profile.locator('.rd-overview-map')).toHaveCount(7);
+ const map=profile.locator('.rd-overview-map').first();
+ await expect(map.locator('.rd-map-banner')).toHaveCSS('object-fit','cover');
+ const mapName=await map.getAttribute('data-map');await map.click();
+ await expect(page.locator('#rd-map')).toHaveValue(mapName);
+ const history=profile.locator('.rd-profile-history > li');
+ expect(await history.count()).toBeGreaterThan(0);
+ for(const item of await history.all())await expect(item.locator('.rd-match-identity')).toContainText(mapName);
+ await page.locator('#rd-map').selectOption('');
+ await profile.locator('.rd-profile-nav button').first().click();
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-overview-day')).toHaveCount(2);
+ const match=profile.locator('.rd-overview-match').last(),id=await match.getAttribute('data-match-id');
+ await match.click();
+ const detail=profile.locator('.rd-profile-history > li[data-match-id="'+id+'"] .rd-match-details');
+ await expect(detail).toHaveAttribute('open','');
+ await expect(profile.locator('.rd-history-day')).toHaveCount(2);
+ await profile.locator('.rd-profile-nav button').first().click();
+ await page.locator('#rd-profile-period').selectOption('0');
+ for(const width of [1440,390,320]){
+  await page.setViewportSize({width,height:900});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  if(width!==320)await profile.screenshot({path:testInfo.outputPath('responsive-profile-'+width+'.png'),animations:'disabled'});
+ }
+});
+
+test('performance inspector is keyboard accessible and weapon zones sort without losing observations',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(5).click();
+ const range=profile.locator('#rd-performance-point');
+ await expect(range).toHaveValue('29');await expect(profile.locator('.rd-performance-rolling')).toHaveCount(1);
+ await range.focus();await range.press('Home');await expect(range).toHaveValue('0');await expect(range).toHaveAttribute('aria-valuetext',/1\)/);
+ await profile.locator('.rd-profile-sort select').selectOption('hs');
+ await expect(profile.locator('.rd-performance-info')).toContainText('%');
+ await page.locator('#rd-profile-period').selectOption('5');await expect(range).toHaveValue('4');
+ await expect(profile.locator('.rd-profile-graph-dot')).toHaveCount(5);
+ await profile.screenshot({path:testInfo.outputPath('responsive-performance-1440.png'),animations:'disabled'});
+ await page.locator('#rd-profile-period').selectOption('0');await profile.locator('.rd-profile-nav button').nth(9).click();
+ const sort=profile.locator('#rd-weapon-sort');await sort.selectOption('hs');await expect(sort).toHaveValue('hs');
+ await expect(profile.locator('.rd-weapon-detail-row')).toHaveCount(21);
+ await expect(profile.locator('.rd-weapon-zone')).toHaveCount(63);
+ const values=await profile.locator('.rd-weapon-detail-row .rd-profile-group-values > div:nth-child(3) strong').allTextContents();
+ const nums=values.map(v=>Number(v.replace('%','').replace(',','.')));
+ for(let i=1;i<nums.length;i++)expect(nums[i-1]).toBeGreaterThanOrEqual(nums[i]);
+ await page.setViewportSize({width:390,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ await profile.screenshot({path:testInfo.outputPath('responsive-weapons-390.png'),animations:'disabled'});
+ await page.locator('#rd-profile-act').selectOption('V26-5');await expect(profile.locator('.rd-weapon-detail-row')).toHaveCount(0);
+});
+
+test('scope filters and shareable URL preserve consent boundaries and keep unsupported scopes empty',async({page})=>{
+ await page.goto('/riot-integration.html?utm_source=review&rd-platform=console&rd-view=matches#riot-demo',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#rd-workspace')).toBeHidden();
+ await expect(page.locator('#rd-consent')).not.toBeChecked();
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile'),platform=profile.locator('#rd-profile-platform'),mode=profile.locator('#rd-profile-playlist');
+ await expect(platform).toHaveValue('console');await expect(profile.locator('.rd-profile-nav button').nth(1)).toHaveAttribute('aria-pressed','true');
+ await expect(profile.locator('.rd-scope-note')).toBeVisible();await expect(page.locator('#rd-matches li')).toHaveCount(0);
+ await platform.selectOption('pc');await mode.selectOption('unrated');await expect(page.locator('#rd-matches li')).toHaveCount(0);
+ await profile.locator('.rd-profile-nav button').nth(8).click();await expect(profile.locator('.rd-rank-row')).toHaveCount(0);
+ await mode.selectOption('competitive');await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await profile.locator('.rd-profile-nav button').first().click();await expect(profile.locator('.rd-scope-note')).toBeHidden();
+ await expect(profile.locator('.rd-overview-day').first()).toHaveCSS('padding-top','0px');
+ await expect(profile.locator('.rd-overview-day').first()).toHaveCSS('padding-bottom','0px');
+ await page.locator('#rd-profile-period').selectOption('5');await page.locator('#rd-map').selectOption('Bind');
+ const url=new URL(page.url());expect(url.searchParams.get('rd-period')).toBe('5');expect(url.searchParams.get('rd-map')).toBe('Bind');expect(url.searchParams.get('utm_source')).toBe('review');
+ await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#rd-workspace')).toBeHidden();await expect(page.locator('#rd-consent')).not.toBeChecked();
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();await expect(page.locator('#rd-profile-period')).toHaveValue('5');await expect(page.locator('#rd-map')).toHaveValue('Bind');
+ await page.locator('#rd-public').check();await page.locator('#rd-aggregate').check();await page.locator('#rd-query').fill('DemoAlpha');await page.locator('#rd-search').click();
+ expect(new URL(page.url()).searchParams.has('rd-public')).toBe(false);expect(page.url()).not.toContain('DemoAlpha');
+ await page.locator('#rd-unlink').click();const cleared=new URL(page.url());expect(cleared.searchParams.get('utm_source')).toBe('review');expect([...cleared.searchParams.keys()].filter(k=>k.startsWith('rd-'))).toEqual([]);
+});
+
+test('profile tabs form one row above scope filters and remain reachable on narrow screens',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile'),nav=profile.locator('.rd-profile-nav'),tabs=nav.locator('button'),platform=profile.locator('#rd-profile-platform');
+ await expect(tabs).toHaveCount(12);
+ for(const width of [1440,1024,768,390,320]){
+  await page.setViewportSize({width,height:900});
+  const layout=await nav.evaluate(e=>{const r=e.getBoundingClientRect(),labels=[...e.querySelectorAll('button')],rects=labels.map(b=>b.getBoundingClientRect()),filter=document.querySelector('#rd-profile-platform').closest('label').getBoundingClientRect();return {singleRow:rects.every(b=>Math.abs(b.top-rects[0].top)<1),aboveFilters:r.bottom<=filter.top+1,overflow:e.scrollWidth-e.clientWidth,nowrap:getComputedStyle(e).flexWrap==='nowrap'}});
+  expect(layout.singleRow).toBe(true);expect(layout.aboveFilters).toBe(true);expect(layout.nowrap).toBe(true);
+  if(width===1440)expect(layout.overflow).toBeLessThanOrEqual(2);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  if(width===1440||width===390)await profile.locator('.rd-profile-header').screenshot({path:testInfo.outputPath('responsive-profile-nav-'+width+'.png'),animations:'disabled'});
+ }
+ await tabs.last().click();await expect(tabs.last()).toHaveAttribute('aria-pressed','true');
+ await tabs.first().click();await expect(tabs.first()).toHaveAttribute('aria-pressed','true');
+ await expect(platform).toHaveValue('pc');
+});
+
+test('rank illustrations load locally in overview and history without exposing synthetic RR',async({page},testInfo)=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ const icons=profile.locator('.rd-rank-icon');await expect(icons).toHaveCount(3);
+ await expect.poll(()=>icons.evaluateAll(images=>images.every(i=>i.complete&&i.naturalWidth>0&&i.alt===''&&new URL(i.src).origin===location.origin))).toBe(true);
+ await profile.locator('.rd-overview-rankline').screenshot({path:testInfo.outputPath('responsive-rank-overview.png'),animations:'disabled'});
+ await profile.locator('.rd-profile-nav button').nth(8).click();await expect(profile.locator('.rd-rank-history .rd-rank-icon')).toHaveCount(30);
+ await expect.poll(()=>icons.evaluateAll(images=>images.every(i=>i.complete&&i.naturalWidth>0))).toBe(true);
+ await expect(profile.locator('.rd-rank-rating,.rd-rank-rr-chart')).toHaveCount(0);
+ await profile.locator('.rd-rank-summary').screenshot({path:testInfo.outputPath('responsive-rank-summary.png'),animations:'disabled'});
+ await page.locator('#rd-profile-act').selectOption('V26-5');await expect(icons).toHaveCount(0);
+});
+
+test('reference-style agent map and weapon tables retain real fixture scope and responsive local scrolling',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile'),tabs=profile.locator('.rd-profile-nav button');
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(20);
+ for(const [index,kind,count] of [[2,'agent',30],[3,'map',7],[4,'weapon-events',21]]){
+  await tabs.nth(index).click();const table=profile.locator('.rd-ref-table[data-kind="'+kind+'"]');
+  await expect(table.locator('tbody tr')).toHaveCount(count);
+  if(kind==='agent'){await expect(table.locator('td[data-metric="time"]').first()).toHaveText('—');await expect(table.locator('td[data-metric="dda"]').first()).toHaveText('—');}
+  if(kind==='map'){await expect(table.locator('.rd-ref-top-agents')).toHaveCount(7);const total=await table.locator('td[data-metric="wins"],td[data-metric="losses"]').allTextContents();expect(total.reduce((a,b)=>a+Number(b),0)).toBe(30);}
+  if(kind==='weapon-events'){await expect(profile.locator('.rd-ref-weapon-card')).toHaveCount(3);await profile.locator('[data-category="snipers"]').click();await expect(table.locator('tbody tr')).toHaveCount(3);await profile.locator('[data-category="all"]').click();await expect(table.locator('tbody tr')).toHaveCount(21);}
+  for(const width of [1440,390,320]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);if(width!==320)await profile.locator('.rd-profile-body').screenshot({path:testInfo.outputPath('responsive-reference-'+kind+'-'+width+'.png'),animations:'disabled'});}
+  await page.setViewportSize({width:1440,height:900});
+ }
+ await tabs.nth(5).click();await expect(profile.locator('.rd-ref-table tbody tr')).toHaveCount(1);await expect(profile.locator('.rd-ref-table td[data-metric="count"]')).toHaveText('30');await expect(profile.locator('.rd-performance-chart')).toBeVisible();
+ await page.locator('#rd-profile-act').selectOption('V26-5');await expect(profile.locator('.rd-ref-table tbody tr')).toHaveCount(0);await expect(profile.locator('.rd-performance-chart')).toHaveCount(0);
 });

@@ -1,10 +1,10 @@
 /* Synthetic review fixture. No network, storage, credentials or real player data. */
 export const DEMO_ID='Demo#AIM';
-import {AGENTS,WEAPONS,RANKED_ROTATION} from './valorant-catalog-v1.mjs';
+import {AGENTS,WEAPONS,RANKED_ROTATION,AGENT_ROLES,ROLE_NAMES} from './valorant-catalog-v1.mjs';
 // Deterministic fictional matches; every current map, agent and weapon is selectable.
 export const DEMO_MATCHES=Object.freeze(AGENTS.map((agent,i)=>{
  const won=i%3!==0,opposing=8+i%5,rounds=13+opposing;
- return Object.freeze({id:'demo-'+(i+1),day:i+1,map:RANKED_ROTATION.maps[i%RANKED_ROTATION.maps.length],
+ return Object.freeze({id:'demo-'+(i+1),day:i+1,playedOn:'2026-12-'+String(1+Math.floor(i/3)).padStart(2,'0'),map:RANKED_ROTATION.maps[i%RANKED_ROTATION.maps.length],
   agent,weapon:WEAPONS[i%WEAPONS.length],won,score:won?'13–'+opposing:opposing+'–13',rounds,
   kills:15+(i*7)%13,deaths:12+(i*3)%10,assists:3+i%7,
   head:12+(i*5)%14,body:25+i%12,leg:2+i%4,damage:rounds*(128+(i*11)%48),
@@ -129,4 +129,76 @@ export function searchDemoProfiles(query,linked,publicOptIn){
  if(!linked||!publicOptIn)return [];
  const q=String(query).trim().toLowerCase();if(!q)return [];
  return [DEMO_ID,...DEMO_PEERS].filter(id=>id.toLowerCase().includes(q)).map(id=>({id,...matchMetrics(id===DEMO_ID?DEMO_MATCHES:demoPeerMatches(id,linked,publicOptIn))}));
+}
+
+/* Classify only known agents; ratios are calculated from the selected match totals. */
+export function roleMetrics(matches){
+ return ROLE_NAMES.map(role=>{
+  const rows=matches.filter(m=>AGENT_ROLES[m.agent]===role),m=matchMetrics(rows),sum=k=>rows.reduce((n,r)=>n+r[k],0),wins=rows.filter(r=>r.won).length;
+  return {role,...m,wins,losses:rows.length-wins,kda:ratio(sum('kills')+sum('assists'),sum('deaths'))};
+ });
+}
+export function hitDistribution(head,body,leg){
+ const counts=[head,body,leg];
+ if(counts.some(n=>!Number.isFinite(n)||n<0))return null;
+ const total=counts.reduce((a,b)=>a+b,0);
+ return {total,head:ratio(head*100,total),body:ratio(body*100,total),leg:ratio(leg*100,total)};
+}
+
+/* Rank display policy: only explicit public leaderboard observations can supply RR
+   or position at Immortal/Radiant. Internal simulation points are never public RR.
+   This presentation adapter does not fetch or fabricate leaderboard observations. */
+export function publicRankRecord(record){
+ if(!record||typeof record.rank!=='string'||!record.rank.trim())return null;
+ const rank=record.rank.trim(),data=record.leaderboard;
+ const eligible=/^(Immortal(?: [123])?|Radiant)$/i.test(rank)&&data?.public===true;
+ const rr=eligible&&Number.isInteger(data.rankRating)&&data.rankRating>=0?data.rankRating:null;
+ const position=eligible&&Number.isInteger(data.leaderboardRank)&&data.leaderboardRank>0?data.leaderboardRank:null;
+ return {rank,day:record.day,rr,position};
+}
+export function rankPresentation(summary){
+ if(!summary)return null;
+ const current=publicRankRecord(summary.current),peak=publicRankRecord(summary.peak);
+ if(!current)return null;
+ const history=Array.isArray(summary.history)?summary.history.map(publicRankRecord):[];
+ // Only a known current public RR can enable an RR chart. Retain null gaps;
+ // never interpolate through a lower, anonymous or unavailable rank.
+ const series=current.rr===null?[]:history.map(r=>r?.rr??null);
+ const hasChart=series.filter(n=>n!==null).length>=2;
+ return {current,peak,history,series:hasChart?series:[],hasChart};
+}
+
+/* Calendar dates on the fixture are entirely fictional. Unknown dates remain unknown. */
+export function groupMatchesByDate(rows){
+ const groups=new Map();
+ for(const r of rows){
+  const value=r.playedOn,date=typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?new Date(value+'T00:00:00Z'):null;
+  const key=date&&Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?value:null;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(r);
+ }
+ return [...groups].sort(([a],[b])=>a===b?0:a===null?1:b===null?-1:b.localeCompare(a)).map(([date,matches])=>{
+  const wins=matches.filter(r=>r.won).length;
+  return {date,matches,wins,losses:matches.length-wins,...matchMetrics(matches)};
+ });
+}
+
+/* Trailing sample aggregate: weighted K/D, hit and round ratios, not means
+   of percentages. Null points are preserved when a denominator is absent. */
+export function performanceSeries(rows,metric,window=5){
+ if(!['kd','hs','acs','adr','winRate'].includes(metric)||!Number.isInteger(window)||window<1)return [];
+ return rows.map((r,i)=>{
+  const sample=rows.slice(Math.max(0,i-window+1),i+1);
+  return {id:r.id,day:r.day,value:matchMetrics([r])[metric],rolling:matchMetrics(sample)[metric],count:sample.length};
+ });
+}
+export function sortedWeaponStats(rows,metric='kills'){
+ const key=['kills','matches','hs','damage','hits'].includes(metric)?metric:'kills';
+ return demoWeaponStats(rows).sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity)||a.weapon.localeCompare(b.weapon));
+}
+
+/* The fixture contains one platform, queue and act only. Other selections
+   must remain empty; never relabel PC competitive observations. */
+export function demoScopeAvailable(platform,playlist,act){
+ return platform==='pc'&&playlist==='competitive'&&act===DEMO_ACT;
 }
