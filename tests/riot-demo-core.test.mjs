@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles} from '../riot-demo-core-v1.mjs';
+import {CATALOG,catalogArtwork,AGENT_ROLES,ROLE_NAMES} from '../valorant-catalog-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -148,4 +148,20 @@ test('fictional profile discovery and comparison require explicit simulated shar
   const rows=demoPeerMatches(id,true,true);assert.equal(rows.length,30);
   assert.equal(rows[0].map,DEMO_MATCHES[0].map);assert.notEqual(rows[0].id,DEMO_MATCHES[0].id);
  }
+});
+
+test('role catalog covers all thirty agents exactly once and grouped metrics conserve totals',()=>{
+ assert.deepEqual(Object.keys(AGENT_ROLES).sort(),[...CATALOG.agent].sort());
+ assert.equal(AGENT_ROLES.Hush,'Duelist');assert.equal(AGENT_ROLES.Miks,'Controller');assert.equal(AGENT_ROLES.Veto,'Sentinel');
+ assert.deepEqual(ROLE_NAMES.map(role=>Object.values(AGENT_ROLES).filter(r=>r===role).length),[9,7,7,7]);
+ const groups=roleMetrics(DEMO_MATCHES);
+ assert.equal(groups.reduce((n,g)=>n+g.count,0),DEMO_MATCHES.length);
+ for(const g of groups){const rows=DEMO_MATCHES.filter(m=>AGENT_ROLES[m.agent]===g.role);assert.equal(g.winRate,matchMetrics(rows).winRate);assert.equal(g.kda,rows.reduce((n,r)=>n+r.kills+r.assists,0)/rows.reduce((n,r)=>n+r.deaths,0));assert.equal(g.wins+g.losses,g.count);}
+ assert.ok(roleMetrics([]).every(g=>g.count===0&&g.kda===null&&g.winRate===null));
+});
+test('hit-zone proportions preserve totals, distinguish zero hits, reject invalid counts',()=>{
+ assert.deepEqual(hitDistribution(30,60,10),{total:100,head:30,body:60,leg:10});
+ assert.deepEqual(hitDistribution(0,0,0),{total:0,head:null,body:null,leg:null});
+ assert.equal(hitDistribution(-1,4,0),null);
+ assert.equal(hitDistribution(NaN,4,0),null);
 });

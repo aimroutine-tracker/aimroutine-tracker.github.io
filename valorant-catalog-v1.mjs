@@ -11,3 +11,7 @@ export function catalogArtwork(kind,name){
  if(!a||index<0)return null;
  return {file:a.file,size:(a.cols*100)+'% '+(a.rows*100)+'%',position:(index%a.cols/(a.cols-1)*100)+'% '+(Math.floor(index/a.cols)/(a.rows-1)*100)+'%'};
 }
+
+/* Role facts checked against https://wiki.playvalorant.com/en-us/Agents on 2026-12-17. */
+export const AGENT_ROLES=Object.freeze({"Astra":"Controller","Brimstone":"Controller","Clove":"Controller","Harbor":"Controller","Miks":"Controller","Omen":"Controller","Viper":"Controller","Hush":"Duelist","Iso":"Duelist","Jett":"Duelist","Neon":"Duelist","Phoenix":"Duelist","Raze":"Duelist","Reyna":"Duelist","Waylay":"Duelist","Yoru":"Duelist","Breach":"Initiator","Fade":"Initiator","Gekko":"Initiator","KAY/O":"Initiator","Skye":"Initiator","Sova":"Initiator","Tejo":"Initiator","Chamber":"Sentinel","Cypher":"Sentinel","Deadlock":"Sentinel","Killjoy":"Sentinel","Sage":"Sentinel","Veto":"Sentinel","Vyse":"Sentinel"});
+export const ROLE_NAMES=Object.freeze(['Duelist','Initiator','Controller','Sentinel']);

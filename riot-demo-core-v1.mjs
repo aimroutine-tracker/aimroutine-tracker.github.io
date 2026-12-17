@@ -1,6 +1,6 @@
 /* Synthetic review fixture. No network, storage, credentials or real player data. */
 export const DEMO_ID='Demo#AIM';
-import {AGENTS,WEAPONS,RANKED_ROTATION} from './valorant-catalog-v1.mjs';
+import {AGENTS,WEAPONS,RANKED_ROTATION,AGENT_ROLES,ROLE_NAMES} from './valorant-catalog-v1.mjs';
 // Deterministic fictional matches; every current map, agent and weapon is selectable.
 export const DEMO_MATCHES=Object.freeze(AGENTS.map((agent,i)=>{
  const won=i%3!==0,opposing=8+i%5,rounds=13+opposing;
@@ -129,4 +129,18 @@ export function searchDemoProfiles(query,linked,publicOptIn){
  if(!linked||!publicOptIn)return [];
  const q=String(query).trim().toLowerCase();if(!q)return [];
  return [DEMO_ID,...DEMO_PEERS].filter(id=>id.toLowerCase().includes(q)).map(id=>({id,...matchMetrics(id===DEMO_ID?DEMO_MATCHES:demoPeerMatches(id,linked,publicOptIn))}));
+}
+
+/* Classify only known agents; ratios are calculated from the selected match totals. */
+export function roleMetrics(matches){
+ return ROLE_NAMES.map(role=>{
+  const rows=matches.filter(m=>AGENT_ROLES[m.agent]===role),m=matchMetrics(rows),sum=k=>rows.reduce((n,r)=>n+r[k],0),wins=rows.filter(r=>r.won).length;
+  return {role,...m,wins,losses:rows.length-wins,kda:ratio(sum('kills')+sum('assists'),sum('deaths'))};
+ });
+}
+export function hitDistribution(head,body,leg){
+ const counts=[head,body,leg];
+ if(counts.some(n=>!Number.isFinite(n)||n<0))return null;
+ const total=counts.reduce((a,b)=>a+b,0);
+ return {total,head:ratio(head*100,total),body:ratio(body*100,total),leg:ratio(leg*100,total)};
 }

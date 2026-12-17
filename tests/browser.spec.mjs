@@ -1338,3 +1338,19 @@ test('competitive overview has compact columns, filter-aware data and working re
   if(width===1440||width===390)await layout.screenshot({path:testInfo.outputPath('compact-overview-'+width+'.png'),animations:'disabled'});
  }
 });
+
+test('role and hit-zone summaries follow the same match filters',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile.locator('.rd-overview-role')).toHaveCount(4);
+ await expect(profile.locator('.rd-hit-zone')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-agent-label small')).toHaveCount(3);
+ await page.locator('#rd-agent').selectOption('Hush');
+ const groups=profile.locator('.rd-overview-role');
+ await expect(groups.first().locator('.rd-role-heading small')).toContainText('1');
+ for(const g of [1,2,3])await expect(groups.nth(g).locator('.rd-role-values strong').first()).toHaveText('—');
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-hit-rows strong')).toHaveText(['—','—','—']);
+ await expect(groups.first().locator('.rd-role-values strong').first()).toHaveText('—');
+});
