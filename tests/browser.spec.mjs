@@ -1145,3 +1145,23 @@ test('VALORANT profile overview uses the selected period, tabs and clears on unl
  await expect(page.locator('#rd-profile-period')).toHaveValue('0');
  await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first()).toContainText('30');
 });
+
+
+test('VALORANT profile progression uses all selected matches and categories can be sorted',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(5).click();
+ await expect(profile.locator('.rd-profile-graph-dot')).toHaveCount(30);
+ await page.locator('#rd-profile-period').selectOption('10');
+ await expect(profile.locator('.rd-profile-graph-dot')).toHaveCount(10);
+ await profile.locator('.rd-profile-sort select').selectOption('hs');
+ await profile.locator('.rd-profile-details summary').click();
+ await expect(profile.locator('.rd-profile-value-list li')).toHaveCount(10);
+ await expect(profile.locator('.rd-profile-value-list li').first()).toContainText('%');
+ await profile.locator('.rd-profile-nav button').nth(2).click();
+ await profile.locator('.rd-profile-sort select').selectOption('kd');
+ await expect(profile.locator('.rd-profile-sort select')).toHaveValue('kd');
+ const values=await profile.locator('.rd-profile-group-values').evaluateAll(rows=>rows.map(r=>Number(r.children[1].querySelector('strong').textContent.replace(',','.'))));
+ expect(values).toEqual([...values].sort((a,b)=>b-a));
+});
