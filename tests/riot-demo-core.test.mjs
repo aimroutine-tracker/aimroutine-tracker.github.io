@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG,catalogArtwork,AGENT_ROLES,ROLE_NAMES} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,publicRankRecord,rankPresentation,groupMatchesByDate,performanceSeries,sortedWeaponStats} from '../riot-demo-core-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,publicRankRecord,rankPresentation,groupMatchesByDate,performanceSeries,sortedWeaponStats,demoScopeAvailable} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -225,4 +225,9 @@ test('weapon sorting preserves all per-weapon totals and supports each documente
   for(let i=1;i<rows.length;i++)assert.ok((rows[i-1][key]??-Infinity)>=(rows[i][key]??-Infinity));
  }
  assert.deepEqual(sortedWeaponStats([],'hs'),[]);
+});
+
+test('the fictional scope cannot relabel PC competitive matches as another platform, mode or act',()=>{
+ assert.equal(demoScopeAvailable('pc','competitive',DEMO_ACT),true);
+ for(const args of [['console','competitive',DEMO_ACT],['pc','unrated',DEMO_ACT],['pc','competitive','V26-5'],['pc','unknown',DEMO_ACT],[null,'competitive',DEMO_ACT]])assert.equal(demoScopeAvailable(...args),false);
 });

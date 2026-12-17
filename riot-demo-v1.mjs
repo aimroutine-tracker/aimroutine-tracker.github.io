@@ -1,5 +1,5 @@
 /* Local demonstration only. No fetch, OAuth redirect, cookies or persistence. */
-import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,rankPresentation,groupMatchesByDate,performanceSeries,sortedWeaponStats} from './riot-demo-core-v1.mjs?v=11';
+import {DEMO_ID,DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankSummary,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,rankPresentation,groupMatchesByDate,performanceSeries,sortedWeaponStats,demoScopeAvailable} from './riot-demo-core-v1.mjs?v=12';
 import {CATALOG,catalogArtwork,AGENT_ROLES} from './valorant-catalog-v1.mjs?v=5';
 const $=id=>document.getElementById(id);
 const root=$('riot-demo');
@@ -35,11 +35,39 @@ if(root){
  const profile=el('section',undefined,'rd-profile riot311-card'),title=el('h3'),meta=el('p',undefined,'rd-small'),header=el('div',undefined,'rd-profile-header'),identity=el('div',undefined,'rd-profile-identity'),periodLabel=el('label'),periodText=el('span'),period=el('select'),nav=el('div',undefined,'rd-profile-nav'),body=el('div',undefined,'rd-profile-body');
  period.id='rd-profile-period';periodLabel.htmlFor=period.id;periodLabel.append(periodText,period);for(const n of [0,5,10,20])period.append(new Option(String(n),String(n)));
  const actLabel=el('label'),actText=el('span'),act=el('select');act.id='rd-profile-act';actLabel.htmlFor=act.id;actLabel.append(actText,act);act.append(new Option('V26 Act VI',DEMO_ACT),new Option('V26 Act V','V26-5'));act.addEventListener('change',()=>{state.page=0;render()});
- const avatar=el('span','DA','rd-profile-avatar'),identityCopy=el('div',undefined,'rd-profile-identity-copy');avatar.setAttribute('aria-hidden','true');identityCopy.append(title,meta);identity.append(avatar,identityCopy);header.append(identity,actLabel,periodLabel);profile.append(header,nav,body);workspace.insertBefore(profile,workspace.children[2]);
+ const platformLabel=el('label'),platformText=el('span'),platform=el('select'),modeLabel=el('label'),modeText=el('span'),mode=el('select'),scopeNote=el('p',undefined,'rd-scope-note rd-small');
+ platform.id='rd-profile-platform';mode.id='rd-profile-playlist';platformLabel.htmlFor=platform.id;modeLabel.htmlFor=mode.id;
+ platformLabel.append(platformText,platform);modeLabel.append(modeText,mode);
+ for(const key of ['pc','console'])platform.append(new Option(key,key));
+ for(const key of ['competitive','unrated','swiftplay','deathmatch','team-deathmatch','spike-rush','premier'])mode.append(new Option(key,key));
+ scopeNote.setAttribute('role','status');
+ const availableScope=()=>demoScopeAvailable(platform.value,mode.value,act.value);
+ for(const field of [platform,mode])field.addEventListener('change',()=>{state.page=0;render()});
+ const avatar=el('span','DA','rd-profile-avatar'),identityCopy=el('div',undefined,'rd-profile-identity-copy');avatar.setAttribute('aria-hidden','true');identityCopy.append(title,meta);identity.append(avatar,identityCopy);header.append(identity,platformLabel,modeLabel,actLabel,periodLabel,scopeNote);profile.append(header,nav,body);workspace.insertBefore(profile,workspace.children[2]);
  const views=['overview','matches','agent','map','weapon','progress','analysis','advanced','rank','weaponDetail','score','compare'];let active='overview',profileMetric='kd',weaponSort='kills',sortMetric='count',goals={kd:1,hs:30},peerId=DEMO_PEERS[0];
  const label=k=>({overview:tr('Vue d’ensemble','Overview'),matches:tr('Parties','Matches'),agent:tr('Agents','Agents'),map:tr('Cartes','Maps'),weapon:tr('Armes principales','Main weapons'),progress:tr('Progression','Progress'),analysis:tr('Analyse AIM','Aim analysis'),advanced:tr('Statistiques avancées','Advanced statistics'),rank:tr('Classement','Rank'),weaponDetail:tr('Armes détaillées','Weapon stats'),score:tr('Score AimRoutine','AimRoutine score'),compare:tr('Comparaison','Compare')})[k];
  const tabs=views.map(k=>{const b=el('button',undefined,'rd-profile-tab');b.type='button';b.addEventListener('click',()=>{active=k;render()});nav.append(b);return b;});
  nav.setAttribute('role','group');period.addEventListener('change',()=>{state.page=0;render()});
+ // Only allowlisted, non-identifying demo filter preferences are written to the URL.
+ // Consent, search text, account identity and comparison profile are never serialized.
+ const urlFields=()=>[['platform',platform,'pc'],['playlist',mode,'competitive'],['season',act,DEMO_ACT],['period',period,'0'],...filters.map(k=>[k,$('rd-'+k),''])];
+ function readDemoUrl(){
+  const url=new URL(location.href);
+  for(const [key,field,fallback] of urlFields()){
+   const value=url.searchParams.get('rd-'+key);
+   field.value=[...field.options].some(o=>o.value===value)?value:fallback;
+  }
+  const view=url.searchParams.get('rd-view');active=views.includes(view)?view:'overview';state.page=0;
+ }
+ function syncDemoUrl(clear=false){
+  const url=new URL(location.href);
+  for(const [key,field,fallback] of urlFields()){
+   if(clear||field.value===fallback)url.searchParams.delete('rd-'+key);else url.searchParams.set('rd-'+key,field.value);
+  }
+  if(clear||active==='overview')url.searchParams.delete('rd-view');else url.searchParams.set('rd-view',active);
+  if(url.href!==location.href)history.replaceState(history.state,'',url.href);
+ }
+
  function stat(label,value){const b=el('div',undefined,'rd-profile-stat');b.append(el('small',label),el('strong',value));return b;}
  function panel(label){const p=el('section',undefined,'rd-profile-panel');p.append(el('h4',label));return p;}
  function bar(v){const t=el('div',undefined,'rd-profile-track'),f=el('span');t.setAttribute('aria-hidden','true');f.style.setProperty('--rd-fill',Math.max(0,Math.min(100,v??0))+'%');t.append(f);return t;}
@@ -175,7 +203,7 @@ if(root){
 
  function rankLabel(r){return r?r.rank+(r.rr===null?'':' · '+r.rr+' RR'):'—';}
  function rankPanel(){
-  const p=panel(tr('Historique du classement · simulation','Rank history · simulation')),s=rankPresentation(demoRankSummary(act.value));
+  const p=panel(tr('Historique du classement · simulation','Rank history · simulation')),s=rankPresentation(availableScope()?demoRankSummary(act.value):null);
   p.append(el('p',tr('Rangs fictifs, sans accès Riot. Historique complet de l’acte, indépendant des filtres de parties.','Fictional ranks, without Riot access. Full act history, independent of match filters.'),'rd-small'));
   if(!s){p.append(el('p',tr('Aucune donnée de classement pour cet acte.','No rank data for this act.')));return p;}
   const grid=el('div',undefined,'rd-profile-stats rd-rank-summary');
@@ -241,7 +269,7 @@ if(root){
   card.append(el('p',tr('Profils entièrement fictifs, sans accès aux comptes Riot. La comparaison nécessite ton consentement de partage simulé et applique les mêmes filtres aux deux joueurs.','Entirely fictional profiles, without Riot account access. Comparison requires simulated sharing consent and applies the same filters to both players.'),'rd-small'));
   if(!state.public){const b=el('button',tr('Accéder aux réglages de partage','Go to sharing settings'),'rd-profile-tab');b.type='button';b.addEventListener('click',()=>publicBox.focus());card.append(b);return card;}
   const l=el('label',undefined,'rd-profile-sort'),s=el('select');s.id='rd-compare-peer';l.htmlFor=s.id;l.append(el('span',tr('Comparer avec','Compare with')),s);for(const id of DEMO_PEERS)s.append(new Option(id,id));s.value=peerId;s.addEventListener('change',()=>{peerId=s.value;render();body.querySelector('#rd-compare-peer')?.focus();});card.append(l);
-  const n=Number(period.value),all=act.value===DEMO_ACT?demoPeerMatches(peerId,state.linked,state.public):[],peer=filterMatches(n?all.slice(-n):all,Object.fromEntries(filters.map(k=>[k,$('rd-'+k).value])));
+  const n=Number(period.value),all=availableScope()?demoPeerMatches(peerId,state.linked,state.public):[],peer=filterMatches(n?all.slice(-n):all,Object.fromEntries(filters.map(k=>[k,$('rd-'+k).value])));
   const a=matchMetrics(rows),b=matchMetrics(peer),table=el('div',undefined,'rd-profile-comparison');
   card.append(el('p',DEMO_ID+' ('+a.count+') · '+peerId+' ('+b.count+')','rd-small'));
   for(const [k,title,d,suffix,unit] of [['kd','K/D',2,'',''],['hs','HS %',1,'%',' pts'],['acs','ACS',0,'',''],['adr','ADR',0,'',''],['winRate',tr('Taux de victoire','Win rate'),1,'%',' pts']]){
@@ -275,7 +303,12 @@ if(root){
   header.append(date,record,metrics);return header;
  }
  function drawProfile(rows){
-  title.textContent=DEMO_ID+' · VALORANT';meta.textContent=tr('PC · Compétitif · Données fictives','PC · Competitive · Fictional data');actText.textContent=tr('Saison / Acte','Season / Act');act.options[0].textContent=tr('V26 · Acte VI','V26 · Act VI');act.options[1].textContent=tr('V26 · Acte V — aucune donnée','V26 · Act V — no data');periodText.textContent=tr('Période','Period');
+  const platformNames={pc:'PC',console:'Console'},modeNames={competitive:tr('Compétitif','Competitive'),unrated:tr('Non classé','Unrated'),swiftplay:tr('Vélocité','Swiftplay'),deathmatch:'Deathmatch','team-deathmatch':tr('Combat à mort par équipe','Team Deathmatch'),'spike-rush':'Spike Rush',premier:'Premier'};
+  platformText.textContent=tr('Plateforme','Platform');modeText.textContent=tr('Mode de jeu','Game mode');
+  for(const option of platform.options)option.textContent=platformNames[option.value];
+  for(const option of mode.options)option.textContent=modeNames[option.value];
+  title.textContent=DEMO_ID+' · VALORANT';meta.textContent=platformNames[platform.value]+' · '+modeNames[mode.value]+' · '+tr('Données fictives','Fictional data');
+  scopeNote.hidden=availableScope();scopeNote.textContent=availableScope()?'':tr('Aucune donnée fictive pour cette combinaison. Seul le mode compétitif PC de l’acte VI est alimenté dans la démo.','No fictional data for this combination. Only PC competitive Act VI is populated in the demo.');actText.textContent=tr('Saison / Acte','Season / Act');act.options[0].textContent=tr('V26 · Acte VI','V26 · Act VI');act.options[1].textContent=tr('V26 · Acte V — aucune donnée','V26 · Act V — no data');periodText.textContent=tr('Période','Period');
   period.options[0].textContent=tr('Toutes les parties','All matches');for(let i=1;i<period.options.length;i++)period.options[i].textContent=tr('Dernières ','Last ')+period.options[i].value+tr(' parties',' matches');
   nav.setAttribute('aria-label',tr('Sections du profil','Profile sections'));tabs.forEach((b,i)=>{b.textContent=label(views[i]);b.setAttribute('aria-pressed',String(views[i]===active))});body.replaceChildren();
   if(active==='matches'){const p=panel(tr('Historique de la sélection','Selected match history'));
@@ -295,7 +328,7 @@ if(root){
   const layout=el('div',undefined,'rd-overview-layout'),main=el('div',undefined,'rd-overview-main'),side=el('aside',undefined,'rd-overview-side');
   const go=(key)=>{active=key;render();tabs[views.indexOf(key)].focus();};
   const action=(key,caption)=>{const b=el('button',caption,'rd-profile-tab rd-overview-link');b.type='button';b.addEventListener('click',()=>go(key));return b;};
-  const p=panel(tr('Vue d’ensemble compétitive','Competitive overview')),rank=rankPresentation(demoRankSummary(act.value)),rankline=el('div',undefined,'rd-overview-rankline');
+  const p=panel(tr('Vue d’ensemble compétitive','Competitive overview')),rank=rankPresentation(availableScope()?demoRankSummary(act.value):null),rankline=el('div',undefined,'rd-overview-rankline');
   rankline.append(stat(tr('Rang actuel · fictif','Current rank · fictional'),rankLabel(rank?.current)));
   const donut=el('div',undefined,'rd-overview-record'),circle=el('div',undefined,'rd-overview-donut');
   circle.style.setProperty('--rd-win-angle',(m.winRate??0)*3.6+'deg');
@@ -391,8 +424,8 @@ if(root){
    for(const id of ['rd-kpis','rd-matches','rd-trend','rd-breakdown','rd-before','rd-after','rd-profile-result','rd-aggregate-result'])$(id).replaceChildren();
    return;
   }
-  const n=Number(period.value),actMatches=act.value===DEMO_ACT?DEMO_MATCHES:[]; const rows=filterMatches(n?actMatches.slice(-n):actMatches,Object.fromEntries(filters.map(k=>[k,$('rd-'+k).value])));
-  drawProfile(rows);
+  const n=Number(period.value),actMatches=availableScope()?DEMO_MATCHES:[]; const rows=filterMatches(n?actMatches.slice(-n):actMatches,Object.fromEntries(filters.map(k=>[k,$('rd-'+k).value])));
+  drawProfile(rows);syncDemoUrl();
   const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
   state.page=Math.max(0,Math.min(state.page,pages-1));
   const visible=rows.slice().reverse().slice(state.page*PAGE_SIZE,(state.page+1)*PAGE_SIZE);
@@ -432,7 +465,7 @@ if(root){
   agg.textContent=state.aggregate?tr('Contribution fictive acceptée. Résultats agrégés masqués : échantillon de démonstration trop petit.','Fictional contribution accepted. Aggregate results suppressed: demo sample is too small.'):tr('Aucune contribution aux statistiques collectives.','No contribution to aggregate statistics.');
  }
  consent.addEventListener('change',render);
- link.addEventListener('click',()=>{if(!consent.checked||state.linked)return;state.linked=true;render();$('rd-workspace-title').focus();});
+ link.addEventListener('click',()=>{if(!consent.checked||state.linked)return;state.linked=true;readDemoUrl();render();$('rd-workspace-title').focus();});
  for(const k of filters)$('rd-'+k).addEventListener('change',()=>{state.page=0;render()});
  $('rd-prev').addEventListener('click',()=>{state.page--;render()});$('rd-next').addEventListener('click',()=>{state.page++;render()});
  $('rd-trend-metric').addEventListener('change',render);
@@ -441,10 +474,11 @@ if(root){
  $('rd-search').addEventListener('click',()=>{state.query=query.value;render()});
  query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();state.query=query.value;render()}});
  $('rd-unlink').addEventListener('click',()=>{
-  state.linked=state.public=state.aggregate=false;state.page=0;active='overview';profileMetric='kd';weaponSort='kills';sortMetric='count';goals={kd:1,hs:30};peerId=DEMO_PEERS[0];period.value='0';act.value=DEMO_ACT;state.query='';query.value='';consent.checked=publicBox.checked=aggregateBox.checked=false;
+  state.linked=state.public=state.aggregate=false;state.page=0;active='overview';profileMetric='kd';weaponSort='kills';sortMetric='count';goals={kd:1,hs:30};peerId=DEMO_PEERS[0];period.value='0';act.value=DEMO_ACT;platform.value='pc';mode.value='competitive';state.query='';query.value='';consent.checked=publicBox.checked=aggregateBox.checked=false;
   for(const k of filters)$('rd-'+k).value='';$('rd-trend-metric').value='hs';$('rd-trend-scale').textContent='';
-  render();consent.focus();
+  syncDemoUrl(true);render();consent.focus();
  });
+ window.addEventListener('popstate',()=>{if(state.linked){readDemoUrl();render();}});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  render();
 }

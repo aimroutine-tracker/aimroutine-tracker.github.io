@@ -1434,3 +1434,26 @@ test('performance inspector is keyboard accessible and weapon zones sort without
  await profile.screenshot({path:testInfo.outputPath('responsive-weapons-390.png'),animations:'disabled'});
  await page.locator('#rd-profile-act').selectOption('V26-5');await expect(profile.locator('.rd-weapon-detail-row')).toHaveCount(0);
 });
+
+test('scope filters and shareable URL preserve consent boundaries and keep unsupported scopes empty',async({page})=>{
+ await page.goto('/riot-integration.html?utm_source=review&rd-platform=console&rd-view=matches#riot-demo',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#rd-workspace')).toBeHidden();
+ await expect(page.locator('#rd-consent')).not.toBeChecked();
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile'),platform=profile.locator('#rd-profile-platform'),mode=profile.locator('#rd-profile-playlist');
+ await expect(platform).toHaveValue('console');await expect(profile.locator('.rd-profile-nav button').nth(1)).toHaveAttribute('aria-pressed','true');
+ await expect(profile.locator('.rd-scope-note')).toBeVisible();await expect(page.locator('#rd-matches li')).toHaveCount(0);
+ await platform.selectOption('pc');await mode.selectOption('unrated');await expect(page.locator('#rd-matches li')).toHaveCount(0);
+ await profile.locator('.rd-profile-nav button').nth(8).click();await expect(profile.locator('.rd-rank-row')).toHaveCount(0);
+ await mode.selectOption('competitive');await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await profile.locator('.rd-profile-nav button').first().click();await expect(profile.locator('.rd-scope-note')).toBeHidden();
+ await expect(profile.locator('.rd-overview-day').first()).toHaveCSS('padding-top','0px');
+ await expect(profile.locator('.rd-overview-day').first()).toHaveCSS('padding-bottom','0px');
+ await page.locator('#rd-profile-period').selectOption('5');await page.locator('#rd-map').selectOption('Bind');
+ const url=new URL(page.url());expect(url.searchParams.get('rd-period')).toBe('5');expect(url.searchParams.get('rd-map')).toBe('Bind');expect(url.searchParams.get('utm_source')).toBe('review');
+ await page.reload({waitUntil:'domcontentloaded'});await expect(page.locator('#rd-workspace')).toBeHidden();await expect(page.locator('#rd-consent')).not.toBeChecked();
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();await expect(page.locator('#rd-profile-period')).toHaveValue('5');await expect(page.locator('#rd-map')).toHaveValue('Bind');
+ await page.locator('#rd-public').check();await page.locator('#rd-aggregate').check();await page.locator('#rd-query').fill('DemoAlpha');await page.locator('#rd-search').click();
+ expect(new URL(page.url()).searchParams.has('rd-public')).toBe(false);expect(page.url()).not.toContain('DemoAlpha');
+ await page.locator('#rd-unlink').click();const cleared=new URL(page.url());expect(cleared.searchParams.get('utm_source')).toBe('review');expect([...cleared.searchParams.keys()].filter(k=>k.startsWith('rd-'))).toEqual([]);
+});

@@ -330,3 +330,12 @@ body.site31 #riot-demo.ar10-reveal { transform: none; }
 .rd-weapon-zone strong{font-size:.71rem;color:var(--riot-text);font-variant-numeric:tabular-nums}
 @media(max-width:850px){.rd-weapon-detail-row.rd-profile-group{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rd-weapon-detail-row>.rd-profile-group-name{grid-column:1}.rd-weapon-detail-row>.rd-weapon-zones{grid-column:2;grid-row:1}.rd-weapon-detail-row>.rd-profile-group-values{grid-column:1/-1;grid-row:2}}
 @media(max-width:420px){.rd-weapon-detail-row.rd-profile-group{grid-template-columns:minmax(0,1fr)}.rd-weapon-detail-row>.rd-profile-group-name{grid-column:1}.rd-weapon-detail-row>.rd-profile-group-values{grid-column:1;grid-row:2}.rd-weapon-detail-row>.rd-weapon-zones{grid-column:1;grid-row:3}.rd-weapon-detail-row .rd-profile-group-values{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Scope filters share one compact header row when space permits. */
+.rd-profile-header{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rd-scope-note{grid-column:1/-1;margin:0;padding:8px 10px;border-left:2px solid var(--riot-accent);background:#242127}
+.rd-scope-note[hidden]{display:none}
+@media(max-width:850px){.rd-profile-header{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* The site-wide section padding is for landing pages, not nested match groups. */
+#riot-demo .rd-overview-day,#riot-demo .rd-history-day{padding:0;align-content:start;grid-auto-rows:max-content}
+#riot-demo .rd-overview-matchlist{align-content:start;grid-auto-rows:max-content}

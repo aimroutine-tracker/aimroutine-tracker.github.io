@@ -196,3 +196,9 @@ export function sortedWeaponStats(rows,metric='kills'){
  const key=['kills','matches','hs','damage','hits'].includes(metric)?metric:'kills';
  return demoWeaponStats(rows).sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity)||a.weapon.localeCompare(b.weapon));
 }
+
+/* The fixture contains one platform, queue and act only. Other selections
+   must remain empty; never relabel PC competitive observations. */
+export function demoScopeAvailable(platform,playlist,act){
+ return platform==='pc'&&playlist==='competitive'&&act===DEMO_ACT;
+}
