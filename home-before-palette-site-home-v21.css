@@ -720,3 +720,6 @@ body.site31.site31-home .v14-chapters {
   background: var(--valorant-raised);
   border-color: var(--valorant-line);
 }
+
+/* Keep focus and hit-testing stable while scrolling to interactive controls. */
+html { scroll-behavior: auto; }
