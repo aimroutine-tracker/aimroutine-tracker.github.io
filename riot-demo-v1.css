@@ -77,3 +77,42 @@
 .rd-pagination{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8rem}
 .rd-breakdown{max-height:420px;overflow:auto;overscroll-behavior:contain}
 .rd-split{align-items:start}
+
+/* Profile overview: compact, responsive, original AimRoutine visual identity. */
+.rd-profile.riot311-card{display:grid;gap:14px;min-width:0;background:#131216}
+.rd-profile-header{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.rd-profile-header h3{margin:0;font-size:clamp(1.3rem,3vw,2rem);letter-spacing:.015em}
+.rd-profile-header label{display:grid;gap:4px;min-width:min(100%,180px);color:var(--riot-muted);font-size:.78rem}
+.rd-profile-nav{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--riot-line);padding-bottom:8px}
+.rd-profile-tab{border:1px solid var(--riot-line);border-radius:4px;background:var(--riot-surface);color:var(--riot-text);padding:9px 13px;min-height:42px}
+.rd-profile-tab[aria-pressed=true]{border-color:var(--riot-accent);box-shadow:inset 0 -3px var(--riot-accent);font-weight:750}
+.rd-profile-body,.rd-profile-panel{display:grid;gap:10px;min-width:0}
+.rd-profile-panel{padding:14px;background:#1a191e;border:1px solid var(--riot-line);border-radius:5px}
+.rd-profile-panel h4{margin:0 0 4px;color:var(--riot-text);font-size:1rem}
+.rd-profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rd-profile-stat{display:grid;align-content:center;gap:5px;min-width:0;font-variant-numeric:tabular-nums}
+.rd-profile-stat small{font-size:.72rem;color:var(--riot-muted)}
+.rd-profile-stat strong{font-size:clamp(.85rem,1.7vw,1.22rem);overflow-wrap:anywhere;color:var(--riot-text)}
+.rd-profile-stats>.rd-profile-stat{padding:12px;background:#131216;border-left:2px solid var(--riot-accent)}
+.rd-profile-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rd-profile-accuracy{display:grid;grid-template-columns:54px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:.8rem}
+.rd-profile-accuracy strong{text-align:right;font-variant-numeric:tabular-nums}
+.rd-profile-track{height:7px;min-width:0;border-radius:4px;background:var(--riot-line);overflow:hidden}
+.rd-profile-track>span{display:block;width:var(--rd-fill);height:100%;border-radius:inherit;background:var(--riot-accent);animation:rd-profile-fill .65s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes rd-profile-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rd-profile-sequence{display:flex;gap:6px;flex-wrap:wrap}
+.rd-profile-sequence span{display:grid;place-items:center;width:30px;height:30px;border-radius:4px;font-weight:800;font-size:.8rem}
+.rd-profile-win{background:#154338;color:#a0f4ce;border:1px solid #337e62}
+.rd-profile-loss{background:#572b32;color:#ffc2cb;border:1px solid #a34a55}
+.rd-profile-group{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(0,2fr) minmax(40px,.5fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--riot-line)}
+.rd-profile-group-name{display:flex;gap:8px;align-items:center;min-width:0}
+.rd-profile-group-name strong{overflow-wrap:anywhere;font-size:.83rem}
+.rd-profile-group-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rd-profile-group-values strong{font-size:.84rem}
+.rd-profile-group-name .rd-weapon-art.rd-catalog-art{width:78px;height:40px}
+.rd-profile-map{flex:none;width:66px;height:38px;border-radius:4px}
+.rd-profile-map img{width:100%;height:100%;object-fit:cover}
+.rd-profile-history{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:850px){.rd-profile-group{grid-template-columns:minmax(0,1fr) auto}.rd-profile-group-values{grid-column:1/-1;grid-row:2}.rd-profile-group>.rd-profile-track{grid-column:1/-1;grid-row:3}.rd-profile-group>button{grid-column:2;grid-row:1}.rd-profile-two,.rd-profile-history{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.rd-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-profile-panel{padding:10px}.rd-profile-tab{padding:7px 10px;font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.rd-profile-track>span{animation:none}}
