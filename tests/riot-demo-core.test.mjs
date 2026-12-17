@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics} from '../riot-demo-core-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -102,4 +102,18 @@ test('synthetic rounds agree with match totals and KAST counts each round once',
  const all=advancedDemoMetrics(DEMO_MATCHES);
  assert.equal(all.rounds,DEMO_MATCHES.reduce((s,r)=>s+r.rounds,0));
  assert.equal(advancedDemoMetrics([]).kast,null);
+});
+
+test('fictional rank history is chronological and unavailable for unpopulated acts',()=>{
+ assert.deepEqual(demoRankHistory('V26-5'),[]);assert.equal(demoRankSummary('V26-5'),null);
+ const s=demoRankSummary(DEMO_ACT),h=s.history;
+ assert.equal(h.length,DEMO_MATCHES.length);
+ for(let i=0;i<h.length;i++){
+  const r=h[i],m=DEMO_MATCHES[i];assert.equal(r.id,m.id);assert.equal(r.points-r.previous,r.delta);
+  assert.equal(r.rr,r.points%100);assert.ok(r.rr>=0&&r.rr<100);
+  if(i)assert.equal(r.previous,h[i-1].points);
+  assert.equal(r.delta>0,m.won);
+ }
+ assert.equal(s.current,h.at(-1));assert.equal(s.peak.points,Math.max(...h.map(r=>r.points)));
+ assert.equal(s.net,h.reduce((sum,r)=>sum+r.delta,0));
 });

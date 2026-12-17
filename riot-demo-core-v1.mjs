@@ -73,3 +73,20 @@ export function advancedDemoMetrics(matches){
   firstBlood:count(r=>r.firstBlood),firstDeath:count(r=>r.firstDeath),clutchWins,
   doubleKills:count(r=>r.kills===2),tripleKills:count(r=>r.kills===3),quadKills:count(r=>r.kills===4),aces:count(r=>r.kills===5)};
 }
+
+/* Entirely fictional rank history. This illustrative ladder is not Riot's RR algorithm. */
+export const DEMO_ACT='V26-6';
+const demoTiers=['Platinum 1','Platinum 2','Platinum 3','Diamond 1','Diamond 2','Diamond 3','Ascendant 1','Ascendant 2','Ascendant 3'];
+export function demoRankHistory(act=DEMO_ACT){
+ if(act!==DEMO_ACT)return [];
+ let points=350;
+ return DEMO_MATCHES.map(m=>{
+  const delta=m.won?19+m.day%8:-(15+m.day%6),previous=points;
+  points=Math.max(0,Math.min(demoTiers.length*100-1,points+delta));
+  return {id:m.id,day:m.day,rank:demoTiers[Math.floor(points/100)],tier:Math.floor(points/100),rr:points%100,points,delta:points-previous,previous};
+ });
+}
+export function demoRankSummary(act=DEMO_ACT){
+ const history=demoRankHistory(act);if(!history.length)return null;
+ return {current:history.at(-1),peak:history.reduce((a,b)=>a.points>=b.points?a:b),net:history.at(-1).points-history[0].previous,history};
+}

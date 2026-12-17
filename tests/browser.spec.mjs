@@ -1218,3 +1218,21 @@ test('advanced fictional statistics and round timeline follow the match selectio
  await expect(match.locator('.rd-round-cell')).toHaveCount(rounds);
  await expect(match.locator('.rd-advanced-stats .rd-profile-stat')).toHaveCount(8);
 });
+
+test('rank history uses full synthetic act and shows an explicit empty act',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(8).click();
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(0);
+ await expect(page.locator('#rd-matches li')).toHaveCount(0);
+ await page.locator('#rd-profile-act').selectOption('V26-6');
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await expect(page.locator('#rd-matches li')).toHaveCount(5);
+ await page.locator('#rd-unlink').click();await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ await expect(page.locator('#rd-profile-act')).toHaveValue('V26-6');
+});
