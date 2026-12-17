@@ -77,3 +77,114 @@
 .rd-pagination{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8rem}
 .rd-breakdown{max-height:420px;overflow:auto;overscroll-behavior:contain}
 .rd-split{align-items:start}
+
+/* Profile overview: compact, responsive, original AimRoutine visual identity. */
+.rd-profile.riot311-card{display:grid;gap:14px;min-width:0;background:#131216}
+.rd-profile-header{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.rd-profile-header h3{margin:0;font-size:clamp(1.3rem,3vw,2rem);letter-spacing:.015em}
+.rd-profile-header label{display:grid;gap:4px;min-width:min(100%,180px);color:var(--riot-muted);font-size:.78rem}
+.rd-profile-nav{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--riot-line);padding-bottom:8px}
+.rd-profile-tab{border:1px solid var(--riot-line);border-radius:4px;background:var(--riot-surface);color:var(--riot-text);padding:9px 13px;min-height:42px}
+.rd-profile-tab[aria-pressed=true]{border-color:var(--riot-accent);box-shadow:inset 0 -3px var(--riot-accent);font-weight:750}
+.rd-profile-body,.rd-profile-panel{display:grid;gap:10px;min-width:0}
+.rd-profile-panel{padding:14px;background:#1a191e;border:1px solid var(--riot-line);border-radius:5px}
+.rd-profile-panel h4{margin:0 0 4px;color:var(--riot-text);font-size:1rem}
+.rd-profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rd-profile-stat{display:grid;align-content:center;gap:5px;min-width:0;font-variant-numeric:tabular-nums}
+.rd-profile-stat small{font-size:.72rem;color:var(--riot-muted)}
+.rd-profile-stat strong{font-size:clamp(.85rem,1.7vw,1.22rem);overflow-wrap:anywhere;color:var(--riot-text)}
+.rd-profile-stats>.rd-profile-stat{padding:12px;background:#131216;border-left:2px solid var(--riot-accent)}
+.rd-profile-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rd-profile-accuracy{display:grid;grid-template-columns:54px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:.8rem}
+.rd-profile-accuracy strong{text-align:right;font-variant-numeric:tabular-nums}
+.rd-profile-track{height:7px;min-width:0;border-radius:4px;background:var(--riot-line);overflow:hidden}
+.rd-profile-track>span{display:block;width:var(--rd-fill);height:100%;border-radius:inherit;background:var(--riot-accent);animation:rd-profile-fill .65s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes rd-profile-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rd-profile-sequence{display:flex;gap:6px;flex-wrap:wrap}
+.rd-profile-sequence span{display:grid;place-items:center;width:30px;height:30px;border-radius:4px;font-weight:800;font-size:.8rem}
+.rd-profile-win{background:#34312e;color:#f3e5d6;border:1px solid #867669}
+.rd-profile-loss{background:#572b32;color:#ffc2cb;border:1px solid #a34a55}
+.rd-profile-group{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(0,2fr) minmax(40px,.5fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--riot-line)}
+.rd-profile-group-name{display:flex;gap:8px;align-items:center;min-width:0}
+.rd-profile-group-name strong{overflow-wrap:anywhere;font-size:.83rem}
+.rd-profile-group-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rd-profile-group-values strong{font-size:.84rem}
+.rd-profile-group-name .rd-weapon-art.rd-catalog-art{width:78px;height:40px}
+.rd-profile-map{flex:none;width:66px;height:38px;border-radius:4px}
+.rd-profile-map img{width:100%;height:100%;object-fit:cover}
+.rd-profile-history{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:850px){.rd-profile-group{grid-template-columns:minmax(0,1fr) auto}.rd-profile-group-values{grid-column:1/-1;grid-row:2}.rd-profile-group>.rd-profile-track{grid-column:1/-1;grid-row:3}.rd-profile-group>button{grid-column:2;grid-row:1}.rd-profile-two,.rd-profile-history{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.rd-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-profile-panel{padding:10px}.rd-profile-tab{padding:7px 10px;font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.rd-profile-track>span{animation:none}}
+
+/* Detailed statistics and chronological performance graph. */
+.rd-profile-group-values{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+.rd-profile-sort{display:grid;grid-template-columns:auto minmax(0,210px);align-items:center;gap:12px;justify-content:start;color:var(--riot-muted);font-size:.8rem}
+.rd-profile-graph{display:block;width:100%;height:auto;max-height:300px;background:#131216;border:1px solid var(--riot-line);border-radius:4px}
+.rd-profile-gridline{stroke:var(--riot-line);stroke-width:1}
+.rd-profile-graph-line{fill:none;stroke:var(--riot-accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rd-profile-graph-dot{fill:var(--riot-accent);stroke:#131216;stroke-width:1}
+.rd-profile-details{padding:9px 0;color:var(--riot-text);font-size:.85rem}
+.rd-profile-details summary{cursor:pointer}
+.rd-profile-value-list{display:grid;gap:5px;margin:10px 0;padding-left:24px;color:var(--riot-muted)}
+@media(max-width:480px){.rd-profile-sort{grid-template-columns:minmax(0,1fr);gap:4px}}
+
+/* Expanded post-match statistics and AIM comparison. */
+.rd-match-details{margin-top:10px;border-top:1px solid var(--riot-line);padding-top:8px;min-width:0}
+.rd-match-details summary{cursor:pointer;color:var(--riot-text);font-size:.82rem;font-weight:650;padding:6px 0}
+.rd-match-details[open]{display:grid;gap:8px}
+.rd-match-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0}
+.rd-match-detail-grid .rd-profile-stat{padding:7px;background:#1a191e}
+.rd-match-detail-grid .rd-profile-stat strong{font-size:.92rem}
+.rd-profile-comparison{display:grid;gap:7px}
+.rd-profile-comparison-row{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--riot-line)}
+.rd-profile-comparison-row>strong{font-size:.82rem;overflow-wrap:anywhere}
+.rd-profile-comparison-row .rd-profile-stat strong{font-size:.92rem}
+@media(max-width:480px){.rd-match-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-profile-comparison-row{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-profile-comparison-row>strong{grid-column:1/-1}}
+
+/* Editable session goals and lazy-rendered fictional scoreboard. */
+.rd-profile-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.rd-profile-goals label{display:grid;gap:5px;font-size:.8rem;color:var(--riot-muted)}
+.rd-profile-goals input{width:100%;min-width:0;min-height:44px;background:var(--riot-surface);border:1px solid var(--riot-line);border-radius:4px;padding:8px;color:var(--riot-text);font:inherit}
+.rd-scoreboard{display:grid;gap:9px;min-width:0;padding:8px 0}
+.rd-scoreboard h5{margin:0;font-size:.9rem;color:var(--riot-text)}
+.rd-scoreboard-scroll{overflow:auto;max-width:100%;min-width:0}
+.rd-scoreboard-table{width:100%;border-collapse:collapse;font-size:.74rem;font-variant-numeric:tabular-nums;min-width:340px}
+.rd-scoreboard-table caption{text-align:left;font-weight:750;padding:7px;color:var(--riot-text)}
+.rd-scoreboard-table th,.rd-scoreboard-table td{padding:5px;text-align:right;border-bottom:1px solid var(--riot-line);white-space:nowrap}
+.rd-scoreboard-table th:first-child{text-align:left}
+.rd-scoreboard-name{display:flex;align-items:center;gap:5px;font-weight:600}
+.rd-scoreboard-name .rd-portrait{width:26px;height:26px}
+.rd-scoreboard-self{background:#352629;box-shadow:inset 2px 0 var(--riot-accent)}
+@media(max-width:480px){.rd-profile-goals{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-profile-goals button{grid-column:1/-1}}
+
+/* Synthetic round timeline and advanced statistics. */
+.rd-advanced-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rd-round-timeline{min-width:0;font-size:.82rem}
+.rd-round-timeline summary{cursor:pointer;color:var(--riot-text);padding:8px 0}
+.rd-round-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:5px}
+.rd-round-cell{display:grid;gap:4px;padding:7px;min-width:0;background:#201e1e;border:1px solid var(--riot-line);border-radius:3px;font-size:.72rem}
+.rd-round-win{border-left:3px solid #867669}.rd-round-loss{border-left:3px solid var(--riot-accent)}
+.rd-round-cell small{font-size:.64rem;color:var(--riot-muted);overflow-wrap:anywhere}
+@media(max-width:600px){.rd-advanced-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Illustrative rank history. */
+.rd-rank-summary .rd-profile-stat strong{font-size:clamp(.85rem,1.5vw,1.15rem)}
+.rd-rank-history{list-style:none;padding:0;margin:0;display:grid;gap:4px;max-height:420px;overflow:auto}
+.rd-rank-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:7px;padding:8px;background:#1a191e;border-bottom:1px solid var(--riot-line);font-variant-numeric:tabular-nums;font-size:.8rem}
+.rd-rank-gain{color:#f3e5d6}.rd-rank-loss{color:var(--riot-accent)}
+@media(max-width:480px){.rd-rank-row{grid-template-columns:.75fr 1.3fr .8fr .9fr;font-size:.72rem;gap:4px}}
+
+/* Detailed synthetic weapon metrics and experimental goal score. */
+.rd-weapon-detail-row{grid-template-columns:minmax(100px,1fr) minmax(0,2fr) minmax(40px,.5fr)}
+.rd-score-total{display:flex;align-items:baseline;gap:6px;color:var(--riot-text)}
+.rd-score-total strong{font-size:clamp(2rem,6vw,3.8rem);font-variant-numeric:tabular-nums;line-height:1.15;color:var(--riot-accent)}
+.rd-score-component{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(40px,.7fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--riot-line)}
+.rd-score-component>div:first-child{display:grid;gap:5px}
+.rd-score-component small{font-size:.72rem;color:var(--riot-muted)}
+@media(max-width:850px){.rd-weapon-detail-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.rd-score-component{grid-template-columns:repeat(3,minmax(0,1fr))}.rd-score-component>.rd-profile-track{grid-column:1/-1}}
+
+/* Fictional profile search and comparison. */
+.rd-search-result{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--riot-line)}
+.rd-profile-comparison-row .rd-profile-stat{min-width:0;overflow-wrap:anywhere}

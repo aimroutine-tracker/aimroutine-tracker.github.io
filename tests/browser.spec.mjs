@@ -1076,6 +1076,8 @@ test('all seven ranked maps have their own sharp local panoramic banner',async({
   const card=page.locator('#rd-matches li').first(),banner=card.locator('.rd-map-banner');
   await expect(card).toContainText(map);
   await expect(banner).toHaveAttribute('src','riot-map-'+map.toLowerCase()+'-banner-v2.webp');
+  await banner.scrollIntoViewIfNeeded();
+  await expect.poll(()=>banner.evaluate(e=>e.complete&&e.naturalWidth===800&&e.naturalHeight===240)).toBe(true);
   const image=await banner.evaluate(async e=>{await e.decode();return {width:e.naturalWidth,height:e.naturalHeight,fit:getComputedStyle(e).objectFit}});
   expect(image).toEqual({width:800,height:240,fit:'cover'});
   await expect(card.locator('.rd-map-art .rd-sprite')).toHaveCount(0);
@@ -1093,6 +1095,8 @@ test('all twenty-one main weapon filters use distinct transparent local artwork'
   const file='riot-weapon-'+weapon.toLowerCase().replaceAll(' ','-')+'-v2.webp';
   await expect(image).toHaveAttribute('src',file);
   await expect(card.locator('.rd-equipment-label')).toContainText(weapon);
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(()=>image.evaluate(e=>e.complete&&e.naturalWidth===384&&e.naturalHeight===144)).toBe(true);
   const result=await image.evaluate(async e=>{await e.decode();const c=document.createElement('canvas');c.width=e.naturalWidth;c.height=e.naturalHeight;const x=c.getContext('2d');x.drawImage(e,0,0);return {w:c.width,h:c.height,alpha:x.getImageData(0,0,1,1).data[3],fit:getComputedStyle(e).objectFit}});
   expect(result).toEqual({w:384,h:144,alpha:0,fit:'contain'});
   await expect(page.locator('#rd-breakdown .rd-weapon-image')).toHaveAttribute('src',file);
@@ -1116,4 +1120,155 @@ test('weapon showcase is integrated without a nested background card and stats s
   });
   expect(fits).toBe(true);
  }
+});
+
+
+test('VALORANT profile overview uses the selected period, tabs and clears on unlink',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await expect(profile).toBeVisible();
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first()).toContainText('30');
+ await expect(profile.locator('.rd-profile-sequence span')).toHaveCount(10);
+ await expect(profile.locator('.rd-profile-accuracy')).toHaveCount(3);
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first()).toContainText('5');
+ await expect(page.locator('#rd-matches li')).toHaveCount(5);
+ await profile.locator('.rd-profile-nav button').nth(1).click();
+ await expect(profile.locator('.rd-profile-history li')).toHaveCount(5);
+ await profile.locator('.rd-profile-nav button').nth(2).click();
+ await expect(profile.locator('.rd-profile-group')).toHaveCount(5);
+ await profile.locator('.rd-profile-group button').first().click();
+ await expect(profile.locator('.rd-profile-history li')).toHaveCount(1);
+ await page.locator('#rd-trend-metric').selectOption('acs');
+ await expect(page.locator('#rd-trend-scale')).toContainText('ACS');
+ await page.locator('#rd-unlink').click();
+ await expect(profile).toBeHidden();
+ await expect(profile.locator('.rd-profile-body')).toBeEmpty();
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ await expect(page.locator('#rd-profile-period')).toHaveValue('0');
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first()).toContainText('30');
+});
+
+
+test('VALORANT profile progression uses all selected matches and categories can be sorted',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(5).click();
+ await expect(profile.locator('.rd-profile-graph-dot')).toHaveCount(30);
+ await page.locator('#rd-profile-period').selectOption('10');
+ await expect(profile.locator('.rd-profile-graph-dot')).toHaveCount(10);
+ await profile.locator('.rd-profile-sort select').selectOption('hs');
+ await profile.locator('.rd-profile-details summary').click();
+ await expect(profile.locator('.rd-profile-value-list li')).toHaveCount(10);
+ await expect(profile.locator('.rd-profile-value-list li').first()).toContainText('%');
+ await profile.locator('.rd-profile-nav button').nth(2).click();
+ await profile.locator('.rd-profile-sort select').selectOption('kd');
+ await expect(profile.locator('.rd-profile-sort select')).toHaveValue('kd');
+ const values=await profile.locator('.rd-profile-group-values').evaluateAll(rows=>rows.map(r=>Number(r.children[1].querySelector('strong').textContent.replace(',','.'))));
+ expect(values).toEqual([...values].sort((a,b)=>b-a));
+});
+
+
+test('VALORANT match details and AIM consistency reflect the selected fictional matches',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(1).click();
+ const match=profile.locator('.rd-profile-history > li').first();
+ await match.locator('summary').click();
+ await expect(match.locator('.rd-match-detail-grid .rd-profile-stat')).toHaveCount(6);
+ await expect(match.locator('.rd-profile-accuracy')).toHaveCount(3);
+ const score=await match.locator('.rd-score strong').textContent();
+ const [won,lost]=score.split('–').map(Number);
+ await expect(match.locator('.rd-match-detail-grid .rd-profile-stat').nth(0).locator('strong')).toHaveText(String(won+lost));
+ await expect(match.locator('.rd-match-detail-grid .rd-profile-stat').nth(1).locator('strong')).toHaveText(String(won));
+ await profile.locator('.rd-profile-nav button').nth(6).click();
+ await expect(profile.locator('.rd-profile-comparison-row')).toHaveCount(5);
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-profile-comparison-row').first().locator('.rd-profile-stat').first().locator('strong')).toHaveText('—');
+ await expect(profile.locator('.rd-profile-comparison-row').first().locator('.rd-profile-stat').last().locator('strong')).toHaveText('—');
+});
+
+test('fictional scoreboard and editable AIM goals stay local and reset on unlink',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');await profile.locator('.rd-profile-nav button').nth(1).click();
+ const match=profile.locator('.rd-profile-history > li').first();await match.locator('summary').click();
+ await expect(match.locator('.rd-scoreboard tbody tr')).toHaveCount(10);await expect(match.locator('.rd-scoreboard-self')).toHaveCount(1);
+ await profile.locator('.rd-profile-nav button').nth(6).click();
+ await page.locator('#rd-goal-kd').fill('0');await page.locator('#rd-goal-hs').fill('0');await profile.locator('.rd-profile-goals button').click();
+ await expect(profile.locator('.rd-profile-stats .rd-profile-stat').first().locator('strong')).toContainText('100');
+ await page.locator('#rd-unlink').click();await page.locator('#rd-consent').check();await page.locator('#rd-link').click();await profile.locator('.rd-profile-nav button').nth(6).click();
+ await expect(page.locator('#rd-goal-kd')).toHaveValue('1');await expect(page.locator('#rd-goal-hs')).toHaveValue('30');
+});
+
+test('advanced fictional statistics and round timeline follow the match selection',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(7).click();
+ await expect(profile.locator('.rd-advanced-stats .rd-profile-stat')).toHaveCount(8);
+ await expect(profile.locator('.rd-advanced-stats .rd-profile-stat').first().locator('strong')).toContainText('%');
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-advanced-stats .rd-profile-stat')).toHaveCount(8);
+ await profile.locator('.rd-profile-nav button').nth(1).click();
+ const match=profile.locator('.rd-profile-history > li').first();
+ await match.locator('.rd-match-details > summary').click();
+ await match.locator('.rd-round-timeline > summary').click();
+ const score=await match.locator('.rd-score strong').textContent();
+ const rounds=score.split('–').map(Number).reduce((a,b)=>a+b,0);
+ await expect(match.locator('.rd-round-cell')).toHaveCount(rounds);
+ await expect(match.locator('.rd-advanced-stats .rd-profile-stat')).toHaveCount(8);
+});
+
+test('rank history uses full synthetic act and shows an explicit empty act',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(8).click();
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await page.locator('#rd-profile-period').selectOption('5');
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(0);
+ await expect(page.locator('#rd-matches li')).toHaveCount(0);
+ await page.locator('#rd-profile-act').selectOption('V26-6');
+ await expect(profile.locator('.rd-rank-row')).toHaveCount(30);
+ await expect(page.locator('#rd-matches li')).toHaveCount(5);
+ await page.locator('#rd-unlink').click();await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ await expect(page.locator('#rd-profile-act')).toHaveValue('V26-6');
+});
+
+test('weapon event statistics and experimental score follow the selected matches',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').nth(9).click();
+ await expect(profile.locator('.rd-weapon-detail-row')).toHaveCount(21);
+ await page.locator('#rd-profile-period').selectOption('5');
+ expect(await profile.locator('.rd-weapon-detail-row').count()).toBeLessThan(21);
+ await profile.locator('.rd-profile-nav button').nth(10).click();
+ await expect(profile.locator('.rd-score-component')).toHaveCount(4);
+ expect(Number(await profile.locator('.rd-score-total strong').textContent())).toBeLessThanOrEqual(1000);
+ await page.locator('#rd-profile-act').selectOption('V26-5');
+ await expect(profile.locator('.rd-score-total strong')).toHaveText('—');
+});
+
+test('fictional comparison and partial profile search respect simulated opt-in',async({page})=>{
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile');
+ await profile.locator('.rd-profile-nav button').last().click();
+ await expect(profile.locator('#rd-compare-peer')).toHaveCount(0);
+ await page.locator('#rd-public').check();
+ await expect(profile.locator('.rd-profile-comparison-row')).toHaveCount(5);
+ await profile.locator('#rd-compare-peer').selectOption('DemoBravo#AIM');
+ await expect(profile.locator('.rd-profile-comparison-row').first()).toContainText('DemoBravo#AIM');
+ await page.locator('#rd-query').fill('Demo');await page.locator('#rd-search').click();
+ await expect(page.locator('#rd-profile-result .rd-search-result')).toHaveCount(3);
+ await page.locator('#rd-public').uncheck();
+ await expect(profile.locator('#rd-compare-peer')).toHaveCount(0);
+ await expect(page.locator('#rd-profile-result .rd-search-result')).toHaveCount(0);
 });

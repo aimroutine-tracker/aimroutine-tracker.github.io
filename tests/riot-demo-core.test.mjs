@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG,catalogArtwork} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile} from '../riot-demo-core-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -67,4 +67,85 @@ test('all main weapons have separate packaged transparent WebP assets',()=>{
   return art.file;
  });
  assert.equal(new Set(files).size,21);
+});
+
+test('synthetic 5v5 roster preserves own match and balanced team eliminations',()=>{
+ assert.equal(demoScoreboard('real-match'),null);
+ for(const r of DEMO_MATCHES){
+  const {allies,opponents}=demoScoreboard(r.id);assert.equal(allies.length,5);assert.equal(opponents.length,5);
+  const self=allies.find(p=>p.self);assert.equal(self.kills,r.kills);assert.equal(self.deaths,r.deaths);assert.equal(self.agent,r.agent);
+  assert.equal(self.acs,r.combat/r.rounds);
+  const sum=(xs,k)=>xs.reduce((s,p)=>s+p[k],0);
+  assert.equal(sum(allies,'kills'),sum(opponents,'deaths'));assert.equal(sum(opponents,'kills'),sum(allies,'deaths'));
+  for(const team of [allies,opponents]){assert.equal(new Set(team.map(p=>p.agent)).size,5);assert.ok(team.every(p=>p.deaths<=r.rounds));}
+ }
+});
+
+test('synthetic rounds agree with match totals and KAST counts each round once',()=>{
+ assert.equal(demoRounds('real-match'),null);
+ for(const m of DEMO_MATCHES){
+  const rr=demoRounds(m.id);assert.equal(rr.length,m.rounds);
+  const sum=k=>rr.reduce((s,r)=>s+Number(r[k]),0);
+  assert.equal(sum('kills'),m.kills);assert.equal(sum('assists'),m.assists);assert.equal(sum('died'),m.deaths);
+  assert.equal(sum('won'),Number(m.score.split('–')[0]));assert.equal(rr.at(-1).won,m.won);
+  for(const r of rr){
+   assert.ok(r.kills>=0&&r.kills<=5);
+   assert.ok(!r.firstBlood||r.kills>0);
+   assert.ok(!r.firstDeath||r.died&&!r.firstBlood);
+   assert.ok(!r.traded||r.died);
+   assert.ok(!r.clutch||r.won&&!r.died&&r.clutch<=r.kills);
+  }
+  const metrics=advancedDemoMetrics([m]);
+  const qualified=rr.filter(r=>r.kills||r.assists||!r.died||r.traded).length;
+  assert.equal(metrics.kast,100*qualified/rr.length);
+ }
+ const all=advancedDemoMetrics(DEMO_MATCHES);
+ assert.equal(all.rounds,DEMO_MATCHES.reduce((s,r)=>s+r.rounds,0));
+ assert.equal(advancedDemoMetrics([]).kast,null);
+});
+
+test('fictional rank history is chronological and unavailable for unpopulated acts',()=>{
+ assert.deepEqual(demoRankHistory('V26-5'),[]);assert.equal(demoRankSummary('V26-5'),null);
+ const s=demoRankSummary(DEMO_ACT),h=s.history;
+ assert.equal(h.length,DEMO_MATCHES.length);
+ for(let i=0;i<h.length;i++){
+  const r=h[i],m=DEMO_MATCHES[i];assert.equal(r.id,m.id);assert.equal(r.points-r.previous,r.delta);
+  assert.equal(r.rr,r.points%100);assert.ok(r.rr>=0&&r.rr<100);
+  if(i)assert.equal(r.previous,h[i-1].points);
+  assert.equal(r.delta>0,m.won);
+ }
+ assert.equal(s.current,h.at(-1));assert.equal(s.peak.points,Math.max(...h.map(r=>r.points)));
+ assert.equal(s.net,h.reduce((sum,r)=>sum+r.delta,0));
+});
+
+test('weapon allocations conserve the totals of each synthetic match',()=>{
+ assert.deepEqual(demoWeaponBreakdown('real-match'),[]);
+ for(const m of DEMO_MATCHES){
+  const rr=demoWeaponBreakdown(m.id);assert.equal(new Set(rr.map(x=>x.weapon)).size,3);
+  assert.ok(rr.some(x=>x.weapon===m.weapon));
+  for(const k of ['kills','head','body','leg','damage'])assert.equal(rr.reduce((s,x)=>s+x[k],0),m[k]);
+ }
+ const all=demoWeaponStats(DEMO_MATCHES);assert.equal(all.length,21);
+ assert.equal(all.reduce((s,r)=>s+r.kills,0),DEMO_MATCHES.reduce((s,r)=>s+r.kills,0));
+ for(const r of all)assert.equal(r.hs,r.hits?100*r.head/r.hits:null);
+});
+test('experimental score is bounded, transparent and preserves missing values',()=>{
+ const s=aimPerformanceScore(DEMO_MATCHES);assert.ok(s.score>=0&&s.score<=1000);
+ assert.equal(s.parts.reduce((n,p)=>n+p.weight,0),100);
+ assert.equal(s.score,Math.round(s.parts.reduce((n,p)=>n+p.points,0)*10));
+ assert.equal(aimPerformanceScore([]).score,null);
+ assert.equal(aimPerformanceScore([{kills:30,deaths:10,head:50,body:50,leg:0,rounds:20,combat:6000,damage:4000,won:true}]).score,1000);
+});
+
+test('fictional profile discovery and comparison require explicit simulated sharing',()=>{
+ assert.deepEqual(searchDemoProfiles('Demo',true,false),[]);
+ assert.deepEqual(searchDemoProfiles('Demo',false,true),[]);
+ assert.deepEqual(searchDemoProfiles('someone#real',true,true),[]);
+ assert.equal(searchDemoProfiles('Demo',true,true).length,3);
+ assert.equal(searchDemoProfiles('Demo#AIM',true,true).length,1);
+ for(const id of DEMO_PEERS){
+  assert.deepEqual(demoPeerMatches(id,true,false),[]);
+  const rows=demoPeerMatches(id,true,true);assert.equal(rows.length,30);
+  assert.equal(rows[0].map,DEMO_MATCHES[0].map);assert.notEqual(rows[0].id,DEMO_MATCHES[0].id);
+ }
 });
