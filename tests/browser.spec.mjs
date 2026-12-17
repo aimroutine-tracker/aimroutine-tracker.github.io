@@ -1166,7 +1166,8 @@ test('VALORANT profile progression uses all selected matches and categories can 
  await profile.locator('.rd-profile-nav button').nth(2).click();
  await profile.locator('.rd-profile-sort select').selectOption('kd');
  await expect(profile.locator('.rd-profile-sort select')).toHaveValue('kd');
- const values=await profile.locator('.rd-profile-group-values').evaluateAll(rows=>rows.map(r=>Number(r.children[1].querySelector('strong').textContent.replace(',','.'))));
+ const values=await profile.locator('.rd-ref-group-row td[data-metric="kd"] strong').evaluateAll(cells=>cells.map(c=>Number(c.textContent.replace(',','.'))));
+ expect(values).toHaveLength(10);
  expect(values).toEqual([...values].sort((a,b)=>b-a));
 });
 
@@ -1317,7 +1318,7 @@ test('competitive overview has compact columns, filter-aware data and working re
  await expect(profile.locator('.rd-overview-scorepart')).toHaveCount(4);
  await expect(profile.locator('.rd-overview-agent-table tbody tr')).toHaveCount(3);
  await expect(profile.locator('.rd-overview-map')).toHaveCount(7);
- await expect(profile.locator('.rd-overview-match')).toHaveCount(8);
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(20);
  const layout=profile.locator('.rd-overview-layout');
  const left=await layout.locator('.rd-overview-side').boundingBox(),right=await layout.locator('.rd-overview-main').boundingBox();
  expect(left.x).toBeLessThan(right.x);
@@ -1380,7 +1381,7 @@ test('profile identity, panoramic map filters and date groups preserve the selec
  const profile=page.locator('.rd-profile');
  await expect(profile.locator('.rd-profile-identity')).toContainText('Demo#AIM');
  await expect(profile.locator('.rd-profile-avatar')).toHaveText('DA');
- await expect(profile.locator('.rd-overview-day')).toHaveCount(3);
+ await expect(profile.locator('.rd-overview-day')).toHaveCount(7);
  await expect(profile.locator('.rd-overview-day').first()).toHaveAttribute('data-date','2026-12-10');
  await expect(profile.locator('.rd-overview-day').first().locator('.rd-day-record')).toContainText('2');
  await expect(profile.locator('.rd-overview-map')).toHaveCount(7);
@@ -1489,4 +1490,23 @@ test('rank illustrations load locally in overview and history without exposing s
  await expect(profile.locator('.rd-rank-rating,.rd-rank-rr-chart')).toHaveCount(0);
  await profile.locator('.rd-rank-summary').screenshot({path:testInfo.outputPath('responsive-rank-summary.png'),animations:'disabled'});
  await page.locator('#rd-profile-act').selectOption('V26-5');await expect(icons).toHaveCount(0);
+});
+
+test('reference-style agent map and weapon tables retain real fixture scope and responsive local scrolling',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/riot-integration.html',{waitUntil:'domcontentloaded'});
+ await page.locator('#rd-consent').check();await page.locator('#rd-link').click();
+ const profile=page.locator('.rd-profile'),tabs=profile.locator('.rd-profile-nav button');
+ await expect(profile.locator('.rd-overview-match')).toHaveCount(20);
+ for(const [index,kind,count] of [[2,'agent',30],[3,'map',7],[4,'weapon-events',21]]){
+  await tabs.nth(index).click();const table=profile.locator('.rd-ref-table[data-kind="'+kind+'"]');
+  await expect(table.locator('tbody tr')).toHaveCount(count);
+  if(kind==='agent'){await expect(table.locator('td[data-metric="time"]').first()).toHaveText('—');await expect(table.locator('td[data-metric="dda"]').first()).toHaveText('—');}
+  if(kind==='map'){await expect(table.locator('.rd-ref-top-agents')).toHaveCount(7);const total=await table.locator('td[data-metric="wins"],td[data-metric="losses"]').allTextContents();expect(total.reduce((a,b)=>a+Number(b),0)).toBe(30);}
+  if(kind==='weapon-events'){await expect(profile.locator('.rd-ref-weapon-card')).toHaveCount(3);await profile.locator('[data-category="snipers"]').click();await expect(table.locator('tbody tr')).toHaveCount(3);await profile.locator('[data-category="all"]').click();await expect(table.locator('tbody tr')).toHaveCount(21);}
+  for(const width of [1440,390,320]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);if(width!==320)await profile.locator('.rd-profile-body').screenshot({path:testInfo.outputPath('responsive-reference-'+kind+'-'+width+'.png'),animations:'disabled'});}
+  await page.setViewportSize({width:1440,height:900});
+ }
+ await tabs.nth(5).click();await expect(profile.locator('.rd-ref-table tbody tr')).toHaveCount(1);await expect(profile.locator('.rd-ref-table td[data-metric="count"]')).toHaveText('30');await expect(profile.locator('.rd-performance-chart')).toBeVisible();
+ await page.locator('#rd-profile-act').selectOption('V26-5');await expect(profile.locator('.rd-ref-table tbody tr')).toHaveCount(0);await expect(profile.locator('.rd-performance-chart')).toHaveCount(0);
 });
