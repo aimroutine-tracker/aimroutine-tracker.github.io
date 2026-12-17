@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CATALOG,catalogArtwork,AGENT_ROLES,ROLE_NAMES} from '../valorant-catalog-v1.mjs';
-import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,publicRankRecord,rankPresentation} from '../riot-demo-core-v1.mjs';
+import {DEMO_MATCHES,matchMetrics,filterMatches,matchGroups,demoProfile,demoScoreboard,demoRounds,advancedDemoMetrics,DEMO_ACT,demoRankHistory,demoRankSummary,demoWeaponBreakdown,demoWeaponStats,aimPerformanceScore,DEMO_PEERS,demoPeerMatches,searchDemoProfiles,roleMetrics,hitDistribution,publicRankRecord,rankPresentation,groupMatchesByDate} from '../riot-demo-core-v1.mjs';
 test('match metrics are weighted by totals, not averages of ratios',()=>{
  const rows=[{kills:17,deaths:19,head:12,body:26,leg:2,damage:2860,combat:4400,rounds:22,won:false},{kills:21,deaths:17,head:16,body:29,leg:3,damage:3358,combat:5290,rounds:23,won:true}],m=matchMetrics(rows);
  assert.equal(m.count,2);assert.equal(m.kd,38/36);
@@ -194,4 +194,17 @@ test('rank presentation keeps lower-rank histories without showing invented RR o
  assert.equal(rankPresentation({...summary,current:anon}).hasChart,false);
  assert.equal(rankPresentation({...summary,history:[top(155),anon]}).hasChart,false);
  assert.equal(rankPresentation(null),null);
+});
+
+test('fictional calendar grouping sorts descending, preserves selected matches and never invents missing dates',()=>{
+ const groups=groupMatchesByDate(DEMO_MATCHES.slice().reverse());
+ assert.equal(groups.length,10);assert.equal(groups[0].date,'2026-12-10');assert.equal(groups.at(-1).date,'2026-12-01');
+ assert.deepEqual(groups.flatMap(g=>g.matches.map(r=>r.id)),DEMO_MATCHES.slice().reverse().map(r=>r.id));
+ for(const g of groups){assert.equal(g.count,3);assert.equal(g.wins+g.losses,3);assert.equal(g.kd,matchMetrics(g.matches).kd);assert.equal(g.hs,matchMetrics(g.matches).hs);}
+ const selected=DEMO_MATCHES.slice(-5).reverse(),partial=groupMatchesByDate(selected);
+ assert.deepEqual(partial.map(g=>g.count),[3,2]);
+ assert.deepEqual(groupMatchesByDate([]),[]);
+ const missing={...DEMO_MATCHES[0],playedOn:undefined},invalid={...DEMO_MATCHES[1],playedOn:'2026-02-30'};
+ const mixed=groupMatchesByDate([missing,DEMO_MATCHES[2],invalid]);
+ assert.equal(mixed.length,2);assert.equal(mixed[0].date,DEMO_MATCHES[2].playedOn);assert.equal(mixed[1].date,null);assert.equal(mixed[1].count,2);
 });
