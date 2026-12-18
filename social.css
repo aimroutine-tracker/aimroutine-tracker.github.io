@@ -1,0 +1,117 @@
+@import url("./social-domain.css");
+@import url("./social-activity.css");
+body.site31-social main.social-shell {width:min(1460px,94%);margin:clamp(20px,4vw,55px) auto 80px;padding:0;min-height:55vh}
+.site31-social main.social-shell>h1 {font:800 clamp(32px,4vw,50px)/1.08 "Barlow Condensed",sans-serif;letter-spacing:-.02em;color:#faf6f4;margin:0 0 24px}
+.so-root {--so-line:#413b40;--so-paper:#1b191d;--so-accent:#ff596a;--so-muted:#c1babe;--so-ink:#f8f6f5;
+  color-scheme:dark;font:400 15px/1.5 Inter,"Segoe UI",sans-serif;color:var(--so-ink);text-align:left;overflow-wrap:anywhere;isolation:isolate;min-width:0}
+.so-root * {box-sizing:border-box;letter-spacing:normal}
+.so-root [hidden] {display:none!important}
+.so-root :is(h2,h3,h4,p,form,figure,fieldset,ul,ol,dl) {padding:0;margin:0;color:inherit;text-transform:none;line-height:1.55}
+.so-root :is(h2,h3,h4) {font-family:"Barlow Condensed",Inter,"Segoe UI",sans-serif;font-weight:750;line-height:1.15;letter-spacing:-.012em}
+.so-root h2 {font-size:clamp(27px,2.4vw,35px)}
+.so-root h3 {font-size:23px}
+.so-root h4 {font-size:19px}
+.so-root .so-muted {color:var(--so-muted);font-size:14px}
+.so-root :is(button,input,textarea,select,.so-btn) {font:inherit;margin:0;max-width:100%;min-width:0;color:inherit;background:#151317;border:1px solid var(--so-line);padding:10px 13px;border-radius:6px;box-shadow:none;text-transform:none;height:auto}
+.so-root :is(button,.so-btn,summary,a) {cursor:pointer;touch-action:manipulation}
+.so-root :is(button,.so-btn) {font-weight:620;font-size:14px;min-height:40px;line-height:1.35;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:normal;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.so-root :is(button,.so-btn):hover {color:#fff;border-color:#ad858e;background:#33262c}
+.so-root :is(.so-btn.primary,.so-btn.is-active,.so-btn[aria-selected=true],.so-btn[aria-pressed=true]) {background:var(--so-accent);color:#110f11;border-color:transparent}
+.so-root .so-btn.primary:hover {background:#ff8995}
+.so-root :is(.so-btn.danger,.so-new,.so-btn.active) {border-color:#be4b57;color:#ff909c}
+.so-root button:disabled {pointer-events:none;opacity:.5}
+.so-root :focus-visible {outline:2px solid #ff94a0;outline-offset:3px}
+.so-root label {display:grid;align-content:start;gap:6px;min-width:0;font:550 13px/1.5 Inter,"Segoe UI",sans-serif;color:#ded7db}
+.so-root :is(input:not([type=checkbox],[type=radio]),select,textarea) {width:100%;font-size:15px;font-weight:450;color:#fff;line-height:1.5}
+.so-root :is(input[type=checkbox],input[type=radio]) {width:17px;height:17px;accent-color:var(--so-accent);flex-shrink:0}
+.so-root label:has(>input:is([type=checkbox],[type=radio])) {display:flex;align-items:center}
+.so-root textarea {resize:vertical;min-height:94px}
+.so-root fieldset {border:1px solid var(--so-line);border-radius:8px;padding:14px;min-width:0}
+.so-root summary {font-weight:650}
+.so-root details[open]>summary {margin-bottom:14px}
+.so-root a:not(.so-btn) {color:#ff8793;text-decoration:underline;text-underline-offset:3px}
+.so-root progress {width:100%;height:9px;appearance:none;background:#3a3539;accent-color:var(--so-accent);border:0;border-radius:10px;overflow:hidden}
+.so-root progress::-webkit-progress-bar {background:#3a3539}
+.so-root progress::-webkit-progress-value {background:var(--so-accent);transition:width .5s}
+.so-root small {color:var(--so-muted);font-size:12px}
+.so-root :is(.so-top,.so-person,.so-row) {display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.so-root .so-top {justify-content:space-between;border-top:2px solid var(--so-accent);background:linear-gradient(110deg,#2c1f24,#19171b 52%);padding:15px 20px;margin-bottom:16px;border-radius:6px}
+.so-root .so-person {flex-wrap:nowrap;gap:14px}
+.so-root .so-person strong {display:block;font-size:18px}
+.so-root :is(.so-person,.so-quick,.so-guest,.so-timer) small,.so-root.so-guest small,.so-root.so-timer small {font-size:11px;letter-spacing:.14em;font-weight:750;color:#ff8591;text-transform:uppercase}
+.so-root .so-initials {display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:#49232e;border:1px solid #9a4655;font-weight:bold}
+.so-root .so-layout {display:grid;grid-template-columns:222px minmax(0,1fr);align-items:start;gap:20px}
+.so-root :is(.so-content,.so-view,.so-stack,.so-grid,.so-card,.so-layout>*) {min-width:0;max-width:100%}
+.so-root .so-stack {display:grid;gap:15px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.so-root .so-grid {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}
+.so-root .so-card,.so-root .so-rail {display:grid;gap:14px;background:var(--so-paper);border:1px solid var(--so-line);border-radius:9px;padding:clamp(14px,1.4vw,22px);align-content:start;grid-template-columns:minmax(0,1fr)}
+.so-root .so-card.so-row {display:flex}
+.so-root .so-card .so-card {background:#211f23}
+.so-root .so-pill {display:inline-flex;align-items:center;font-size:12px;color:#ff9aa6;background:#3a2229;border:1px solid #65424a;border-radius:20px;padding:4px 11px;font-weight:650}
+.so-root .so-rail {padding:8px;gap:10px}
+.so-root .so-rail :is(nav,.so-quick) {display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+.so-root .so-rail button {background:transparent;justify-content:flex-start;border:0;color:#d4ccd1;gap:12px;text-align:left;min-height:43px;padding:10px 12px;width:100%}
+.so-root .so-rail button[aria-current=page] {background:#41252e;color:#fff;box-shadow:inset 3px 0 #ff596a}
+.so-root .so-rail button[aria-current=page] svg {color:#ff7f8e}
+.so-root .so-rail button:hover {background:#33292e;color:white}
+.so-root .so-rail button b {margin-left:auto;background:#ff6677;border-radius:6px;color:#19171b;min-width:22px;text-align:center;padding:2px}
+.so-root .so-rail svg {flex:none}
+.so-root .so-rail .so-quick {border-block:1px solid var(--so-line);padding:14px 0}
+.so-root .so-quick small {margin:0 12px 6px}
+.so-root .so-quick button {font-size:13px;min-height:36px;padding:7px 12px;font-weight:530}
+.so-root .so-quick button span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.so-root .so-quick button svg {margin-left:auto;width:14px}
+.so-root .so-dot {width:8px;height:8px;border-radius:50%;background:#817979;flex:none}
+.so-root .so-dot:is(.online,.training) {background:#ffdadd;box-shadow:0 0 0 3px #64333a}
+.so-root .so-dot.dnd {background:#ff5162}
+.so-root.so-slim .so-layout {grid-template-columns:62px minmax(0,1fr)}
+.so-root.so-slim .so-rail :is(button span,button b,.so-quick),.so-root.so-closed #social-nav {display:none}
+.so-root.so-slim .so-collapse svg {transform:rotate(180deg)}
+.so-root.so-closed .so-layout {grid-template-columns:minmax(0,1fr)}
+.so-root .so-toast {position:fixed;inset:auto 5% 6%;z-index:50;margin:auto;width:fit-content;max-width:90%;padding:14px 24px;border:1px solid #85515b;border-radius:8px;background:#32242b;box-shadow:0 8px 35px #0008;color:#fff}
+.so-root .so-loading {height:155px;border-radius:10px;background:linear-gradient(105deg,#201e22 35%,#33282d,#201e22 65%);background-size:230% 100%;animation:so-load 1.4s infinite;padding:22px;color:var(--so-muted)}
+.so-root.so-guest {padding:clamp(24px,5vw,75px);background:radial-gradient(closest-side at 82% 50%,#442129,transparent),linear-gradient(115deg,#231e22,#19171a);border:1px solid var(--so-line);border-top:2px solid var(--so-accent);display:grid;grid-template-columns:3fr 2fr;gap:30px;align-items:center;border-radius:10px;overflow:hidden}
+.so-root.so-guest .so-stack {max-width:580px;gap:20px;justify-items:start}
+.so-root.so-guest h2 {font-size:clamp(34px,4vw,55px)}
+.so-root.so-guest .so-btn {min-height:50px;padding:12px 20px}
+.so-target {position:relative;display:grid;place-items:center;width:min(78%,300px);aspect-ratio:1;border:1px solid #76404a;border-radius:50%;justify-self:center;box-shadow:0 0 0 32px #ff809008,0 0 0 65px #ff809005;background:radial-gradient(circle,transparent 48%,#75434b 48.5%,transparent 49%)}
+.so-target:before,.so-target:after {content:"";position:absolute;background:linear-gradient(90deg,#ff6475 8%,transparent 8% 92%,#ff6475 92%);height:2px;width:108%}
+.so-target:after {transform:rotate(90deg)}
+.so-root.so-timer {width:min(94%,460px);color:var(--so-ink);background:#201c20;border:1px solid #73545a;border-top:3px solid var(--so-accent);border-radius:10px;padding:24px;margin:auto}
+.so-timer::backdrop {background:#0b0a0cdb}
+.so-root.so-timer .so-row {justify-content:space-between}
+.so-root .so-clock {font-variant-numeric:tabular-nums;font-size:60px;text-align:center}
+.so-print {display:none}
+@media print {
+  body:has(.so-print)>:not(.so-print) {display:none!important}
+  .so-print {display:block;background:white;color:black}
+  .so-print :is(h1,table,td) {color:black!important;font:12pt/1.4 sans-serif;overflow-wrap:anywhere}
+  .so-print table {width:100%;border-collapse:collapse}
+  .so-print td {border:1px solid #aaa;padding:6px}
+}
+@media(max-width:900px){
+  .so-root .so-layout,.so-root.so-slim .so-layout {grid-template-columns:minmax(0,1fr)}
+  .so-root .so-rail nav[aria-label] {grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .so-root.so-slim .so-rail nav[aria-label] {grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+  .so-root .so-rail .so-quick {display:flex;flex-wrap:wrap;padding:6px}
+  .so-root .so-quick button {width:auto;max-width:100%}
+  .so-root .so-quick small {display:none}
+}
+@media(max-width:620px){
+  .so-root.so-guest {grid-template-columns:minmax(0,1fr)}
+  .so-target {display:none}
+  .so-root .so-rail nav[aria-label] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .so-root .so-rail button {font-size:13px;padding:7px;gap:6px}
+  .so-root .so-top {padding:12px;gap:14px}
+  .so-root .so-row {gap:7px}
+}
+@keyframes so-load {to{background-position:-200% 0}}
+@keyframes so-in {from{opacity:0;transform:translateY(4px)}}
+@keyframes so-fill {from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .so-root .so-view,.so-root .so-coach-stat strong {animation:so-in .22s ease-out}
+ .so-root progress::-webkit-progress-value {animation:so-fill .55s ease-out;transform-origin:left}
+}
+@media(prefers-reduced-motion:reduce){.so-root * {animation:none!important;transition:none!important}}
+
+@media (max-width:380px){.so-root:not(.so-slim) .so-rail nav[aria-label] button[data-section=notifications] {grid-column:1/-1}}

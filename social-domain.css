@@ -1,0 +1,93 @@
+/* Social modules share the host palette, controls and responsive card grid. */
+.so-root :is(.sf-space,.st-space,.so-coach) {
+  min-width: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  --sd-line: #3c3742;
+  --sd-subtle: #211f26;
+  --sd-accent: #ff6a7b;
+}
+.so-root :is(.sf-space,.st-space,.so-coach) [hidden] {display:none!important}
+.so-root :is(.sf-space,.st-space,.so-coach) :is(form,fieldset,details,article,section,.so-row>*,.so-grid>*) {
+  min-width:0;
+  max-width:100%;
+}
+.so-root :is(.sf-space,.st-space,.so-coach) :is(ul,ol) {padding-inline-start:1.45rem}
+.so-root :is(.sf-error,.st-error,.so-coach-error) {
+  color:#ffb5be;
+  background:#301d25;
+  border-inline-start:3px solid var(--sd-accent);
+  padding:.7rem 1rem;
+}
+.so-root .so-card.sf-player,.so-root :is(.sf-identity,.st-choice,.sf-select,.so-coach-check) {
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+}
+.so-root :is(.st-choice,.sf-select,.so-coach-check) {flex-direction:row;cursor:pointer;font-size:.9rem}
+.so-root :is(.st-choice,.sf-select,.so-coach-check) input[type="checkbox"] {
+  flex:none;
+  width:1.1rem;
+  height:1.1rem;
+  min-height:0;
+  margin:0;
+  accent-color:var(--sd-accent);
+}
+.so-root .sf-player {justify-content:space-between;flex-wrap:wrap}
+.so-root .sf-player-text {min-width:0;display:grid;gap:.22rem}
+.so-root .sf-avatar {
+  width:2.8rem;
+  height:2.8rem;
+  flex:none;
+  display:grid;
+  place-content:center;
+  object-fit:cover;
+  background:#36232c;
+  border:1px solid #67404c;
+  color:#ffacb7;
+  font-weight:800;
+  border-radius:50%;
+}
+.so-root .sf-id {font: .8rem/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
+.so-root .sf-presence {font-size:.8rem;color:#c5bec8}
+.so-root .sf-presence::before {content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#928997;margin-right:.35rem}
+.so-root .sf-online::before {background:#80ddb7}
+.so-root .sf-training::before {background:#f0bb73}
+.so-root .sf-dnd::before {background:var(--sd-accent)}
+.so-root .sf-space .sf-search,.so-root .st-space form.so-row {align-items:end}
+.so-root .sf-search label:first-child {flex:1 1 12rem}
+.so-root .sf-pages {justify-content:center}
+.so-root .sf-tabs button[aria-pressed="true"] {border-color:var(--sd-accent);background:#39232c;color:#fff4f5}
+.so-root .st-banner {display:block;width:100%;max-height:14rem;border-radius:.5rem;object-fit:cover}
+.so-root .st-logo {width:4rem;height:4rem;object-fit:contain}
+.so-root .st-links a {color:#ff91a0}
+.so-root .st-rights {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.9rem}
+.so-root .st-row {border-top:1px solid var(--sd-line);padding-block:.85rem}
+.so-root :is(.so-coach,.st-space) details>summary {cursor:pointer;font-weight:650;line-height:1.6}
+.so-root :is(.so-coach,.st-space) details[open]>summary {margin-bottom:.8rem;color:#ff99a4}
+.so-root :is(.sf-space,.so-coach) fieldset {border:1px solid var(--sd-line);border-radius:.5rem;margin:0;padding:1rem}
+.so-root .so-coach .so-coach-step {display:grid;gap:.7rem}
+.so-root .so-coach-step legend {padding:0 .4rem;color:#ff99a4;font-weight:600}
+.so-root .so-coach-copy,.so-root .st-space p {white-space:pre-wrap}
+.so-root .so-grid:has(>.so-coach-stat) {grid-template-columns:repeat(4,minmax(0,1fr))}
+.so-root .so-coach-stat strong {display:block;color:#fff5ee;font-size:clamp(1.7rem,3vw,2.1rem);font-variant-numeric:tabular-nums}
+.so-root .so-coach-scroll {width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--sd-line);border-radius:.55rem;overscroll-behavior-x:contain}
+.so-root .so-coach-scroll table {width:100%;border-collapse:collapse;font-size:.87rem;font-variant-numeric:tabular-nums}
+.so-root .so-coach-scroll :is(td,th) {max-width:24rem;min-width:6rem;text-align:left;padding:.8rem;vertical-align:top;overflow-wrap:break-word}
+.so-root .so-coach-scroll th {background:var(--sd-subtle);font-size:.8rem;color:#ddd5dc}
+.so-root .so-coach-scroll tr+tr td {border-top:1px solid var(--sd-line)}
+.so-root .so-coach-scroll tbody tr:hover {background:#33242d}
+.so-root :is(.so-coach,.sf-space) progress {width:100%;height:.65rem;accent-color:var(--sd-accent)}
+.so-root .so-coach-bars {display:flex;align-items:end;gap:clamp(2px,.4vw,8px);min-height:8rem;border-bottom:1px solid var(--sd-line);overflow:auto}
+.so-root .so-coach .so-coach-bar {position:relative;display:grid;place-items:center;min-width:1rem;flex:1;height:8rem;max-width:4rem;background:var(--sd-subtle);border:0;cursor:pointer;padding:0}
+.so-root .so-coach .so-coach-bar progress {position:absolute;width:100%;height:100%;writing-mode:vertical-lr;direction:rtl;pointer-events:none;appearance:none;border:0;background:transparent}
+.so-root .so-coach-bar progress::-webkit-progress-bar {background:transparent}
+.so-root .so-coach-bar progress::-webkit-progress-value {background:linear-gradient(to top,#dc4056,#ff8598);border-radius:4px 4px 0 0}
+.so-root .so-coach-bar progress::-moz-progress-bar {background:var(--sd-accent)}
+.so-root .so-coach-bar:is(:hover,:focus-visible) {outline:2px solid #ffc8d2;outline-offset:-2px}
+@media (max-width:620px) {
+  .so-root .so-grid:has(>.so-coach-stat) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .so-root .sf-tabs .so-btn {flex:1 1 42%;min-width:0}
+  .so-root .sf-player > label,.so-root .sf-search label,.so-root .st-space form.so-row label {width:100%}
+  .so-root :is(.sf-space,.so-coach) fieldset {padding:.65rem}
+}

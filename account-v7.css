@@ -49,6 +49,7 @@ body.site31.site-valorant.site31-account .r17-screen .ar7-account-intro h1 {
   font-size: .96rem;
   line-height: 1.55;
 }
+.site31-account .ar7-social-link,
 .site31-account .ar7-guest-link {
   display: inline-flex;
   gap: 12px;
@@ -63,6 +64,7 @@ body.site31.site-valorant.site31-account .r17-screen .ar7-account-intro h1 {
   font-weight: 700;
   text-decoration: none;
 }
+.site31-account .ar7-social-link:hover,
 .site31-account .ar7-guest-link:hover {
   color: var(--account-soft-coral);
   border-color: var(--account-soft-coral);
