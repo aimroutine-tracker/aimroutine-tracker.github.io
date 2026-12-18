@@ -139,9 +139,26 @@ test('The account page keeps login, Cloud information and guest navigation acces
  await page.goto('/account.html',{waitUntil:'domcontentloaded'});
  await expect(page.locator('[data-r17-auth-slot] #login-form')).toBeVisible();
  await expect(page.locator('.ar7-guest-link')).toHaveAttribute('href','training.html');
+ await expect(page.locator('.ar7-social-link')).toHaveAttribute('href','social.html');
  await expect(page.locator('.r17-cloud-split')).toBeVisible();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
  expect(overflow).toBeLessThanOrEqual(2);
+});
+
+test('Social opens in guest mode and language switches without a private API request',async({page})=>{
+ let calls=0;
+ await page.route('**/cloud-client-v7.mjs*',route=>route.fulfill({contentType:'text/javascript',
+  body:'export const supabase={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}}};'}));
+ await page.route('**/functions/v1/aim-social',route=>{calls++;return route.abort()});
+ await page.goto('/social.html',{waitUntil:'domcontentloaded'});
+ const link=page.locator('#social-host a[href="account.html"]');
+ await expect(link).toBeVisible();
+ const before=await link.textContent();
+ await page.locator('.site31-header [data-switch-lang]').first().click();
+ await expect(link).not.toHaveText(before);
+ await expect(page.locator('#social-nav')).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+ expect(calls).toBe(0);
 });
 
 test('Account deletion UI exists but remains inaccessible to guests',async({page})=>{
@@ -852,7 +869,8 @@ test('navigation dropdown stays compact, unclipped and keyboard accessible', asy
   await expect(trigger).toHaveCSS('background-color','rgb(35, 33, 41)');
  }
  await expect(panel).toBeVisible();
- await expect(panel.getByRole('link')).toHaveCount(isMobile?14:9);
+ await expect(panel.getByRole('link')).toHaveCount(isMobile?15:10);
+ await expect(panel.locator('a[href="social.html"]')).toBeVisible();
  await expect(row).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  const bounds=await panel.boundingBox();
  const viewport=page.viewportSize();
