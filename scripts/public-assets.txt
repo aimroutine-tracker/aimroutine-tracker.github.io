@@ -222,3 +222,18 @@ riot-weapon-outlaw-v2.webp
 riot-weapon-ares-v2.webp
 riot-weapon-odin-v2.webp
 riot-weapon-tactical-knife-v2.webp
+
+# Social, teams and coaching
+social.html
+social.css
+social-domain.css
+social-activity.css
+social-web.mjs
+social-app.mjs
+social-ui.mjs
+social-analysis.mjs
+social-friends.mjs
+social-teams.mjs
+social-activity.mjs
+social-coaching.mjs
+social-timer.mjs

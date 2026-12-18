@@ -1,0 +1,121 @@
+/* Messaging, team agenda and notification inbox. */
+.so-root .sa {
+  --sa-line:#403a46;
+  --sa-muted:#c6bdc9;
+  --sa-coral:#ff7685;
+  --sa-raised:#232129;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.so-root .sa [hidden] {display:none!important}
+.so-root .sa :is(.so-row>*,.so-grid>*,.so-stack>*,.sa-chat>*,.sa-event>*,.sa-notice>*,label,select,textarea,input) {
+  min-width:0;
+  max-width:100%;
+}
+.so-root .sa :is(input,textarea,select) {width:100%;box-sizing:border-box}
+.so-root .sa textarea {resize:vertical;min-height:5rem;line-height:1.55}
+.so-root .sa :is(small,time) {color:var(--sa-muted);line-height:1.45;font-size:.81rem}
+.so-root .sa :is(h2,h3,p) {margin:0}
+.so-root .sa .so-btn {overflow-wrap:anywhere;white-space:normal}
+.so-root .sa .so-btn[aria-pressed=true] {
+  background:#41242e;
+  color:#fff1f2;
+  border-color:#ad5663;
+  box-shadow:inset 3px 0 0 var(--sa-coral);
+}
+.so-root .sa .sa-header {justify-content:space-between}
+.so-root .sa .sa-header label {flex:0 1 17rem}
+.so-root .sa-error {color:#ffd7dc;background:#321f27;padding:.9rem 1rem;border-inline-start:3px solid var(--sa-coral)}
+.so-root .sa-loading {
+  color:var(--sa-muted);padding:1rem;
+  background:linear-gradient(108deg,#232129 25%,#2d2932 45%,#232129 70%);background-size:240% 100%;
+  border-radius:6px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .so-root .sa-loading {animation:sa-sweep 1.65s linear infinite}
+}
+@keyframes sa-sweep {from {background-position:100% 0}to {background-position:0 0}}
+.so-root .sa-dialog {
+  box-sizing:border-box;color:#fff4ef;background:#1a191f;
+  border:1px solid var(--sa-line);border-top:3px solid var(--sa-coral);
+  width:min(27rem,calc(100vw - 2rem));padding:1.3rem;
+  border-radius:8px;box-shadow:0 1.5rem 5rem #0009;
+}
+.so-root .sa-dialog::backdrop {background:#08070bba}
+.so-root .sa :is(.sa-pager,.sa-tools,.sa-channels):empty {display:none}
+.so-root .sa .sa-pager {justify-content:center}
+.so-root .sa-content {container-type:inline-size}
+.so-root .sa-chat {display:grid;grid-template-columns:minmax(12rem,26%) minmax(0,1fr);align-items:start;gap:1rem}
+.so-root .sa-chat :is(.sa-channels,.sa-contacts) {gap:.4rem}
+.so-root .sa-chat .sa-contacts {max-height:48vh;overflow-y:auto;scrollbar-color:#766876 transparent;padding:2px}
+.so-root .sa-chat :is(.sa-contacts,.sa-channels)>.so-btn {justify-content:flex-start;text-align:start;padding:.65rem .8rem}
+.so-root .sa-chat [data-search] {gap:.5rem}
+.so-root .sa-thread [data-empty] {padding-block:3rem;text-align:center}
+.so-root .sa-thread .sa-log {
+  box-sizing:border-box;height:clamp(16rem,42vh,32rem);overflow:auto;
+  display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;
+  background:#121116;padding:.9rem;border:1px solid var(--sa-line);border-radius:8px;
+  scrollbar-color:#766876 transparent;overflow-anchor:none;
+}
+.so-root .sa-log>* {flex-shrink:0;max-width:100%}
+.so-root .sa-log>.so-btn {align-self:center}
+.so-root .sa-msg {
+  box-sizing:border-box;max-width:min(91%,40rem);min-width:0;
+  border:1px solid var(--sa-line);border-radius:4px 12px 12px;
+  padding:.65rem .85rem;background:var(--sa-raised);
+}
+.so-root .sa-msg .so-row {gap:.5rem}
+.so-root .sa-msg strong {font-weight:700;font-size:.88rem}
+.so-root .sa-msg .sa-text {margin:.3rem 0}
+.so-root .sa-text {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.so-root .sa-mine {align-self:flex-end;background:#33212a;border-color:#673744;border-radius:12px 4px 12px 12px}
+.so-root .sa-announcement {border-inline-start:3px solid var(--sa-coral)}
+.so-root .sa .sa-tools {justify-content:flex-end;gap:.4rem}
+.so-root .sa-tools .so-btn {
+  background:transparent;border-color:transparent;color:var(--sa-muted);
+  font-size:.78rem;line-height:1.3;padding:.25rem;min-height:1.9rem;
+}
+.so-root .sa-tools .so-btn:is(:hover,:focus-visible) {color:#ff95a2;background:#41242e}
+.so-root .sa .sa-compose {gap:.7rem}
+.so-root .sa-compose>.so-row {justify-content:space-between}
+.so-root .sa-compose [data-hint] {flex:1 1 14rem}
+.so-root .sa .sa-new {text-align:center}
+.so-root .sa :is(.sa-plan,.sa-settings) form {margin-top:1rem}
+.so-root .sa .sa-event {display:grid;grid-template-columns:4rem minmax(0,1fr);gap:1rem;align-items:start}
+.so-root .sa-event.sa-picked {border-color:#a04b58}
+.so-root .sa-date {background:#33212a;color:#ff95a2;border:1px solid #633642;border-radius:6px;
+  padding:.65rem .25rem;text-align:center;text-transform:uppercase;font-size:.78rem;line-height:1.35;font-weight:700}
+.so-root .sa-date strong {display:block;color:#fff6ee;font-size:1.6rem;line-height:1.25}
+.so-root .sa-event details>div {display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.65rem}
+.so-root .sa :is(.sa-notices,.sa-preferences) {display:grid;gap:.55rem}
+.so-root .sa-notice {
+  display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;
+  padding:.85rem 1rem;border-inline-start:3px solid var(--sa-line);background:#201f25;border-radius:4px;
+}
+.so-root .sa-notice h3 {line-height:1.45;font-family:inherit;font-weight:700;font-size:1rem;margin:0 0 .22rem}
+.so-root .sa-notice .so-muted {font-size:.84rem;gap:.45rem}
+.so-root .sa-unread {border-inline-start-color:var(--sa-coral);background:linear-gradient(100deg,#33212a,#232129)}
+.so-root .sa-preferences {grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.so-root .sa-preferences label {
+  display:flex;flex-direction:row;align-items:center;gap:.65rem;
+  background:var(--sa-raised);border-radius:4px;padding:.7rem;cursor:pointer;
+}
+.so-root .sa .sa-preferences input[type="checkbox"] {
+  flex:0 0 auto;accent-color:var(--sa-coral);width:1.1rem;height:1.1rem;min-height:0;margin:0;
+}
+@container (max-width:42rem) {
+  .so-root .sa-chat {grid-template-columns:minmax(0,1fr)}
+  .so-root .sa-chat .sa-contacts {display:flex;flex-flow:row wrap;max-height:10rem}
+  .so-root .sa-chat .sa-contacts .sa-pager {width:100%}
+  .so-root .sa-chat [data-search] {display:flex;align-items:end;flex-direction:row;flex-wrap:wrap}
+  .so-root .sa-chat [data-search] label {flex:1 1 10rem}
+  .so-root .sa .sa-msg {max-width:98%}
+}
+@container (max-width:27rem) {
+  .so-root .sa .sa-event {grid-template-columns:minmax(0,1fr)}
+  .so-root .sa .sa-date {display:none}
+  .so-root .sa-notice {padding:.72rem}
+  .so-root .sa :is(.sa-notice,.sa-event) .so-btn {padding:.55rem .7rem}
+  .so-root .sa-thread .sa-log {padding:.45rem}
+  .so-root .sa .sa-header label {flex-basis:100%}
+}

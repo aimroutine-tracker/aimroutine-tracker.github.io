@@ -3,3 +3,7 @@ verify_jwt = true
 
 [functions.aimroutine-windows]
 verify_jwt = false
+
+[functions.aim-social]
+# Web sessions and bound Windows devices are checked inside the handler.
+verify_jwt = false
