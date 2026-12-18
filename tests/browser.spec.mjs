@@ -1328,7 +1328,10 @@ test('competitive overview has compact columns, filter-aware data and working re
  await expect(profile.locator('.rd-profile-history > li').first().locator('.rd-match-details')).toHaveAttribute('open','');
  await profile.locator('.rd-profile-nav button').first().click();
  await page.locator('#rd-profile-act').selectOption('V26-5');
- await expect(profile.locator('.rd-overview-scorevalue strong')).toHaveText('—');
+ await expect(profile.locator('.rd-overview-scorevalue')).toHaveCount(0);
+ await profile.locator('.rd-profile-nav button').nth(10).click();
+ await expect(profile.locator('.rd-score-total strong')).toHaveText('—');
+ await profile.locator('.rd-profile-nav button').first().click();
  await expect(profile.locator('.rd-overview-match')).toHaveCount(0);
  await page.locator('#rd-profile-act').selectOption('V26-6');
  for(const width of [1440,1024,768,390,320]){
