@@ -1,3 +1,4 @@
+import {socialConnection,socialRoute} from './social-connection.mjs';
 import {mountSocial} from './social-app.mjs';
 import {t} from './social-ui.mjs';
 
@@ -51,7 +52,8 @@ async function exportReport({title,rows},format){
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return true;
 }
 async function boot(){
-  const {supabase,PROJECT_URL,PUBLISHABLE_KEY}=await import('./cloud-client-v7.mjs');
+  const client=await import('./cloud-client-v7.mjs');
+  const {supabase}=client;
   let sessionId,unmount,lifetime;
   function show(session,force=false){
     const id=session?.user?.id||null;
@@ -61,32 +63,10 @@ async function boot(){
     if(!id)return guest();
     lifetime=new AbortController();
     const {signal}=lifetime;
-    async function call(action,payload={},requestId=crypto.randomUUID()){
-      const {data:{session}}=await supabase.auth.getSession();
-      if(signal.aborted||session?.user?.id!==id)throw Object.assign(new Error(),{code:'not_authenticated'});
-      const body=JSON.stringify({action,payload,requestId});
-      for(let attempt=0;;attempt++){
-        try{
-          const response=await fetch(PROJECT_URL+'/functions/v1/aim-social',{
-            method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
-            headers:{'Content-Type':'application/json',apikey:PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},
-            body,signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])});
-          const data=await response.json();
-          if(!response.ok||data.error)throw Object.assign(new Error(data.error||'unavailable'),{code:data.error||'unavailable'});
-          if(action==='teams.join'||action==='teams.preview'&&data.replayed)try{sessionStorage.removeItem('aim.social.invite')}catch{}
-          return data;
-        }catch(e){
-          if(attempt||signal.aborted||!navigator.onLine||e.code&&e.code!=='unavailable')throw e;
-          await new Promise(resolve=>setTimeout(resolve,600));
-        }
-      }
-    }
-    unmount=mountSocial(host,{call,join:pending(),lang:document.documentElement.lang,exportReport,
-      subscribe(update){
-        const channel=supabase.channel('social-'+crypto.randomUUID()).on('postgres_changes',
-          {event:'*',schema:'public',table:'aim_social_signal',filter:'user_id=eq.'+id},update).subscribe();
-        return ()=>{void supabase.removeChannel(channel)};
-      },
+    const {call,subscribe}=socialConnection(client,id,signal);
+    const route=socialRoute(location.hash);
+    if(route)history.replaceState(null,'',location.pathname+location.search);
+    unmount=mountSocial(host,{call,subscribe,join:route?null:pending(),...route,lang:document.documentElement.lang,exportReport,
       async launchRoutine(plan){
         const {guidedRoutine}=await import('./social-timer.mjs');
         if(!signal.aborted)guidedRoutine(plan,call,signal,()=>host.querySelector('[data-update]')?.click());
@@ -95,6 +75,7 @@ async function boot(){
   }
   supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>show(session),0)});
   const refresh=async()=>show((await supabase.auth.getSession()).data.session,true);
+  window.addEventListener('hashchange',()=>{if(socialRoute(location.hash))void refresh()});
   new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   await refresh();
 }
