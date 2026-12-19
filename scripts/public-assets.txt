@@ -237,3 +237,6 @@ social-teams.mjs
 social-activity.mjs
 social-coaching.mjs
 social-timer.mjs
+social-connection.mjs
+friends-drawer.mjs
+friends-drawer.css

@@ -23,6 +23,48 @@ test.beforeEach(async ({page})=>{
  await expect(page.locator('#tab-dashboard')).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>Boolean(window.AIMWeb)),{timeout:15000}).toBe(true);
 });
+test('Friends panel opens a private chat, then clears it on sign-out',async ({page})=>{
+ const me='10000000-0000-4000-8000-000000000001',friend='10000000-0000-4000-8000-000000000002';
+ const messages=[];
+ await page.route('**/cloud-client-v7.mjs*',route=>route.fulfill({contentType:'application/javascript',body:`
+   export const PROJECT_URL=location.origin,PUBLISHABLE_KEY='fixture';
+   let session={user:{id:'${me}'},access_token:'test'};
+   export const supabase={auth:{
+     getSession:async()=>({data:{session}}),
+     onAuthStateChange(cb){window.signOutFixture=()=>{session=null;cb('SIGNED_OUT',null)}}
+   },channel(){return {on(){return this},subscribe(){return this}}},removeChannel(){}};
+ `}));
+ await page.route('**/functions/v1/aim-social',route=>{
+   const {action,payload}=route.request().postDataJSON();
+   if(action==='friends.list')return route.fulfill({json:{friends:[{id:friend,name:'Nova',status:'training'}],counts:{friends:1,incoming:2}}});
+   if(payload.scope==='dm'&&payload.peer===friend){
+     if(action==='chat.list')return route.fulfill({json:{messages}});
+     if(action==='chat.send'){
+       messages.push({id:'1',sender:me,body:payload.body,date:new Date().toISOString()});
+       return route.fulfill({json:{ok:true}});
+     }
+   }
+   return route.fulfill({status:403,json:{error:'forbidden'}});
+ });
+ await page.goto('/index.html');
+ const trigger=page.locator('#friends-trigger'),drawer=page.locator('#friends-drawer');
+ await expect(page.locator('#friends-trigger + .valorant-account')).toBeVisible();
+ await trigger.click();
+ await expect(drawer.locator('.fd-incoming')).toHaveText('2');
+ await drawer.getByText('Nova',{exact:true}).click();
+ await drawer.locator('textarea').fill('Test <b> & AIM');
+ await drawer.locator('[type="submit"]').click();
+ await expect(drawer.locator('.fd-message p')).toHaveText('Test <b> & AIM');
+ await expect(drawer.locator('.fd-message b')).toHaveCount(0);
+ await page.evaluate(()=>window.signOutFixture());
+ await expect(drawer).toBeHidden();
+ await expect(drawer).toBeEmpty();
+ await trigger.click();
+ await expect(drawer.locator('a[href="account.html"]')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(trigger).toBeFocused();
+});
+
 test('Build, edit, run and save a player session',async ({page})=>{
  await useVerifiedTestAccount(page);
  await page.locator('#tab-builder').click();
