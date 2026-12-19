@@ -7,3 +7,7 @@ verify_jwt = false
 [functions.aim-social]
 # Web sessions and bound Windows devices are checked inside the handler.
 verify_jwt = false
+
+[functions.aim-social-live]
+# Only a bound, non-revoked desktop device may open a revision stream.
+verify_jwt = false

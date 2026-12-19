@@ -126,9 +126,12 @@ export async function renderFriends(ctx) {
 
   function frame() {
     root.innerHTML = `<section class="so-stack sf-space" aria-label="${lang('Mes amis','Friends')}">
-      <div class="so-card sf-player">
-        <div><strong>${lang('Ton identifiant public','Your public ID')}</strong>
-          <div class="sf-id">${escape(data.me.publicId)}</div>${!data.privacy.discoverable ? text(lang('Active la recherche dans Confidentialité pour recevoir des demandes.', 'Enable discovery in Privacy to receive requests.')) : ''}
+      <div class="so-card sf-player sf-self">
+        <div class="sf-intro"><small>${lang('Ton identifiant public','Your public ID')}</small>
+          <div class="so-row"><span class="sf-id" data-my-id>${escape(data.me.publicId)}</span>
+          <button type="button" class="so-btn sf-copy" data-friend-action="copy" aria-label="${lang('Copier mon identifiant','Copy my ID')}" title="${lang('Copier mon identifiant','Copy my ID')}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V5a2 2 0 0 1 2-2h10v2"/></svg></button></div>
+          ${!data.privacy.discoverable ? text(lang('Active la recherche dans Confidentialité pour recevoir des demandes.', 'Enable discovery in Privacy to receive requests.')) : ''}
         </div>
         <label>${lang('Mon statut','My status')}
           <select data-status>${options(statuses,data.presence)}</select>
@@ -201,12 +204,20 @@ export async function renderFriends(ctx) {
       outgoing:lang('Aucune demande en attente.', 'No sent requests.'),
       blocked:lang('Aucun compte bloqué.', 'No blocked accounts.'),
     };
+    if(tab==='friends' && !records.length && !filter.query && filter.status==='all' && !page)
+      return `<div class="so-card sf-welcome">
+        <svg viewBox="0 0 80 64" width="80" height="64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="30" cy="21" r="11"/><path d="M10 55v-4a14 14 0 0 1 14-14h12a14 14 0 0 1 14 14v4M62 19v20M52 29h20"/></svg>
+        <div>${heading(lang('Retrouve tes coéquipiers','Find your teammates'))}
+        ${text(lang('Cherche un pseudo ou un identifiant public pour envoyer ta première demande.', 'Search by nickname or public ID to send your first request.'))}</div>
+        ${button('find',lang('Rechercher un joueur','Find a player'),'','primary')}
+      </div>`;
     return (tab === 'friends' ? listControls() : '') +
       (records.length ? records.map(person => card(person,category)).join('') : empty(placeholder[tab])) +
       pagination(data.counts[tab] > 30*(page+1));
   }
 
   async function showTab(reload = true) {
+    profileId=null;
     if (reload) data = await call('friends.list', {page, ...filter});
     if (signal?.aborted) return;
     let output;
@@ -235,6 +246,7 @@ export async function renderFriends(ctx) {
   };
   const back = () => `<div>${button('back',lang('Retour','Back'))}</div>`;
   async function profile(id, index=0) {
+    profileId=id;
     const person = await call('friends.profile',{id,page:index});
     const goals = Array.isArray(person.goals) ? person.goals.join(' · ') : person.goals;
     const friends = person.friends || [];
@@ -320,7 +332,7 @@ export async function renderFriends(ctx) {
       <progress value="${Math.min(Number(c.value),Number(c.target))}" max="${Number(c.target)}"></progress></label>`;
   }
 
-  let profileIndex=0;
+  let profileIndex=0,profileId=null;
   function showError(code) {
     const error=root.querySelector('.sf-error');
     if (!error) return;
@@ -399,6 +411,19 @@ export async function renderFriends(ctx) {
     if (!node) return;
     run(async()=>{
       const {friendAction:cmd,friendTab,peer:id}=node.dataset;
+      if(cmd==='copy'){
+        try {
+          await navigator.clipboard.writeText(data.me.publicId);
+          ctx.toast(lang('Identifiant copié.','ID copied.'));
+        }catch{
+          const label=root.querySelector('[data-my-id]');
+          if(!label)return;
+          window.getSelection()?.selectAllChildren(label);
+          ctx.toast(lang('Identifiant sélectionné. Utilise Ctrl+C pour le copier.','ID selected. Press Ctrl+C to copy.'));
+        }
+        return;
+      }
+      if(cmd==='find'){tab='search';page=0;await showTab(false);root.querySelector('[name="query"]')?.focus();return}
       if (friendTab) {
         tab=friendTab; page=0;
         return showTab();
@@ -425,4 +450,17 @@ export async function renderFriends(ctx) {
 
   frame();
   await run(()=>ctx.params?.id ? profile(ctx.params.id) : showTab(false));
+  // Keep the chosen tab, comparisons and draft privacy changes across remote updates.
+  return async ({changed,dirty}={})=>{
+    if (busy||signal.aborted||!changed) return;
+    if (dirty || root.querySelector('[data-friend-form="challenge"],[data-friend-action^="confirm-"]')) {
+      root.closest('.so-root')?.querySelector('[data-update]')?.classList.add('so-new');
+      return;
+    }
+    if(profileId)await run(async()=>{
+      try{await profile(profileId,profileIndex)}
+      catch(e){if(e.code==='not_allowed'||e.code==='forbidden')await showTab();else throw e}
+    });
+    else if(tab!=='search') await run(()=>showTab());
+  };
 }

@@ -1,11 +1,11 @@
 <!doctype html><html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111115">
-<title>Notes de mise à jour Windows 3.13.0 — AimRoutine Tracker</title>
-<meta name="description" content="Notes Windows 3.13.0 et historique AimRoutine Tracker. Amis, équipes et routines de coaching.">
+<title>Notes de mise à jour Windows 3.14.0 — AimRoutine Tracker</title>
+<meta name="description" content="Notes Windows 3.14.0 et historique AimRoutine Tracker. Panneau d’amis, synchronisation et courbes de progression.">
 <link rel="canonical" href="https://aimroutine-tracker.github.io/changelog.html">
-<meta property="og:type" content="website"><meta property="og:title" content="AimRoutine Tracker — Notes de mise à jour Windows 3.13.0">
-<meta property="og:description" content="Amis, équipes et routines de coaching dans Windows 3.13.0.">
+<meta property="og:type" content="website"><meta property="og:title" content="AimRoutine Tracker — Notes de mise à jour Windows 3.14.0">
+<meta property="og:description" content="Panneau d’amis, synchronisation et courbes de progression dans Windows 3.14.0.">
 <meta property="og:image" content="https://aimroutine-tracker.github.io/aimroutine-logo.png?v=3">
 <meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://aimroutine-tracker.github.io/aimroutine-logo.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=2">
@@ -80,8 +80,8 @@
 <section class="ar-note-hero">
  <div class="ar-note-hero-copy"><p class="ar-note-eyebrow"><span class="fr">APPLICATION WINDOWS</span><span class="en">WINDOWS APP</span></p>
   <h1><span class="fr">Notes de mise à jour</span><span class="en">Release notes</span></h1>
-  <p><span class="fr">La version 3.13.0 ajoute les amis, les équipes et les programmes du coach sur le site et sous Windows.</span><span class="en">Version 3.13.0 brings friends, teams and coach assignments to the website and Windows.</span></p>
-  <div class="ar-note-actions"><a class="ar-note-button" href="#version-3-13-0"><span class="fr">Voir les nouveautés 3.13.0</span><span class="en">See what’s new in 3.13.0</span></a><a class="ar-note-button-ghost" href="#historique-windows"><span class="fr">Consulter les archives</span><span class="en">Browse the archives</span></a></div>
+  <p><span class="fr">La version 3.14.0 te permet de discuter pendant ta séance et de suivre ta progression exercice par exercice.</span><span class="en">Version 3.14.0 lets you chat during a workout and review progress for each exercise.</span></p>
+  <div class="ar-note-actions"><a class="ar-note-button" href="#version-3-14-0"><span class="fr">Voir les nouveautés 3.14.0</span><span class="en">See what’s new in 3.14.0</span></a><a class="ar-note-button-ghost" href="#historique-windows"><span class="fr">Consulter les archives</span><span class="en">Browse the archives</span></a></div>
  </div>
  <figure class="ar-note-hero-art">
   <img src="aimroutine-311-startup.webp" alt="Écran de démarrage avec les options de connexion et le mode hors ligne / Startup screen with sign-in options and offline mode" width="1440" height="960" decoding="async">
@@ -92,7 +92,8 @@
 <aside class="ar-note-side" aria-label="Sommaire des notes de version">
 <div class="ar-note-toc">
  <p class="ar-note-eyebrow"><span class="fr">NAVIGATION RAPIDE</span><span class="en">JUMP TO A VERSION</span></p>
- <a class="ar-note-latest" href="#version-3-13-0"><span class="fr">3.13.0 · Amis et équipes</span><span class="en">3.13.0 · Friends and teams</span></a>
+ <a class="ar-note-latest" href="#version-3-14-0"><span class="fr">3.14.0 · Amis et suivi</span><span class="en">3.14.0 · Friends and insights</span></a>
+ <a href="#version-3-13-0"><span class="fr">3.13.0 · Amis et équipes</span><span class="en">3.13.0 · Friends and teams</span></a>
  <a href="#version-3-11-0"><span class="fr">3.11.0 · Connexion au démarrage</span><span class="en">3.11.0 · Sign-in at startup</span></a>
  <a href="#version-3-10-0"><span class="fr">3.10.0 · Synchronisation Windows</span><span class="en">3.10.0 · Windows sync</span></a>
  <a href="#version-3-9"><span class="fr">3.9.x · Interface et mini-chrono</span><span class="en">3.9.x · Interface and mini-timer</span></a>
@@ -120,7 +121,14 @@
 <div class="ar-note-body">
 <section class="ar-note-recent" aria-labelledby="recent-version-heading">
  <h2 id="recent-version-heading"><span class="fr">Versions récentes</span><span class="en">Recent releases</span></h2>
- <details class="ar-note-chapter ar-note-modern" open id="version-3-13-0">
+ <details class="ar-note-chapter ar-note-modern" open id="version-3-14-0">
+ <summary><span class="ar-note-heading"><span class="ar-note-tag">WINDOWS 3.14.0</span><span class="ar-note-heading-title"><span class="fr">Tes amis à portée de clic</span><span class="en">Your friends, one click away</span></span></span><span class="ar-note-chevron" aria-hidden="true">⌄</span></summary>
+ <div class="ar-note-content"><ul>
+ <li><span class="fr">Sur Windows, clique sur l’icône des amis près de ton profil pour discuter sans quitter ton entraînement. Échap referme le panneau.</span><span class="en">On Windows, open Friends next to your profile to chat without leaving training. Press Escape to close the panel.</span></li>
+ <li><span class="fr">Les nouveaux résultats Windows partent plus vite vers ton compte. Le site et l’application reçoivent un signal pour actualiser les informations partagées quand l’espace social est ouvert.</span><span class="en">New Windows results sync sooner. When Social is open, a signal tells the app and website to refresh shared information.</span></li>
+ <li><span class="fr">Dans <a href="social.html">Amis et équipes</a>, suis la courbe du score ou de la précision sur un exercice. Compare des durées identiques et retrouve le conseil pour la prochaine séance dans tes rapports PDF et CSV.</span><span class="en">In <a href="social.html">Friends and teams</a>, chart scores or accuracy for a specific exercise. Compare matching durations and include next-session advice in your PDF and CSV reports.</span></li>
+ </ul></div></details>
+ <details class="ar-note-chapter ar-note-modern" id="version-3-13-0">
  <summary><span class="ar-note-heading"><span class="ar-note-tag">WINDOWS 3.13.0</span><span class="ar-note-heading-title"><span class="fr">Amis, équipes et coaching · Bêta</span><span class="en">Friends, teams and coaching · Beta</span></span></span><span class="ar-note-chevron" aria-hidden="true">⌄</span></summary>
  <div class="ar-note-content"><ul>
  <li><span class="fr">Ouvre Social dans le logiciel ou <a href="social.html">Amis et équipes</a> sur le site. Active la recherche dans Confidentialité pour que tes amis puissent te trouver.</span><span class="en">Open Social on Windows or <a href="social.html">Friends and teams</a> online. Enable search under Privacy so friends can find you.</span></li>
