@@ -42,23 +42,44 @@ function mean(values) {
   return values.length ? values.reduce((total,x)=>total+x,0)/values.length : null;
 }
 
-function scenarioStats(rows) {
-  const {software,exercise,durationSeconds} = rows[0];
-  const scored = rows.filter(row=>Number.isFinite(row.score));
-  const accurate = rows.filter(row=>Number.isFinite(row.accuracy));
-  const metric = scored.length >= 6 || (scored.length && accurate.length < 6) ? 'score' : 'accuracy';
-  const measured = metric === 'score' ? scored : accurate;
+function measure(measured, metric) {
   const values = measured.map(row=>row[metric]);
   const recent = measured.slice(-6);
   const average = mean(values);
-  const comparable = recent.length === 6 && new Set(recent.map(row=>row.date)).size >= 3;
-  const change = comparable ? mean(values.slice(-3)) - mean(values.slice(-6,-3)) : null;
+  const recentDays = new Set(recent.map(row=>row.date)).size;
+  // The feed has UTC dates, but no reliable order within a day. Never
+  // assign tied attempts to different windows based on an arbitrary ID.
+  const splitDay = recent.length === 6 && (recent[2].date === recent[3].date ||
+    measured.at(-7)?.date === recent[0].date);
+  const comparable = recent.length === 6 && recentDays >= 3 && !splitDay;
+  const previousMean = comparable ? mean(values.slice(-6,-3)) : null;
+  const recentMean = comparable ? mean(values.slice(-3)) : null;
+  const daily = [];
+  for (const row of measured) {
+    if (daily.at(-1)?.date !== row.date) daily.push({date:row.date, value:0, count:0});
+    const day = daily.at(-1);
+    day.value += row[metric];
+    day.count++;
+  }
+  for (const day of daily) day.value /= day.count;
   return {
-    key:scenarioKey(rows[0]),software,exercise,durationSeconds,metric,
+    metric, daily, recentDays, splitDay, previousMean, recentMean,
     record:values.length ? Math.max(...values) : null,
-    average, count:values.length, change,
+    average, count:values.length, change:comparable ? recentMean - previousMean : null,
     variation:values.length >= 3 ? Math.sqrt(mean(values.map(x=>(x-average)**2))) : null,
     recent:recent.map(row=>({date:row.date, value:row[metric]})),
+  };
+}
+
+function scenarioStats(rows) {
+  const {software,exercise,durationSeconds,difficulty,protocol} = rows[0];
+  const score = measure(rows.filter(row=>Number.isFinite(row.score)), 'score');
+  const accuracy = measure(rows.filter(row=>Number.isFinite(row.accuracy) && row.accuracy >= 0 && row.accuracy <= 100), 'accuracy');
+  const useScore = score.count >= 6 || accuracy.count < 6 && (score.count || !accuracy.count);
+  const alternate = useScore ? accuracy : score;
+  return {
+    key:scenarioKey(rows[0]),software,exercise,durationSeconds,difficulty,protocol,
+    ...(useScore ? score : accuracy), alternate:alternate.count ? alternate : null,
   };
 }
 
@@ -117,7 +138,7 @@ export function impact(matches, start) {
 export function coachingCsv(rows) {
   return '\ufeff'+rows.map(row=>row.map(value=>{
     let text=String(value ?? '');
-    if (typeof value === 'string' && /^\s*[=+@-]/.test(text)) text="'"+text;
+    if (typeof value === 'string' && /^(?:[\t\n\r]|[\s\u0000-\u001f]*[=+@\-＝＋＠－])/.test(text)) text="'"+text;
     return '"'+text.replaceAll('"','""')+'"';
   }).join(';')).join('\r\n');
 }

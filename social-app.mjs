@@ -22,19 +22,27 @@ export function mountSocial(container,options) {
   const life=new AbortController(), {signal}=life;
   let overview,active,section,params={},refreshSection,timer,toastTimer,queue,requestNumber=0,dirty=false,updating=false;
   const lang=options.lang||'fr';
-  const call=async(action,payload={},requestId=crypto.randomUUID())=>{
+  let directory,navKey='',quickKey='',pendingSignal=false,quickTicket=0,lastContacts=0;
+  const request=async(action,payload={},requestId=crypto.randomUUID())=>{
     if(signal.aborted)throw new DOMException('Closed','AbortError');
     let result;
     try {result=await options.call(action,payload,requestId)}
     catch(e){
       // Reuse the same action ID if Windows lost an acknowledgement in transit.
-      if(options.subscribe||e.code!=='unavailable'||signal.aborted)throw e;
+      if(!options.pollMs||e.code!=='unavailable'||signal.aborted)throw e;
       await new Promise(resolve=>setTimeout(resolve,750));
       if(signal.aborted)throw new DOMException('Closed','AbortError');
       result=await options.call(action,payload,requestId);
     }
     if(signal.aborted)throw new DOMException('Closed','AbortError');
     return result;
+  };
+  // The quick contacts and the directory often open together. Share only the
+  // ongoing read, never a cached directory from a previous user or permission.
+  const call=(action,payload={},requestId)=>{
+    if(action!=='friends.list'||Object.keys(payload).length)return request(action,payload,requestId);
+    if(!directory)directory=request(action,payload,requestId).finally(()=>{directory=null});
+    return directory;
   };
   container.innerHTML=`<div class="so-root" lang="${lang}">
     <div class="so-top"><div class="so-person"><span class="so-initials"></span><div><small>AIMROUTINE / SOCIAL</small><strong></strong></div></div>
@@ -60,14 +68,24 @@ export function mountSocial(container,options) {
   }
   function navigation(){
     const permitted=canCoach(overview.teams);
+    const key=[section,permitted,overview.unread,overview.me.id,overview.me.name].join('|');
+    if(navKey===key)return;
+    navKey=key;
     find('nav').innerHTML=Object.entries(sections).filter(([key])=>key!=='coach'||permitted).map(([key,[fr,en,path]])=>
       `<button data-section="${key}" aria-label="${t(fr,en)}" title="${t(fr,en)}" ${section===key?'aria-current="page"':''}>${icon(path)}<span>${t(fr,en)}</span>${key==='notifications'&&overview.unread?'<b>'+h(overview.unread)+'</b>':''}</button>`).join('');
     find('.so-initials').textContent=Array.from(overview.me.name).slice(0,2).join('').toUpperCase();
     find('.so-person strong').textContent=overview.me.name;
   }
   async function quick(){
-    const list=await call('friends.list',{sort:'status'});
-    find('.so-quick').innerHTML=`<small>${t('Accès rapide','Quick access')}</small>`+(list.friends.slice(0,5).map(f=>
+    const ticket=++quickTicket;
+    const list=await call('friends.list');
+    if(signal.aborted||ticket!==quickTicket)return;
+    lastContacts=Date.now();
+    const contacts=list.friends.slice().sort((a,b)=>Number(b.status==='online')-Number(a.status==='online')).slice(0,5);
+    const key=JSON.stringify(contacts.map(({id,name,status})=>[id,name,status]));
+    if(key===quickKey&&find('.so-quick').childElementCount)return;
+    quickKey=key;
+    find('.so-quick').innerHTML=`<small>${t('Accès rapide','Quick access')}</small>`+(contacts.map(f=>
       `<button data-dm="${h(f.id)}" title="${h(f.name)}"><i class="so-dot ${h(f.status)}"></i><span>${h(f.name)}</span>${icon('M5 12h14 M14 7l5 5-5 5')}</button>`).join('')||
       `<button data-search>＋ ${t('Ajouter un ami','Find friends')}</button>`)+
       `<button data-private>${t('Confidentialité','Privacy')}</button><button data-export>${t('Exporter mes données','Export my data')}</button>`;
@@ -108,8 +126,8 @@ export function mountSocial(container,options) {
     content.innerHTML='<div class="so-card so-stack" role="alert">'+h(errorText(e))+'<button class="so-btn" data-retry>'+t('Réessayer','Retry')+'</button></div>';
   }
   async function sync(mode){
-    if(signal.aborted||document.hidden&&mode==='poll')return;
-    if(updating){if(mode==='force'||(mode==='signal'&&!queue))queue=mode;return}
+    if(signal.aborted||document.hidden&&['poll','signal'].includes(mode))return;
+    if(updating){if(mode==='force'||queue!=='force'&&mode==='signal'||!queue&&mode==='own')queue=mode;return}
     updating=true;
     const ticket=++requestNumber;
     try{
@@ -119,12 +137,12 @@ export function mountSocial(container,options) {
       const first=!overview, changed=data.revision!==overview?.revision;
       const permissionsChanged=!first&&JSON.stringify(data.teams)!==JSON.stringify(overview.teams);
       overview=data;
-      navigation();
-      if(first||changed||mode==='force'||mode==='poll')quick().catch(()=>{});
-      if(first)await go(options.join?'teams':'friends',options.join?{join:options.join}:{});
+      if(!first)navigation();
+      if(first||changed||mode==='force'||Date.now()-lastContacts>=55000)quick().catch(()=>{});
+      if(first)await go(options.join?'teams':options.initialSection||'friends',options.join?{join:options.join}:options.initialParams||{});
       else if(permissionsChanged||mode==='force')await go(section,params);
-      else if(mode!=='counts'&&mode!=='own'&&(changed||mode==='signal'||mode==='poll')){
-        if(refreshSection)await refreshSection();
+      else if(mode!=='counts'&&mode!=='own'&&(changed||mode==='poll')){
+        if(refreshSection)await refreshSection({changed,dirty});
         else if(!dirty&&!content.contains(document.activeElement)&&['coach','assignments','compare'].includes(section))await go(section,params);
         else if(changed||mode==='signal'){
           if(!dirty&&!content.contains(document.activeElement))await go(section,params);
@@ -143,8 +161,15 @@ export function mountSocial(container,options) {
     }
   }
   function schedule(own=false){
-    clearTimeout(timer);
-    timer=setTimeout(()=>sync(own?'own':'signal'),own?320:650);
+    if(signal.aborted)return;
+    if(!own)pendingSignal=true;
+    if(timer)return;
+    timer=setTimeout(()=>{
+      timer=null;
+      const mode=pendingSignal?'signal':'own';
+      pendingSignal=false;
+      void sync(mode);
+    },90);
   }
   base.addEventListener('click',async e=>{
     const button=e.target.closest('button');
@@ -165,7 +190,7 @@ export function mountSocial(container,options) {
   },{signal});
   content.innerHTML=loading();void sync('force');
   const unsubscribe=options.subscribe?.(()=>schedule());
-  const polling=setInterval(()=>sync('poll'),options.subscribe?60000:20000);
+  const polling=setInterval(()=>sync('poll'),options.pollMs||(options.subscribe?60000:20000));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void sync('poll')},{signal});
   window.addEventListener('online',()=>sync('poll'),{signal});
   return ()=>{life.abort();active?.abort();clearInterval(polling);clearTimeout(timer);clearTimeout(toastTimer);unsubscribe?.();base.remove()};

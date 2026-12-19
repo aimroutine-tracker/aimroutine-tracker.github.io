@@ -3,8 +3,17 @@ import {summarize, previousRange, rangeFor, shiftDay, scenarioKey, trainingDays}
 
 const tools = ['Aim Lab', "Kovaak's", 'Oblivity', 'Valorant'];
 const today = () => new Date().toISOString().slice(0,10);
-const number = value => Number.isFinite(value) ? value.toLocaleString(t('fr-FR','en-GB'),{maximumFractionDigits:2}) : '—';
-const date = value => new Date(value+'T12:00Z').toLocaleDateString(t('fr-FR','en-GB'), {dateStyle:'medium',timeZone:'UTC'});
+const formats = new Map();
+function format() {
+  const locale=t('fr-FR','en-GB');
+  if (!formats.has(locale)) formats.set(locale, {
+    number:new Intl.NumberFormat(locale,{maximumFractionDigits:2}),
+    date:new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'UTC'}),
+  });
+  return formats.get(locale);
+}
+const number = value => Number.isFinite(value) ? format().number.format(value) : '—';
+const date = value => format().date.format(new Date(value+'T12:00Z'));
 const minutes = seconds => number(seconds/60)+' min';
 const option = (value,label,selected=false) => `<option value="${h(value)}"${selected?' selected':''}>${h(label)}</option>`;
 const button = (action,text,kind='') => `<button type="button" class="so-btn ${kind}" data-coach="${h(action)}">${h(text)}</button>`;
@@ -46,9 +55,12 @@ function animate(target) {
   if (!counters.length && !bars.length) return;
   const start = performance.now();
   function frame(now) {
-    if (!target.isConnected) return;
+    if (!target.isConnected || !(bars[0]||counters[0]).isConnected) return;
     const fraction = Math.min(1,(now-start)/400);
-    for (const el of counters) el.textContent = number(Math.round(Number(el.dataset.coachValue)*fraction*10)/10);
+    for (const el of counters) {
+      const value=Number(el.dataset.coachValue);
+      el.textContent=number(fraction===1?value:Math.round(value*fraction));
+    }
     for (const bar of bars) bar.value = Number(bar.dataset.amount)*fraction;
     if (fraction<1) requestAnimationFrame(frame);
   }
@@ -183,6 +195,13 @@ function feedbackForm(members,staff,edit={}) {
   </details>`;
 }
 
+function scenarioName(row) {
+  const parts=[row.software,row.exercise.trim(),row.durationSeconds+' s'];
+  if (row.difficulty!=null) parts.push(t('Niv. ','Lvl ')+row.difficulty);
+  if (row.protocol!=null) parts.push(String(row.protocol));
+  return parts.join(' · ');
+}
+
 function reportControls(players) {
   const ranges = [[1,t("Aujourd’hui","Today")],[7,t('7 jours','7 days')],[14,t('14 jours','14 days')],[30,t('30 jours','30 days')],
     [90,t('90 jours','90 days')],['all',t('Depuis le début','All time')],['custom',t('Période personnalisée','Custom range')]];
@@ -205,10 +224,11 @@ function filterScenarios(form,players) {
   const previous=form.elements.exercise.value;
   const scenarios=new Map();
   for (const p of players) {
+    if (form.elements.player.value && p.id!==form.elements.player.value) continue;
     for (const row of p.history||[]) {
-      if (!row.exercise?.trim() || (tool && row.software!==tool)) continue;
+      if (!row.exercise?.trim() || !row.software || row.software==='Non précisé' || (tool && row.software!==tool)) continue;
       const key=scenarioKey(row);
-      scenarios.set(key, row.software+' · '+row.exercise+' · '+row.durationSeconds+' s');
+      scenarios.set(key,scenarioName(row));
     }
   }
   form.elements.exercise.innerHTML=option('',t('Tous les exercices','All exercises')) +
@@ -231,16 +251,45 @@ function comparative(players,form) {
       goals:programs.filter(a=>a.kind==='goal'&&['achieved','exceeded'].includes(a.progress.status)).length,
       routines:routines.length,missed:routines.filter(a=>a.progress.status==='missed').length};
   });
-  return {range,previous,chosen,summaries,drill};
+  const drillName=drill?form.elements.exercise.selectedOptions[0].textContent:null;
+  return {range,previous,chosen,summaries,drill,drillName,software};
+}
+
+const metricLabel = s => s.metric==='accuracy' ? t('Précision (%)','Accuracy (%)') : 'Score';
+function measured(s, value, delta=false) {
+  if (!Number.isFinite(value)) return '—';
+  return (delta && value>=0.005?'+':'')+number(Math.abs(value)<0.005 ? 0 : value)+
+    (s.metric==='accuracy' ? (delta?' pts':' %') : '');
+}
+const method = () => t('Les 3 derniers essais sont comparés aux 3 précédents sur au moins 3 jours UTC, sans diviser une journée. Un écart type faible indique des résultats plus réguliers. Les écarts de précision sont en points.',
+  'Change compares the last 3 attempts with the previous 3 across at least 3 UTC days, keeping each day together. A smaller standard deviation means more consistent results. Accuracy differences are in percentage points.');
+const sampleSize = item => t(
+  `${item.count} ${item.count===1?'essai':'essais'} sur ${item.daily.length} ${item.daily.length===1?'jour':'jours'}`,
+  `${item.count} ${item.count===1?'attempt':'attempts'} over ${item.daily.length} ${item.daily.length===1?'day':'days'}`);
+function byMetric(s,kind) {
+  if (s?.metric===kind) return s;
+  return s?.alternate?.metric===kind ? s.alternate : null;
 }
 
 function advice(item) {
-  if (item.change===null) return t('Mesure au moins six essais sur trois jours dans les mêmes conditions.','Record at least six attempts across three days under matching conditions.');
-  const amount=number(Math.abs(item.change))+(item.metric==='accuracy'?' pts':'');
-  if (item.change<0) return t(`Recul de ${amount}. Reprends cet exercice à rythme réduit pour contrôler le geste.`,
-    `Down ${amount}. Repeat this exercise at a slower pace to check control.`);
-  if (item.change>0) return t(`Hausse de ${amount}. Confirme-la avec trois essais identiques.`,`Up ${amount}. Confirm it with three equivalent attempts.`);
-  return t('Moyenne stable. Vérifie la dispersion des résultats avant de changer la difficulté.','Stable average. Review the spread before changing difficulty.');
+  if (!item.count) return t('Enregistre un score ou une précision pour obtenir un premier repère.',
+    'Log a score or accuracy to establish a baseline.');
+  if (item.count<6) return t(`${item.count} ${item.count===1?'essai':'essais'} sur 6. Répartis les essais sur au moins 3 jours, à durée et difficulté constantes.`,
+    `${item.count} of 6 attempts logged. Spread the attempts across at least 3 days with the same duration and difficulty.`);
+  if (item.recentDays<3) return t('Les 6 derniers essais couvrent moins de 3 jours. Reprends la mesure un autre jour.',
+    'The last 6 attempts span fewer than 3 days. Record another attempt on a different day.');
+  if (item.splitDay) return t('L’ordre des essais le même jour est inconnu. Suis les moyennes par jour ou fais 1 essai par jour.',
+    'The order of attempts on the same day is unknown. Use daily averages or log 1 attempt per day.');
+  const baseline=measured(item,item.previousMean), latest=measured(item,item.recentMean);
+  const view=`${baseline} → ${latest}. `;
+  if (Math.abs(item.change)<0.005) return view+t('Moyenne stable. Compare la dispersion sur les 3 prochains essais.',
+    'Stable average. Compare the spread over your next 3 attempts.');
+  if (Math.abs(item.change)<=item.variation) return view+t('L’écart reste dans un écart type de la période. Refais 3 essais identiques avant de changer la difficulté.',
+    'The difference is within one standard deviation for this period. Repeat 3 attempts before changing difficulty.');
+  if (item.change<0) return view+t('Baisse à vérifier. Après une pause, refais 3 essais dans les mêmes conditions et compare la moyenne.',
+    'Check the drop after a break. Repeat 3 attempts under the same conditions and compare the average.');
+  return view+t('Hausse à confirmer. Essaie de maintenir cette moyenne sur 3 essais un autre jour.',
+    'Check whether you can sustain this average over 3 attempts on another day.');
 }
 
 function metrics(p) {
@@ -253,18 +302,118 @@ function metricNames() {
     t('Série max.','Longest streak'),t('Routines validées','Routines completed'),t('Manquées','Missed'),t('Objectifs atteints','Goals reached')];
 }
 
+function plot(area, s, focus) {
+  const {daily}=s;
+  const pointLabel = day => `${date(day.date)} · ${measured(s,day.value)} · N = ${day.count}`;
+  if (daily.length===1) {
+    area.innerHTML=`<strong>${pointLabel(daily[0])}</strong>${muted(t('La courbe apparaîtra dès le deuxième jour mesuré.',
+      'The chart will appear on the second measured day.'))}`;
+    return;
+  }
+  const values=daily.map(day=>day.value);
+  const min=Math.min(...values),max=Math.max(...values);
+  const pad=Math.max((max-min)*.12,.01,max===min?Math.abs(max)*.05:0);
+  const low=min<0 ? min-pad : Math.max(0,min-pad);
+  const high=s.metric==='accuracy'?Math.min(100,max+pad):max+pad;
+  const x = i=>i/(daily.length-1);
+  const y = i=>(high-values[i])/(high-low);
+  const line=daily.map((_,i)=>`${(x(i)*1000).toFixed(2)},${(y(i)*160).toFixed(2)}`).join(' ');
+  const label=t('Moyenne par jour mesuré','Average per measured day');
+  area.innerHTML=`<div class="so-trend-caption"><span>${label}</span><output data-point></output></div>
+    <div class="so-trend-plot">
+      <div class="so-trend-axis">${[high,(high+low)/2,low].map(n=>`<span>${number(n)}</span>`).join('')}</div>
+      <div class="so-trend-line">
+        <svg aria-hidden="true" width="100%" height="160">
+          <svg width="100%" height="160" viewBox="0 0 1000 160" preserveAspectRatio="none">
+            <path d="M0 160 L${line} L1000 160Z" fill="currentColor" opacity=".1"/>
+            <polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+          </svg>
+          ${daily.length<=30?daily.map((_,i)=>`<circle cx="${x(i)*100}%" cy="${y(i)*100}%" r="3" fill="currentColor"/>`).join(''):''}
+          <line y1="0" y2="100%" stroke="currentColor" stroke-dasharray="4 4"/>
+          <circle data-marker r="5" stroke="currentColor" stroke-width="3" fill="white"/>
+        </svg>
+        <input type="range" min="0" max="${daily.length-1}" aria-label="${label}">
+      </div>
+    </div>
+    <div class="so-trend-dates"><span>${date(daily[0].date)}</span><span>${date(daily.at(-1).date)}</span></div>`;
+  const slider=area.querySelector('input'), marker=area.querySelector('[data-marker]');
+  const guide=area.querySelector('line'), point=area.querySelector('output');
+  function inspect(i) {
+    if (i===slider.valueAsNumber && slider.hasAttribute('aria-valuetext') && focus.day===daily[i].date) return;
+    focus.day=daily[i].date;
+    slider.value=i;
+    slider.setAttribute('aria-valuetext',point.textContent=pointLabel(daily[i]));
+    const column=x(i)*100+'%';
+    guide.setAttribute('x1',column);
+    guide.setAttribute('x2',column);
+    marker.setAttribute('cx',column);
+    marker.setAttribute('cy',y(i)*100+'%');
+  }
+  const start=daily.findIndex(day=>day.date===focus.day);
+  inspect(start===-1?daily.length-1:start);
+  slider.addEventListener('input',()=>inspect(slider.valueAsNumber));
+  slider.addEventListener('pointermove',event=>{
+    if (event.pointerType==='mouse' && !event.buttons)
+      inspect(Math.round(Math.min(1,Math.max(0,event.offsetX/slider.clientWidth))*(daily.length-1)));
+  });
+}
+
+function renderTrend(area,summaries,focus) {
+  const entries=summaries.flatMap(player=>player.current.scenarios.filter(s=>s.count).map(s=>({player,s})));
+  if (!entries.length) { area.hidden=true; return; }
+  const saved=entries.findIndex(({player,s})=>player.id===focus.player && s.key===focus.key);
+  const initial=saved>=0?saved:entries.reduce((best,e,i)=>e.s.count>entries[best].s.count?i:best,0);
+  const title=({player,s})=>player.name+' · '+scenarioName(s);
+  area.innerHTML=`<div class="so-trend-head"><h3>${t('Évolution par exercice','Exercise trends')}</h3>
+    ${entries.length>1 ? select('trend',t('Joueur et exercice','Player and exercise'),
+      entries.map((entry,i)=>option(i,title(entry),i===initial)).join('')) : ''}
+    <div class="so-row" data-trend-metrics></div></div><div class="so-stack" data-trend-body></div>`;
+  const selector=area.querySelector('select'), body=area.querySelector('[data-trend-body]');
+  const toggles=area.querySelector('[data-trend-metrics]');
+  function show(index,metric) {
+    const entry=entries[index], {player,s}=entry;
+    const current=byMetric(s,metric)||s;
+    if (focus.player!==player.id || focus.key!==s.key) focus.day=null;
+    Object.assign(focus,{player:player.id,key:s.key,metric:current.metric});
+    if (s.alternate) {
+      if (!toggles.childElementCount) toggles.innerHTML=['score','accuracy'].map(kind=>
+        `<button type="button" class="so-btn" data-metric="${kind}">${metricLabel({metric:kind})}</button>`).join('');
+      for (const button of toggles.children) button.setAttribute('aria-pressed',String(button.dataset.metric===current.metric));
+    } else toggles.replaceChildren();
+    const stats=[
+      [t('Moyenne','Average'),measured(current,current.average)],
+      [t('Record','Best'),measured(current,current.record)],
+      [t('Écart type','Std. deviation'),measured(current,current.variation,true).replace(/^\+/,'')],
+      [t('Évolution','Change'),measured(current,current.change,true)],
+    ];
+    body.innerHTML=`<div>${selector?'':'<strong>'+h(title(entry))+'</strong>'}${muted(metricLabel(current)+' · '+sampleSize(current))}</div>
+      <div class="so-trend-stats">${stats.map(([label,value])=>`<div><small>${label}</small><strong>${value}</strong></div>`).join('')}</div>
+      <div class="so-trend-chart"></div>
+      <div class="so-trend-advice"><strong>${t('Prochaine séance','Next session')}</strong><p>${advice(current)}</p></div>
+      ${muted(method())}`;
+    plot(body.querySelector('.so-trend-chart'),current,focus);
+  }
+  selector?.addEventListener('change',()=>show(selector.selectedIndex,focus.metric));
+  toggles.addEventListener('click',event=>{
+    const metric=event.target.dataset.metric;
+    if (metric && metric!==focus.metric) show(selector?.selectedIndex??0,metric);
+  });
+  show(initial,saved>=0?focus.metric:null);
+}
+
 function progression(summaries) {
   const values = trainingDays(summaries.flatMap(p=>p.current.rows));
   if (!values.length) return empty();
   const recent=values.slice(-30);
   const max=Math.max(...recent.map(day=>day.seconds));
-  return `<h4>${t('Durée par jour actif','Time per active day')}</h4>
+  return `<section class="so-card so-stack"><h4>${t('Durée par jour actif','Time per active day')}</h4>
     <div class="so-coach-bars">${recent.map(day=>{
-      const label=date(day.date)+' · '+minutes(day.seconds);
+      const label=date(day.date)+' · '+minutes(day.seconds)+' · N = '+day.sessions;
       return `<button type="button" class="so-coach-bar" aria-label="${h(label)}" title="${h(label)}" data-day="${day.date}">
         <progress value="${day.seconds}" data-amount="${day.seconds}" max="${max}"></progress></button>`;
     }).join('')}</div>
-    <output data-coach-day>${interval(recent[0].date,recent.at(-1).date)} · ${t('30 jours actifs maximum','Up to 30 active days')}</output>`;
+    <output data-coach-day>${recent.length===1 ? date(recent[0].date)+' · '+minutes(recent[0].seconds)+' · N = '+recent[0].sessions :
+      interval(recent[0].date,recent.at(-1).date)+' · '+t('30 jours actifs maximum','Up to 30 active days')}</output></section>`;
 }
 
 function ranking(summaries,drill) {
@@ -276,7 +425,7 @@ function ranking(summaries,drill) {
   ];
   if (drill) {
     for (const kind of ['score','accuracy']) {
-      const field = p=>p.current.scenarios.find(s=>s.metric===kind);
+      const field = p=>byMetric(p.current.scenarios[0],kind);
       if (!rows.some(p=>field(p)?.count)) continue;
       const unit=kind==='score'?'Score':t('Précision','Accuracy');
       indicators.push([unit+' · '+t('Record','Best'),p=>field(p)?.record,v=>number(v)+(kind==='accuracy'?' %':'')]);
@@ -292,20 +441,18 @@ function ranking(summaries,drill) {
     }).join('')}</div></details>`;
 }
 
-function playerSheet(player) {
+function playerDetails(player) {
   const {config,current,programs}=player;
   const configRow=config ? muted(['DPI '+number(config.dpi),t('Sensibilité','Sensitivity')+' '+number(config.sensitivity),
     'eDPI '+number(config.edpi),number(config.pollingRate)+' Hz'].join(' · ')) : '';
-  return `<details class="so-card"><summary>${who(player)}${player.rank?' · '+h(player.rank):''} · ${minutes(current.seconds)}</summary>
-    ${configRow}
+  return `${configRow}
     ${current.scenarios.length?`<h4>${t('Performances par exercice','Performance by exercise')}</h4>
-      ${muted(t('Évolution des trois derniers essais par rapport aux trois précédents, sur trois jours distincts au minimum. Les durées et les logiciels restent séparés.',
-        'Last three attempts versus the previous three across at least three days. Durations and trainers are kept separate.'))}
-      ${table([t('Scénario','Scenario'),t('Mesure','Metric'),'N',t('Record','Best'),t('Moyenne','Mean'),t('Écart type','Standard deviation'),t('Conseil','Recommendation')],
-        current.scenarios.map(s=>[h(s.software)+' · '+h(s.exercise)+' · '+s.durationSeconds+' s',
-          s.metric==='accuracy'?t('Précision','Accuracy'):'Score',s.count,number(s.record),number(s.average),number(s.variation),advice(s)]))}`:''}
+      ${muted(method())}
+      ${table([t('Scénario','Scenario'),t('Mesure','Metric'),'N',t('Record','Best'),t('Moyenne','Mean'),t('Écart type','Standard deviation'),t('Évolution','Change'),t('Conseil','Recommendation')],
+        current.scenarios.flatMap(s=>[s,s.alternate].filter(Boolean).map(metric=>[h(scenarioName(s)),
+          metricLabel(metric),metric.count,number(metric.record),number(metric.average),number(metric.variation),measured(metric,metric.change,true),advice(metric)])))}`:''}
     <details><summary>${t('Résultats récents','Recent results')}</summary>${resultsTable(current.rows.slice(-50).reverse())}</details>
-    ${programs.length?assignments(programs):''}</details>`;
+    ${programs.length?assignments(programs):''}`;
 }
 
 function summaryView(data,rankings) {
@@ -313,36 +460,73 @@ function summaryView(data,rankings) {
   const active=summaries.filter(entry=>entry.current.days>0);
   const total=summaries.reduce((n,entry)=>n+entry.current.seconds,0);
   const labels=[t('Profils autorisés','Shared profiles'),t('Actifs','Active'),t('Inactifs','Inactive'),t('Minutes cumulées','Total minutes')];
-  const values=[summaries.length,active.length,summaries.length-active.length,Math.round(total/60*10)/10];
+  const values=[summaries.length,active.length,summaries.length-active.length,Math.round(total/60*100)/100];
   const denied=chosen.filter(p=>!Array.isArray(p.history));
   const window=range.from==='0001-01-01'?t('Historique disponible','Available history'):interval(range.from,range.to);
   return `<div class="so-grid">${labels.map((label,i)=>`<div class="so-card so-coach-stat"><small>${label}</small>${counter(values[i])}</div>`).join('')}</div>
     ${muted(window+(previous?' · '+t('Comparaison avec le','Compared with')+' '+interval(previous.from,previous.to):''))}
     ${denied.length?muted(t('Entraînement privé','Private training')+' · '+denied.map(who).join(', ')):''}
-    ${summaries.length?`${progression(summaries)}
+    ${summaries.length?`<section class="so-card so-stack so-trend" data-coach-trend></section>
+      ${progression(summaries)}
       ${table(metricNames(),summaries.map(p=>metrics(p).map(v=>h(String(v)))))}
       ${muted(t('Les programmes concernent la période entière, même si tu filtres les exercices. Les 1 000 derniers résultats de chaque compte sont disponibles.',
         'Program totals cover the period independently of the exercise filter. Up to 1,000 recent results per account are available.'))}
       ${rankings?ranking(summaries,drill):''}
-      ${summaries.map(playerSheet).join('')}
-      <div class="so-row">${button('export:pdf',t('Exporter en PDF','Export PDF'))}${button('export:csv',t('Exporter en CSV','Export CSV'))}</div>`:''}
+      ${summaries.map(player=>`<details class="so-card" data-coach-player="${h(player.id)}"><summary>${who(player)}${player.rank?' · '+h(player.rank):''} · ${minutes(player.current.seconds)}</summary></details>`).join('')}
+      <div class="so-row">${button('export:pdf',t('Exporter en PDF','Export PDF'),'primary')}${button('export:csv',t('Exporter en CSV','Export CSV'))}</div>`:''}
     ${muted(t('L’analyse d’impact sur VALORANT nécessite des parties autorisées par Riot. Une évolution en entraînement ne prouve pas un effet en compétition.',
       'Impact analysis requires match data authorized by Riot. Training changes alone do not prove an effect in competitive play.'))}`;
 }
 
-function reportRows(data,feedback) {
-  const rows=[[t('Période','Period'),data.range.from,data.range.to],metricNames()];
-  for (const member of data.summaries) rows.push(metrics(member));
-  rows.push([], [t('Joueur','Player'),t('Logiciel','Trainer'),t('Exercice','Exercise'),'s',t('Mesure','Metric'),'N',
-    t('Record','Best'),t('Moyenne','Mean'),t('Évolution','Change'),t('Conseil','Recommendation')]);
-  for (const member of data.summaries) {
-    for (const s of member.current.scenarios) rows.push([member.name,s.software,s.exercise,s.durationSeconds,s.metric,s.count,s.record,s.average,s.change,advice(s)]);
-    for (const a of member.programs) rows.push([member.name,a.name,a.starts,a.ends,status(a.progress.status),a.progress.percent+' %']);
+export function reportRows(data,feedback,focus={},format='csv') {
+  const {range,previous,summaries,software}=data;
+  const player=t('Joueur','Player'), trainer=t('Logiciel','Trainer'), exercise=t('Exercice','Exercise');
+  const dates=[t('Du','From'),t('Au','To')];
+  const rows=[[t('Période UTC','UTC period'),...dates],
+    [t('Sélection','Selection'),previous?range.from:t('Historique disponible','Available history'),range.to]];
+  if (previous) rows.push([t('Comparaison en minutes','Time comparison'),previous.from,previous.to]);
+  rows.push([], [trainer,exercise],[software||t('Tous','All'),data.drillName||t('Tous','All')]);
+  const selected=summaries.find(p=>p.id===focus.player);
+  const scenario=selected?.current.scenarios.find(s=>s.key===focus.key);
+  const metric=byMetric(scenario,focus.metric);
+  if (metric?.count) {
+    rows.push([], [t('Bilan de l’exercice affiché','Selected exercise summary')],
+      [player,t('Scénario','Scenario'),t('Mesure','Metric'),t('Échantillon','Sample')],
+      [selected.name,scenarioName(scenario),metricLabel(metric),sampleSize(metric)],
+      [], [t('Moyenne','Mean'),t('Record','Best'),t('Écart type','Standard deviation'),t('Évolution','Change')],
+      [number(metric.average),number(metric.record),number(metric.variation),measured(metric,metric.change,true)],
+      [], [t('Dernier jour mesuré','Last measured day'),t('Prochaine séance','Next session')],
+      [metric.daily.at(-1).date,advice(metric)]);
+  }
+  rows.push([], [t('Activité par joueur','Activity by player')],metricNames());
+  const performance=[],plans=[],notes=[];
+  const revised=new Set(feedback.map(n=>n.previous).filter(Boolean));
+  const pdf=format==='pdf';
+  const numeric=value=>pdf?number(value):value;
+  for (const member of summaries) {
+    rows.push(metrics(member));
+    for (const s of member.current.scenarios) {
+      const m=s===scenario && metric ? metric : s;
+      const name=pdf?[scenarioName(s)]:[s.software,s.exercise,s.durationSeconds,s.difficulty??null,s.protocol??null];
+      performance.push([member.name,...name,metricLabel(m),m.count,m.daily.length,numeric(m.record),numeric(m.average),
+        numeric(m.variation),numeric(m.change),advice(m)]);
+    }
+    for (const a of member.programs) plans.push([member.name,a.name,a.starts,a.ends,status(a.progress.status),number(a.progress.percent)+' %']);
     for (const note of feedback) {
-      if (note.player===member.id && note.kind==='report' && note.period_start<=data.range.to && note.period_end>=data.range.from)
-        rows.push([member.name,note.author_name,note.topic,note.comment]);
+      if (note.player===member.id && note.kind==='report' && !revised.has(note.id) && note.period_start<=range.to && note.period_end>=range.from)
+        notes.push([member.name,note.author_name,note.period_start,note.period_end,note.topic,note.comment]);
     }
   }
+  if (performance.length) rows.push([], [t('Performances par exercice','Performance by exercise')], [method()],
+    [player,...(pdf?[t('Scénario','Scenario')]:[trainer,exercise,'s',t('Difficulté','Difficulty'),t('Protocole','Protocol')]),
+      t('Mesure','Metric'),'N',t('Jours','Days'),t('Record','Best'),t('Moyenne','Mean'),t('Écart type','Std. deviation'),t('Évolution','Change'),t('Conseil','Recommendation')],
+    ...performance);
+  if (plans.length) rows.push([], [t('Programmes de la période, tous exercices confondus','Programs during this period, across all exercises')],
+    [player,t('Programme','Program'),...dates,t('État','Status'),t('Avancement','Progress')],...plans);
+  if (notes.length) rows.push([], [t('Rapports du coach','Coaching reports')],
+    [player,t('Auteur','Author'),...dates,t('Sujet','Topic'),t('Observations','Observations')],...notes);
+  rows.push([], [t('Bilan limité aux profils partagés de cette page et aux 1 000 derniers résultats disponibles par joueur. Conseils indicatifs.',
+    'Covers shared profiles on this page and up to 1,000 available results per player. Recommendations are indicative.')]);
   return rows;
 }
 
@@ -380,6 +564,7 @@ function coachError(error) {
   const messages={
     invalid_selection:t('Choisis entre 1 et 100 joueurs.','Choose between 1 and 100 players.'),
     invalid_date:t('Vérifie les dates de début et de fin.','Check your start and end dates.'),
+    selection_changed:t('Les données partagées ont changé. Vérifie la sélection avant d’exporter.','Shared data changed. Check the selection before exporting.'),
     duplicate_exercise:t('Chaque scénario doit être unique pour un même logiciel.','Each trainer scenario must be unique.'),
     invalid_duration:t('Limite de 60 minutes ou 100 étapes, repos compris.','Limit of 60 minutes and 100 steps, including rests.'),
     invalid_goal:t('Vérifie la valeur cible et le scénario.','Check the target and scenario.'),
@@ -403,6 +588,10 @@ export async function renderCoaching(ctx) {
   const mine=section==='assignments';
   let members=[], players=[], feedback=[], programs=[], permissions=[], rankings=false;
   let page=0, more=false, busy=false;
+  const focus={};
+  let version=0, snapshot;
+  const analysisForm=()=>root.querySelector('[data-coach-form="analysis"]');
+  const openPlayers=()=>new Set([...root.querySelectorAll('[data-coach-player][open]')].map(node=>node.dataset.coachPlayer));
   const can=key=>permissions.includes(key);
   const api=(action,payload={})=>call('coach.'+action,{teamId,...payload});
   const heading=mine?t('Mes programmes','My programs'):comparison?t('Comparaison entre amis','Compare friends'):t('Espace coach','Coaching center');
@@ -429,29 +618,68 @@ export async function renderCoaching(ctx) {
     try { await task(); } catch(e) { showError(e); }
     finally { busy=false; area?.removeAttribute('aria-busy'); }
   }
-  function drawAnalysis() {
+  function drawAnalysis(open=openPlayers()) {
     if (signal.aborted) return;
-    const form=root.querySelector('[data-coach-form="analysis"]');
+    const form=analysisForm();
     if (!form) return;
     const summary=root.querySelector('[data-coach-summary]');
-    summary.replaceChildren();
     root.querySelector('.so-coach-error').hidden=true;
-    const data=comparative(players,form);
+    let data;
+    try { data=comparative(players,form); }
+    catch(error) { summary.replaceChildren(); throw error; }
     summary.innerHTML=summaryView(data,rankings);
+    const trend=summary.querySelector('[data-coach-trend]');
+    if (trend) renderTrend(trend,data.summaries,focus);
+    // Build the large per-player tables only when expanded.
+    summary.querySelectorAll('[data-coach-player]').forEach((details,i)=>{
+      function populate() {
+        if (!details.open) return;
+        details.removeEventListener('toggle',populate);
+        details.insertAdjacentHTML('beforeend',playerDetails(data.summaries[i]));
+      }
+      if (open.has(details.dataset.coachPlayer)) { details.open=true; populate(); }
+      else details.addEventListener('toggle',populate);
+    });
     animate(summary);
     return data;
   }
   async function roster() {
-    const result=comparison ? await call('coach.compare',{ids:params.ids}) : await api('roster',{offset:page*10});
-    if (signal.aborted) return;
+    const request=++version;
+    let result;
+    try {
+      result=comparison ? await call('coach.compare',{ids:params.ids}) : await api('roster',{offset:page*10});
+    } catch (error) {
+      if (request===version && !signal.aborted && ['not_allowed','forbidden'].includes(error.code||error.message)) {
+        players=[];
+        snapshot=null;
+        root.querySelector('#so-scenarios')?.replaceChildren();
+        root.querySelector('[data-coach-analysis]')?.replaceChildren();
+      }
+      throw error;
+    }
+    if (signal.aborted || request!==version) return;
+    const next=JSON.stringify(result);
+    const changed=next!==snapshot;
+    snapshot=next;
     players=result.players;
     rankings=comparison || result.rankings;
     more=result.more;
+    return changed;
   }
-  function drawStats() {
+  function savedStats() {
+    const form=analysisForm();
+    if (!form) return;
+    return {filters:new FormData(form),open:openPlayers()};
+  }
+  function drawStats(saved) {
     if (signal.aborted) return;
     const area=root.querySelector('[data-coach-analysis]');
     if (!area) return;
+    const suggestions=root.querySelector('#so-scenarios');
+    if (suggestions) {
+      const names=new Set(players.flatMap(p=>(p.history||[]).map(r=>r.exercise).filter(Boolean)));
+      suggestions.innerHTML=[...names].slice(0,200).map(name=>option(name,name)).join('');
+    }
     const paging=page||more;
     area.innerHTML=`${paging ? `<div class="so-row">${page ? button('prev',t('Précédent','Previous')):''}
       ${muted(t('Analyse du groupe affiché','Current group only')+' · '+(page+1))}
@@ -460,10 +688,30 @@ export async function renderCoaching(ctx) {
         ${t('Activer les classements pour les membres avec accès aux statistiques','Enable rankings for members with statistics access')}</label>`:''}
       ${reportControls(players)}`;
     const form=area.querySelector('form');
+    for (const key of ['period','player','software','from','to']) {
+      if (!saved?.filters.has(key)) continue;
+      const field=form.elements[key],value=saved.filters.get(key);
+      if (!field.options || Array.from(field.options).some(o=>o.value===value)) field.value=value;
+    }
+    const custom=form.querySelector('[data-coach-period]');
+    custom.hidden=custom.disabled=form.elements.period.value!=='custom';
     filterScenarios(form,players);
-    drawAnalysis();
+    const exercise=saved?.filters.get('exercise');
+    if (exercise && Array.from(form.elements.exercise.options).some(o=>o.value===exercise)) form.elements.exercise.value=exercise;
+    return drawAnalysis(saved?.open);
+  }
+  async function exportData() {
+    const changed=await roster();
+    if (signal.aborted) return;
+    const saved=savedStats();
+    const data=changed?drawStats(saved):comparative(players,analysisForm());
+    const form=analysisForm();
+    if (!data.summaries.length || (changed && ['player','software','exercise'].some(key=>
+      saved.filters.get(key)!==form.elements[key].value))) throw Error('selection_changed');
+    return data;
   }
   async function show() {
+    const saved=savedStats();
     if (mine) {
       const [list,notes]=await Promise.all([api('list'),api('feedback')]);
       if (signal.aborted) return;
@@ -479,7 +727,7 @@ export async function renderCoaching(ctx) {
       }
       await roster();
       display(`<div>${button('friends',t('Mes amis','Friends'))}</div><div class="so-stack" data-coach-analysis></div>`);
-      drawStats();
+      drawStats(saved);
       return;
     }
     if (!teamId) {
@@ -505,17 +753,16 @@ export async function renderCoaching(ctx) {
     if (signal.aborted) return;
     await Promise.all([can('stats') && roster(),can('reports') && api('feedback').then(data=>{feedback=data.items;})]);
     if (signal.aborted) return;
-    const scenarios=new Set(players.flatMap(p=>(p.history||[]).map(r=>r.exercise)));
     const limited=members.length<info.team.size || members.length>100;
     display(`<div class="so-row"><h3>${h(info.team.name)}</h3>${button('teams',t('Mes équipes','My teams'))}
       ${button('mine',t('Mes programmes','My programs'))}</div>
       ${limited && (can('routines')||can('reports'))?muted(t('La sélection se limite aux membres visibles. Vérifie les destinataires.','Selection is limited to visible members. Check recipients.')):''}
-      <datalist id="so-scenarios">${[...scenarios].slice(0,200).map(name=>option(name,name)).join('')}</datalist>
+      <datalist id="so-scenarios"></datalist>
       ${can('routines')?programForm(members,false)+programForm(members,true):''}
       ${can('reports')?`<div data-coach-editor>${feedbackForm(members,can('staff'))}</div>`:''}
       ${can('stats')?`<div class="so-stack" data-coach-analysis></div>`:''}
       ${can('reports')?card(t('Évaluations et rapports','Reviews and reports'),feedbackList(feedback,true)):''}`);
-    drawStats();
+    drawStats(saved);
   }
 
   root.addEventListener('change',event=>{
@@ -548,7 +795,7 @@ export async function renderCoaching(ctx) {
     }
     if (form.dataset.coachForm==='analysis') {
       try {
-        if (node.name==='software') filterScenarios(form,players);
+        if (node.name==='software' || node.name==='player') filterScenarios(form,players);
         drawAnalysis();
       } catch(e) { showError(e); }
     }
@@ -612,16 +859,14 @@ export async function renderCoaching(ctx) {
         case 'prev': {
           const original=page;
           page+=action==='next'?1:-1;
-          try { await roster(); drawStats(); } catch(e) { page=original; throw e; }
+          try { await roster(); drawStats(savedStats()); } catch(e) { page=original; throw e; }
           return;
         }
         case 'export': {
           // Recheck sharing before exporting, including for previously opened tabs.
-          await Promise.all([roster(),can('reports') && api('feedback').then(data=>{feedback=data.items;})]);
+          const [data,notes]=await Promise.all([exportData(),can('reports') && api('feedback')]);
           if (signal.aborted) return;
-          const data=drawAnalysis();
-          if (!data.summaries.length) return;
-          return ctx.exportReport({title:heading,rows:reportRows(data,feedback)},id);
+          return ctx.exportReport({title:heading,rows:reportRows(data,notes?.items||[],focus,id)},id);
         }
       }
     });
@@ -631,31 +876,7 @@ export async function renderCoaching(ctx) {
   if (!mine && (comparison || can('stats')) && root.querySelector('[data-coach-analysis]')) {
     return async () => {
       if (busy || signal.aborted) return;
-      const previous = JSON.stringify([players,rankings,more]);
-      try {
-        await roster();
-      } catch (error) {
-        if (['not_allowed','forbidden'].includes(error.code)) {
-          players=[];
-          root.querySelector('[data-coach-analysis]')?.replaceChildren();
-        }
-        throw error;
-      }
-      if (signal.aborted || previous===JSON.stringify([players,rankings,more])) return;
-      const form=root.querySelector('[data-coach-form="analysis"]');
-      if (!form) return;
-      const saved = new FormData(form);
-      drawStats();
-      const next=root.querySelector('[data-coach-form="analysis"]');
-      for (const key of ['period','player','software','exercise','from','to']) {
-        const field=next.elements[key];
-        if (!saved.has(key) || !field) continue;
-        if (key==='exercise') filterScenarios(next,players);
-        if (!field.options || Array.from(field.options).some(o=>o.value===saved.get(key))) field.value=saved.get(key);
-      }
-      const custom=next.querySelector('[data-coach-period]');
-      custom.hidden=custom.disabled=next.elements.period.value!=='custom';
-      drawAnalysis();
+      if (await roster()) drawStats(savedStats());
     };
   }
 }

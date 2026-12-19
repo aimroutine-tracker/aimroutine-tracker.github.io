@@ -21,12 +21,25 @@ async function exportReport({title,rows},format){
   if(format==='pdf'){
     const page=document.createElement('article');
     page.className='so-print';page.append(Object.assign(document.createElement('h1'),{textContent:title}));
-    const table=document.createElement('table');
+    let table,columns=0;
+    page.prepend(Object.assign(document.createElement('small'),{textContent:'AIMROUTINE   /   '+t('BILAN','REPORT')}));
     for(const row of rows){
-      const tr=table.insertRow();
+      if(row.length===1){
+        page.append(Object.assign(document.createElement(String(row[0]).length>100?'p':'h2'),{textContent:row[0]}));
+        columns=0;continue;
+      }
+      if(!row.length){columns=0;continue}
+      if(row.length!==columns){
+        columns=row.length;table=document.createElement('table');page.append(table);
+        const head=table.createTHead().insertRow();
+        for(const v of row)head.append(Object.assign(document.createElement('th'),{textContent:v??'',scope:'col'}));
+        table.createTBody();
+        continue;
+      }
+      const tr=table.tBodies[0].insertRow();
       for(const value of row)tr.insertCell().textContent=value??'';
     }
-    page.append(table);document.body.append(page);
+    document.body.append(page);
     try{window.print()}finally{page.remove()}
     return true;
   }
