@@ -42,7 +42,44 @@ function problem(e){
   return t('Le service est indisponible. Vérifie ta connexion.','Service unavailable. Check your connection.');
 }
 
-let opening;
+let opening,client,owner=null,revision=0;
+const authKey='sb-lmzswtzboobpokumxzhy-auth-token';
+
+function setSession(session){
+  revision++;
+  const user=session?.user;
+  const next=session?.access_token&&user?.id&&!user.is_anonymous?user.id:null;
+  if(next!==owner){
+    const focused=panel.contains(document.activeElement)||document.activeElement===trigger;
+    close(false);
+    owner=next;
+    if(focused)account.focus({preventScroll:true});
+  }
+  trigger.hidden=!owner;
+}
+
+async function refreshSession(){
+  const ticket=++revision;
+  try{
+    // On public pages a saved token only tells us when to load the auth client.
+    if(!client&&!document.querySelector('#auth-panel, #social-host')&&!localStorage.getItem(authKey)){
+      setSession(null);
+      return;
+    }
+    if(!client){
+      const api=await import('./cloud-client-v7.mjs');
+      if(ticket!==revision)return;
+      client=api;
+      client.supabase.auth.onAuthStateChange((event,session)=>{
+        setSession(event==='SIGNED_OUT'||event==='PASSWORD_RECOVERY'?null:session);
+      });
+    }
+    const {data,error}=await client.supabase.auth.getSession();
+    if(ticket===revision)setSession(error?null:data?.session);
+  }catch{
+    if(ticket===revision)setSession(null);
+  }
+}
 function labels(){
   trigger.title=trigger.ariaLabel=t('Amis','Friends');
   account.ariaLabel=t('Mon compte','My account');
@@ -77,18 +114,10 @@ function directoryTitle(){
   const add=t('Ajouter un ami','Add a friend');
   return `${people}<h2>${t('Mes amis','Friends')}</h2><a href="social.html#friends=search" aria-label="${add}" title="${add}">${icon('add',20)}</a>`;
 }
-function guest(){
-  layout(`${people}<h2>${t('Mes amis','Friends')}</h2>`,`<div class="fd-note fd-guest">
-    <span class="fd-emblem">${people}</span>
-    <strong>${t('Retrouve tes amis','Connect with your friends')}</strong>
-    <p>${t('Connecte-toi pour voir qui est en ligne et discuter pendant tes séances.','Sign in to see who is online and chat during training.')}</p>
-    <a class="fd-primary" href="account.html">${t('Se connecter ou créer un compte','Sign in or create an account')}${icon('full',16)}</a></div>`);
-  find('a').focus({preventScroll:true});
-}
 const retry=e=>`<div class="fd-note" role="alert">${problem(e)}<button type="button" data-fd="retry">${t('Réessayer','Retry')}</button></div>`;
 
-async function open(){
-  if(opening)return;
+function open(){
+  if(opening||!owner||trigger.hidden)return;
   opening=new AbortController();
   const {signal}=opening;
   for(const menu of document.querySelectorAll('.site31-header details[open]'))menu.open=false;
@@ -106,24 +135,6 @@ async function open(){
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
   },{capture:true,signal});
-  window.addEventListener('pagehide',()=>close(false),{signal});
-  let client,owner;
-  try{
-    client=await import('./cloud-client-v7.mjs');
-    if(signal.aborted)return;
-    const {data:{session}}=await client.supabase.auth.getSession();
-    if(signal.aborted)return;
-    owner=session?.user?.id;
-    const auth=client.supabase.auth.onAuthStateChange((_event,next)=>{
-      if(!signal.aborted&&next?.user?.id!==owner)close();
-    });
-    signal.addEventListener('abort',()=>auth?.data?.subscription?.unsubscribe(),{once:true});
-    if(!owner)return guest();
-  }catch(e){
-    if(!signal.aborted)layout(`${people}<h2>${t('Mes amis','Friends')}</h2>`,retry(e));
-    return;
-  }
-  if(signal.aborted)return;
   const {call,subscribe}=socialConnection(client,owner,signal);
   let page=0,query='',status='all',contacts=[],peer=null,epoch=0,timer,poll;
   let busy=false,queued=false,sending=false,loaded=false,lastRead,reading=false,attempt;
@@ -135,7 +146,7 @@ async function open(){
   const sendState=()=>{if(peer)find('button[type="submit"]').disabled=!loaded||sending||!find('textarea').value.trim()};
   const onError=(err,n)=>{
     if(!active(n))return;
-    if(err.code==='not_authenticated'||err.code==='sign_in_required'){close();return}
+    if(err.code==='not_authenticated'||err.code==='sign_in_required'){setSession(null);return}
     if(peer&&['forbidden','not_allowed'].includes(err.code)){
       drafts.delete(peer.id);directory();return;
     }
@@ -298,11 +309,18 @@ async function open(){
   signal.addEventListener('abort',()=>{clearInterval(poll);clearTimeout(timer);drafts.clear()},{once:true});
 }
 
-trigger.addEventListener('click',()=>opening?close():void open());
+trigger.addEventListener('click',()=>opening?close():open());
 panel.addEventListener('click',e=>{
   if(e.target.closest('[data-fd="close"]'))close();
-  if(e.target.closest('[data-fd="retry"]')&&!find('.fd-scroll')){close();void open()}
   if(e.target.closest('a'))setTimeout(()=>close(false),0);
 });
 new MutationObserver(()=>{labels();if(opening)close()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-labels();trigger.hidden=false;
+window.addEventListener('storage',event=>{
+  if(event.key!==authKey&&event.key!==null)return;
+  if(!event.newValue)setSession(null);
+  else void refreshSession();
+});
+window.addEventListener('pageshow',event=>{if(event.persisted)void refreshSession()});
+window.addEventListener('pagehide',()=>setSession(null));
+labels();
+void refreshSession();
