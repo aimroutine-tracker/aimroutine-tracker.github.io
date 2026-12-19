@@ -104,6 +104,7 @@ body.site31-social main.social-shell {width:min(1460px,94%);margin:clamp(20px,4v
 @media(max-width:620px){.so-root .sf-self label {width:100%}.so-root .sf-intro .sf-id {font-size:12px;max-width:calc(100% - 44px)}}
 @media print {
   @page {size:A4 landscape;margin:12mm}
+  html:has(.so-print),body:has(.so-print) {color-scheme:light!important;background:#fff!important}
   body:has(.so-print)>:not(.so-print) {display:none!important}
   body:has(.so-print) {padding:0!important;background:white!important}
   .so-print {display:block;background:white;color:black;font:10pt/1.4 Arial,sans-serif}
@@ -113,7 +114,8 @@ body.site31-social main.social-shell {width:min(1460px,94%);margin:clamp(20px,4v
   .so-print table {width:100%;border-collapse:collapse;margin-bottom:10pt;font:9pt/1.35 Arial,sans-serif}
   .so-print tr {break-inside:avoid}
   .so-print th {border-top:2px solid #e03550}
-  .so-print :is(td,th) {border-bottom:1px solid #d5ced2;vertical-align:top;padding:5pt}
+  .so-print h2+p {break-after:avoid}
+  .so-print :is(td,th) {overflow-wrap:break-word;max-width:50mm;border-bottom:1px solid #d5ced2;vertical-align:top;padding:5pt}
 }
 @media(max-width:900px){
   .so-root .so-layout,.so-root.so-slim .so-layout {grid-template-columns:minmax(0,1fr)}
