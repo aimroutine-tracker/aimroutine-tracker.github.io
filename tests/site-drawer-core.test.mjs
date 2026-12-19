@@ -7,10 +7,11 @@ const root=new URL('../',import.meta.url);
 const owner='10000000-0000-4000-8000-000000000001';
 const peer='10000000-0000-4000-8000-000000000002';
 
-test('Each page has one friends button immediately before the account control',()=>{
+test('Each page starts with one hidden friends button immediately before the account control',()=>{
   for(const file of readdirSync(root).filter(name=>name.endsWith('.html'))){
     const html=readFileSync(new URL(file,root),'utf8');
     assert.equal(html.split('id="friends-trigger"').length,2,file);
+    assert.match(html,/<button id="friends-trigger"[^>]*\shidden(?:\s|>)/,file);
     assert.match(html,/<button id="friends-trigger"[^>]+aria-controls="friends-drawer"[^>]*><svg[^]*?<\/svg><\/button>\s*<a href="account\.html"[^>]* class="valorant-account">/,file);
     assert.match(html,/href="friends-drawer\.css\?v=/,file);
     assert.match(html,/type="module" src="friends-drawer\.mjs\?v=/,file);

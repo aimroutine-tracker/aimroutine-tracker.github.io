@@ -23,15 +23,22 @@ test.beforeEach(async ({page})=>{
  await expect(page.locator('#tab-dashboard')).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>Boolean(window.AIMWeb)),{timeout:15000}).toBe(true);
 });
-test('Friends panel opens a private chat, then clears it on sign-out',async ({page})=>{
+test('Friends button follows the active account and clears private chats on sign-out',async ({page})=>{
  const me='10000000-0000-4000-8000-000000000001',friend='10000000-0000-4000-8000-000000000002';
  const messages=[];
  await page.route('**/cloud-client-v7.mjs*',route=>route.fulfill({contentType:'application/javascript',body:`
    export const PROJECT_URL=location.origin,PUBLISHABLE_KEY='fixture';
-   let session={user:{id:'${me}'},access_token:'test'};
+   let session=null;
    export const supabase={auth:{
      getSession:async()=>({data:{session}}),
-     onAuthStateChange(cb){window.signOutFixture=()=>{session=null;cb('SIGNED_OUT',null)}}
+     getUser:async()=>({data:{user:session?.user}}),
+     onAuthStateChange(cb){
+       window.signInFixture=anonymous=>{
+         session={user:{id:'${me}',is_anonymous:anonymous},access_token:'test'};
+         cb('SIGNED_IN',session);
+       };
+       window.signOutFixture=()=>{session=null;cb('SIGNED_OUT',null)};
+     }
    },channel(){return {on(){return this},subscribe(){return this}}},removeChannel(){}};
  `}));
  await page.route('**/functions/v1/aim-social',route=>{
@@ -49,6 +56,17 @@ test('Friends panel opens a private chat, then clears it on sign-out',async ({pa
  await page.goto('/index.html');
  const trigger=page.locator('#friends-trigger'),drawer=page.locator('#friends-drawer');
  await expect(page.locator('#friends-trigger + .valorant-account')).toBeVisible();
+ await expect(trigger).toBeHidden();
+ await page.evaluate(()=>{
+   const key='sb-lmzswtzboobpokumxzhy-auth-token';
+   localStorage.setItem(key,'fixture');
+   dispatchEvent(new StorageEvent('storage',{key,newValue:'fixture'}));
+ });
+ await page.waitForFunction(()=>typeof window.signInFixture==='function');
+ await page.evaluate(()=>window.signInFixture(true));
+ await expect(trigger).toBeHidden();
+ await page.evaluate(()=>window.signInFixture(false));
+ await expect(trigger).toBeVisible();
  await trigger.click();
  await expect(drawer.locator('.fd-incoming')).toHaveText('2');
  await drawer.getByText('Nova',{exact:true}).click();
@@ -57,10 +75,13 @@ test('Friends panel opens a private chat, then clears it on sign-out',async ({pa
  await expect(drawer.locator('.fd-message p')).toHaveText('Test <b> & AIM');
  await expect(drawer.locator('.fd-message b')).toHaveCount(0);
  await page.evaluate(()=>window.signOutFixture());
+ await expect(trigger).toBeHidden();
  await expect(drawer).toBeHidden();
  await expect(drawer).toBeEmpty();
+ await expect(page.locator('#friends-trigger + .valorant-account')).toBeVisible();
+ await page.evaluate(()=>window.signInFixture(false));
  await trigger.click();
- await expect(drawer.locator('a[href="account.html"]')).toBeVisible();
+ await expect(drawer.locator('.fd-incoming')).toHaveText('2');
  await page.keyboard.press('Escape');
  await expect(trigger).toBeFocused();
 });
@@ -945,7 +966,12 @@ test('Shared profile is editable on the website and merges another device’s up
   export const SITE_URL='https://aimroutine-tracker.github.io/';
   export const supabase={
     auth:{
-      onAuthStateChange(callback){window.__mockAuth=callback;return {data:{subscription:{unsubscribe(){}}}}},
+      onAuthStateChange(callback){
+        const listeners=window.__authListeners??=new Set();
+        listeners.add(callback);
+        window.__mockAuth=(...args)=>listeners.forEach(listener=>listener(...args));
+        return {data:{subscription:{unsubscribe(){listeners.delete(callback)}}}};
+      },
       getUser:async()=>({data:{user},error:null}),
       getSession:async()=>({data:{session},error:null})
     },
