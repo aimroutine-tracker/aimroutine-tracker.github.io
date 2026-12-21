@@ -31,7 +31,7 @@ export async function setup() {
   let db;
   try{
     db=await setup();
-    for(const file of ['social-friends.sql','social-teams.sql','social-coaching.sql','social-activity.sql','social-dispatch.sql','social-live.sql']){
+    for(const file of ['social-friends.sql','social-teams.sql','social-coaching.sql','social-activity.sql','social-dispatch.sql','social-live.sql','social-lineup.sql']){
       try{await db.exec(await readFile(new URL('tests/'+file,root),'utf8'));console.log(file,'pass');}
       catch(e){console.error(file,e.message,e.where,e.detail,e.position,e.internalQuery);throw e;}
     }

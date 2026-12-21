@@ -271,3 +271,13 @@ body.site31.site-valorant .site31-controls #friends-trigger[hidden],
   #friends-drawer .fd-filters { padding-block: 10px 0; }
   #friends-drawer .fd-contact, #friends-drawer .fd-links, #friends-drawer form { padding-block: 8px; }
 }
+
+#friends-drawer .fd-full { display:flex; justify-content:space-between; align-items:center; gap:4px; margin:4px 10px; }
+#friends-drawer .fd-full button { font-weight:600; line-height:1.3; font-size:12px; color:var(--fd-soft); }
+#friends-drawer .fd-team-picker { position:absolute; inset:0; z-index:2; background:#19181c; overflow:auto; padding:14px; }
+#friends-drawer .fd-team-picker > div:first-child { display:flex; align-items:center; gap:8px; overflow-wrap:anywhere; border-bottom:1px solid #423e44; padding-bottom:10px; }
+#friends-drawer .fd-options { display:grid; gap:8px; padding:16px 3px; overflow-wrap:anywhere; }
+#friends-drawer .fd-options button { background:#272429; padding:12px; justify-content:flex-start; text-align:left; color:#f8f6f5; }
+#friends-drawer .fd-options button svg:last-child { color:var(--fd-soft); margin-left:auto; }
+#friends-drawer .fd-options button:hover { background:#38252b; }
+#friends-drawer .fd-options[aria-busy=true] { pointer-events:none; opacity:.65; }

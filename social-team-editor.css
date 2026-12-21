@@ -1,0 +1,153 @@
+/* The editor also lives inside the narrower team settings panel on Windows. */
+.so-root .st-editor {container:ste / inline-size;min-width:0;--ste-color:var(--so-accent)}
+.so-root .st-editor :is(.ste-layout,.ste-controls,.ste-panel,.ste-pair,.ste-file,.ste-uploads,.ste-colors,.ste-positions,.ste-bio,.ste-detail) {
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0
+}
+.so-root .ste-layout {align-items:start;gap:clamp(20px,3cqw,38px)}
+.so-root .ste-controls {gap:20px}
+.so-root .ste-panel {gap:15px}
+.so-root .ste-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.so-root .ste-steps button {
+  justify-content:flex-start;background:none;padding:6px 2px 12px;border:0;border-bottom:2px solid var(--so-line);
+  border-radius:0;color:var(--so-muted);font-size:13px;scroll-margin-block-start:90px
+}
+.so-root .ste-steps button span {
+  flex:none;display:grid;place-items:center;width:25px;height:25px;border:1px solid #554b4f;
+  background:#242024;border-radius:50%;font-size:12px;font-weight:750
+}
+.so-root .ste-steps button:is(:hover,.ste-done) {border-color:#a44d59;color:var(--so-ink)}
+.so-root .ste-steps .ste-done span {border-color:#ad4f5b;color:#ff9da7;background:#392228}
+.so-root .ste-steps button[aria-current] {border-color:var(--so-accent);color:var(--so-ink)}
+.so-root .ste-steps button[aria-current] span {color:#170f12;background:var(--so-accent);border-color:transparent}
+.so-root .st-editor .ste-pair {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.so-root .st-editor .ste-identity {grid-template-columns:minmax(0,1fr) minmax(100px,.5fr)}
+.so-root .st-editor :is(input:not([type=checkbox],[type=radio]),textarea) {
+  min-width:0;margin:0;padding:9px 11px;border:1px solid #4b4247;border-radius:6px;background:#141215;
+  font:450 14px/1.5 Inter,"Segoe UI",sans-serif;scroll-margin-block-start:92px
+}
+.so-root .st-editor :is(input,textarea)::placeholder {color:#9e939a;opacity:1}
+.so-root .st-editor input[name=tag] {text-transform:uppercase;letter-spacing:.055em}
+.so-root .st-editor textarea {min-height:64px}
+.so-root .ste-uploads {gap:7px}
+.so-root .ste-file {gap:4px}
+.so-root .st-editor .ste-upload {
+  display:grid;position:relative;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;
+  cursor:pointer;padding:15px 13px;background:#221e21;border:1px dashed #66565c;border-radius:8px;
+  font-size:14px;color:var(--so-ink);font-weight:650
+}
+.so-root .ste-upload svg:first-child {color:#ff8793;width:24px;height:24px}
+.so-root .ste-upload svg:last-of-type {color:var(--so-muted)}
+.so-root .ste-upload small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:450}
+.so-root .ste-upload:hover,.so-root .ste-picker:hover {border-color:#ff8592;background:#302226}
+.so-root .ste-upload:focus-within,.so-root .ste-picker:focus-within {outline:2px solid #ff94a0;outline-offset:3px}
+.so-root .st-editor .ste-panel :is(input[type=file],input[type=color]) {
+  position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;opacity:0;cursor:pointer
+}
+.so-root .ste-file button {justify-self:start;min-height:28px;border:none;padding:2px;background:none;color:#ff96a2;font-size:12px}
+.so-root .ste-file button:hover {text-decoration:underline}
+.so-root .ste-file [role=alert],.so-root .ste-panel [data-close-warning] {color:#ffadb5}
+.so-root :is(.ste-colors,.ste-positions) {gap:10px;font-size:13px;color:#ded7db}
+.so-root :is(.ste-colors,.ste-positions)>strong {font-weight:580}
+.so-root :is(.ste-palette,.ste-positions>div,.ste-actions) {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.so-root .ste-palette button {
+  width:30px;min-height:30px;height:30px;padding:0;background:var(--swatch);border:1px solid #fff3;border-radius:50%;color:#191417
+}
+.so-root .ste-palette button:hover {box-shadow:0 0 0 2px #191417,0 0 0 3px #ffffff80}
+.so-root .ste-palette button[aria-pressed=true] {box-shadow:0 0 0 2px #191417,0 0 0 3px var(--swatch)}
+.so-root .ste-palette button[aria-pressed=false] svg {visibility:hidden}
+.so-root .ste-palette .ste-picker {
+  position:relative;display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid #4b4247;
+  border-radius:6px;cursor:pointer;font:550 13px/1.4 ui-monospace,Consolas,monospace;text-transform:uppercase
+}
+.so-root .ste-picker::before {
+  content:"";width:16px;height:16px;border:1px solid #ffffff50;background:var(--ste-color);border-radius:4px
+}
+.so-root .ste-actions {padding-top:16px;border-top:1px solid var(--so-line)}
+.so-root .ste-actions .primary {margin-left:auto;padding-inline:20px}
+.so-root .st-editor .ste-toggle:has(input[type=checkbox]) {cursor:pointer;align-items:start;gap:12px;font-size:14px}
+.so-root .ste-toggle input[type=checkbox] {
+  cursor:pointer;appearance:none;display:block;width:36px;height:21px;border:0;border-radius:12px;padding:3px;
+  margin:1px 0 0;background:#62585e;flex:none
+}
+.so-root .ste-toggle input[type=checkbox]::before {content:"";display:block;width:15px;height:15px;border-radius:50%;background:#fff}
+.so-root .ste-toggle input[type=checkbox]:checked {background:var(--so-accent)}
+.so-root .ste-toggle input[type=checkbox]:checked::before {transform:translateX(15px);background:#201419}
+.so-root .ste-toggle:has(:disabled) input {opacity:.55}
+.so-root .st-editor .ste-toggle:has(:disabled),.so-root .ste-toggle input:disabled {cursor:default}
+.so-root .ste-toggle small {display:block;margin-top:3px;line-height:1.55;font-weight:450}
+.so-root .ste-positions {border-top:1px solid var(--so-line);padding-top:14px}
+.so-root .ste-positions button {font-size:13px;padding:8px 11px;gap:6px}
+.so-root .ste-positions button svg {width:17px;height:17px}
+.so-root .ste-positions button[aria-pressed=true] {border-color:#fa6f7f;background:#40222a;color:#ffbdc4}
+
+/* The user's accent only colors artwork or tinted surfaces. Text stays legible at any hue. */
+.so-root .ste-preview {position:sticky;top:88px;min-width:0}
+.so-root .ste-preview-title {
+  display:flex;align-items:center;gap:10px;padding-block:11px 16px;color:#e5dce0;
+  text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:.13em
+}
+.so-root .ste-preview-title::before {content:"";width:7px;height:7px;border-radius:50%;background:var(--so-accent);box-shadow:0 0 0 4px #ff596a22;margin-left:4px}
+.so-root .ste-profile {background:#151316;border:1px solid var(--so-line);border-radius:10px;overflow:hidden}
+.so-root .ste-art {
+  position:relative;width:100%;aspect-ratio:3;min-height:94px;color:var(--ste-color);
+  background:linear-gradient(115deg,#161316, color-mix(in srgb,var(--ste-color) 45%,#151316))
+}
+.so-root .ste-art>svg,.so-root .ste-profile img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.so-root .ste-art:has(img:not([hidden]))>svg,.so-root .ste-crest:has(img:not([hidden])) svg {display:none}
+.so-root .ste-privacy {
+  position:absolute;inset:11px 11px auto auto;display:flex;align-items:center;gap:6px;padding:4px 8px;
+  border-radius:20px;border:1px solid #ffffff38;background:#120f12d9;color:#fff;font-size:11px;font-weight:650
+}
+.so-root .ste-privacy svg {width:13px;height:13px}
+.so-root .ste-bio {position:relative;gap:11px;padding:0 18px 20px;border-top:2px solid var(--ste-color)}
+.so-root .ste-brand {display:flex;align-items:center;gap:11px;min-height:40px;padding-top:6px}
+.so-root .ste-crest {
+  position:relative;display:grid;place-items:center;flex:none;width:68px;height:68px;margin-top:-38px;
+  background:#1b171a;color:color-mix(in srgb,var(--ste-color) 80%,white);border-radius:13px;
+  border:1px solid var(--ste-color);box-shadow:0 0 0 4px #151316;overflow:hidden
+}
+.so-root .ste-crest svg {width:36px;height:36px}
+.so-root .ste-crest img {object-fit:contain}
+.so-root .ste-brand [data-preview=tag] {
+  padding:3px 8px;border-radius:4px;color:color-mix(in srgb,var(--ste-color) 40%,white);
+  background:color-mix(in srgb,var(--ste-color) 18%,#151316);font-weight:750;font-size:12px;letter-spacing:.07em
+}
+.so-root .ste-brand small {margin-left:auto;display:flex;align-items:center;gap:5px;font-weight:600}
+.so-root .ste-bio h3 {font-size:28px}
+.so-root .ste-meta {display:flex;flex-wrap:wrap;gap:6px}
+.so-root .ste-meta>span {display:flex;align-items:center;gap:5px;background:#2c272a;border:1px solid #413a3f;border-radius:5px;font-weight:550;font-size:12px;padding:4px 8px}
+.so-root .ste-meta svg {width:15px;height:15px;flex:none}
+.so-root .ste-bio p,.so-root .ste-detail {white-space:pre-wrap;color:var(--so-muted);font-size:13px}
+.so-root .ste-bio p,.so-root .ste-detail>span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.so-root .ste-detail {gap:5px;border-top:1px solid var(--so-line);padding-top:10px}
+.so-root .ste-detail strong {color:#f5eef1;font-size:13px}
+.so-root .ste-detail[data-preview-recruiting] strong {color:color-mix(in srgb,var(--ste-color) 45%,white)}
+.so-root .ste-detail [data-preview=links] {color:#ff9ca6}
+
+@container ste (min-width:690px) {
+  .so-root .st-editor .ste-layout {grid-template-columns:minmax(0,1.45fr) minmax(265px,1fr)}
+}
+@container ste (max-width:689px) {
+  .so-root .ste-preview {position:static}
+  .so-root .ste-preview-title {padding-top:0}
+}
+@container ste (max-width:414px) {
+  .so-root .ste-controls {gap:16px}
+  .so-root .ste-steps button {flex-direction:column;justify-content:center;gap:5px;font-size:12px;padding:2px 0 10px}
+  .so-root .ste-steps {grid-template-columns:1fr .85fr 1.25fr}
+  .so-root .st-editor .ste-pair {gap:9px}
+  .so-root .st-editor .ste-panel>.ste-pair:not(.ste-identity) {grid-template-columns:minmax(0,1fr)}
+  .so-root .st-editor .ste-upload {grid-template-columns:minmax(0,1fr) auto;padding:10px;gap:6px}
+  .so-root .ste-upload svg:first-child {display:none}
+  .so-root .ste-actions button,.so-root .ste-actions .primary {padding-inline:10px;font-size:13px}
+  .so-root .ste-colors .ste-palette {gap:10px}
+  .so-root .ste-bio {padding-inline:13px}
+  .so-root .ste-crest {width:54px;height:54px;margin-top:-30px}
+}
+@container ste (max-width:284px) {
+  .so-root .ste-actions [data-editor-back] svg {display:none}
+  .so-root .ste-steps button {font-size:11px}
+}
+@container ste (max-width:254px) {
+  .so-root .st-editor .ste-pair {grid-template-columns:minmax(0,1fr)}
+}

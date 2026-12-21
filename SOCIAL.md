@@ -1,4 +1,4 @@
-# Espace social et coaching · version 3.14.0
+# Espace social et coaching · version 3.15.0
 
 ## Utilisation
 
@@ -7,6 +7,15 @@ Le site et Windows utilisent le même compte. Sur le site, ouvrez **Explorer →
 Un propriétaire peut ouvrir une équipe, choisir les permissions de chaque rôle et inviter des joueurs. Une invitation directe est liée au destinataire. Un lien est utilisable une seule fois pendant 48 heures. Son destinataire doit se connecter et accepter. Lors de l’attribution d’une routine, chaque répétition nécessite un résultat du bon exercice, dans le bon logiciel, avec la durée et le seuil demandés. La validation est recalculée sur les données disponibles. Un résultat comparable enregistré dans la période peut compter même si le joueur l’a commencé hors de Mes programmes.
 
 Les statistiques utilisent les jours du calendrier UTC. Les résultats déclarés et les lectures automatiques indiquent une provenance, sans certification indépendante. Les tendances par scénario demandent six essais sur au moins trois jours. Les trois derniers essais sont comparés aux trois précédents. Les logiciels et durées sont séparés. Les conseils restent indicatifs.
+
+## Composition et recrutement
+
+1. Dans **Mes équipes**, créez une équipe ou ouvrez celle que vous gérez. Pour recevoir des candidatures, choisissez une équipe publique et activez le recrutement. Les postes recherchés restent indépendants des places occupées.
+2. Dans **Inviter et recruter**, sélectionnez les amis à inviter et proposez éventuellement un poste. Depuis une conversation, **Inviter en équipe** propose les équipes pour lesquelles vous avez cette autorisation. Le destinataire peut aussi coller un lien ou son code dans **Rejoindre avec un code ou un lien**.
+3. Après acceptation, utilisez **Attribuer** dans **Composition**. Chaque membre occupe au plus un poste parmi les cinq titulaires, le SUB et les trois coachs. Un remplacement laisse le membre précédent dans l’effectif. Si plusieurs responsables interviennent en même temps, actualisez la composition avant de réessayer.
+4. Le propriétaire attribue les rôles dans **Effectif**, par exemple un coach principal et deux coachs assistants. Les droits sont communs aux membres d’un même rôle. Une invitation ou une place de coach ne donne aucun droit de gestion ou de consultation supplémentaire.
+
+Les suggestions rapprochent le poste, le niveau, la région, la langue et les disponibilités indiqués dans la candidature des critères de l’équipe. Le responsable décide des admissions. Le tableau d’équipe présente les présences, les objectifs, le calendrier et les résultats selon les partages et les permissions.
 
 ## Architecture et accès
 
@@ -19,12 +28,15 @@ Les statistiques utilisent les jours du calendrier UTC. Les résultats déclaré
 
 ## Vérification et déploiement
 
-La migration 20261218163000_aim_social_teams_coaching_v1.sql s’applique après les migrations existantes, en une transaction. La migration 20261218215206_social_live_updates.sql ajoute les signaux de résultat et la vérification réservée au relais Windows. Ne pas rejouer ces migrations sur une base déjà migrée. L’Edge Function utilise les secrets serveur existants de Supabase. Seuls les fichiers recensés dans scripts/public-assets.txt sont publiés sur Pages. Les modules social-*.mjs, hors points d’entrée web et minuteur web, et les trois feuilles CSS sont partagés avec le dossier public/social de Windows.
+La migration 20261218163000_aim_social_teams_coaching_v1.sql s’applique après les migrations existantes, en une transaction. La migration 20261218215206_social_live_updates.sql ajoute les signaux de résultat et la vérification réservée au relais Windows. Ne pas rejouer ces migrations sur une base déjà migrée. L’Edge Function utilise les secrets serveur existants de Supabase. Seuls les fichiers recensés dans scripts/public-assets.txt sont publiés sur Pages. Les modules social-*.mjs, hors points d’entrée web et minuteur web, et les feuilles de style social*.css sont partagés avec le dossier public/social de Windows.
+
+Appliquez ensuite `supabase/migrations/20261221224713_social_team_lineups.sql`. Cette extension conserve les anciennes opérations, ajoute `teams.lineup` et enrichit les réponses de l’équipe. Le point d’entrée reste inchangé. Pour restaurer le comportement précédent, rétablissez les anciens clients puis exécutez `supabase/rollback/20261221224713_social_team_lineups.sql`. Les colonnes de composition, de propositions et de candidatures sont conservées pour une éventuelle réactivation. Vérifiez l’historique des migrations avant de réappliquer le changement.
 
 Les commandes ci-dessous vérifient les contrats et la base locale éphémère. Le banc PostgreSQL nécessite @electric-sql/pglite 0.6.0 dans la résolution des modules Node. Les tests ne créent aucun compte Supabase.
 
 ```sh
 node --test tests/social-coaching-core.test.mjs tests/social-edge-core.test.mjs tests/social-live-core.test.mjs
+node --test tests/site-team-editor-core.test.mjs tests/site-team-lineup-core.test.mjs
 node tests/social-database.mjs
 python scripts/build_public.py
 python tests/check_public_artifact.py
