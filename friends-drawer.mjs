@@ -9,6 +9,7 @@ panel.hidden=true;
 panel.setAttribute('role','dialog');
 document.body.append(panel);
 const paths={
+  team:'M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M12 8v7 M8.5 11.5h7',
   add:'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 6v8 M15 10h8',
   close:'M6 6l12 12M6 18 18 6',back:'M19 12H5m7-7-7 7 7 7',
   search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0 M16 16l5 5',
@@ -179,7 +180,7 @@ function open(){
   }
   let incoming;
   async function markRead(){
-    if(!peer||!loaded||!incoming||reading||lastRead===incoming||document.hidden||!document.hasFocus()||!atBottom(log()))return;
+    if(!peer||!loaded||!find('.fd-team-picker').hidden||!incoming||reading||lastRead===incoming||document.hidden||!document.hasFocus()||!atBottom(log()))return;
     const n=epoch,id=incoming;
     reading=true;
     try{
@@ -240,7 +241,9 @@ function open(){
   function conversation(friend){
     reset();peer=friend;
     layout(btn('back',t('Retour aux amis','Back to friends'),'back')+identity(peer),
-      `<div class="fd-full">${full('dm='+encodeURIComponent(peer.id),t('Ouvrir la conversation complète','Open full conversation'))}</div>
+      `<div class="fd-full"><button type="button" data-fd="teams">${icon('team',16)}${t('Inviter en équipe','Invite to team')}</button>
+      ${full('dm='+encodeURIComponent(peer.id),t('Chat complet','Full chat'))}</div>
+      <section class="fd-team-picker" aria-live="polite" hidden></section>
       <div class="fd-scroll fd-log" role="log" tabindex="0" aria-label="${t('Messages privés','Direct messages')}">${loading()}</div>
       <p class="fd-warning" role="alert" hidden></p>
       <form><textarea maxlength="2400" rows="2" placeholder="${t('Écris un message…','Write a message…')}" aria-label="${t('Message privé','Direct message')}"></textarea>
@@ -249,6 +252,32 @@ function open(){
     log().addEventListener('scroll',markRead,{passive:true});
     find(matchMedia('(pointer: coarse)').matches?'[data-fd="back"]':'textarea').focus({preventScroll:true});
     void read();
+  }
+  async function teamPicker(){
+    const n=epoch,box=find('.fd-team-picker');
+    const back=btn('cancel-team',t('Retour au chat','Back to chat'),'back');
+    box.hidden=false;
+    box.innerHTML=`<div>${back}<strong>${t('Inviter','Invite')} ${h(peer.name)}</strong></div><div class="fd-options">${loading()}</div>`;
+    box.querySelector('button').focus({preventScroll:true});
+    try{
+      const data=await call('teams.list');
+      if(!active(n)||box.hidden)return;
+      const teams=data.teams.filter(x=>x.permissions.includes('invite'));
+      find('.fd-options').innerHTML=teams.map(x=>`<button type="button" data-invite-team="${h(x.id)}">${icon('team')}${h(x.name)}${icon('send',15)}</button>`).join('')||
+        `<p>${t('Aucune équipe ne te permet d’inviter ce joueur.','No team is available for this invitation.')}</p>`;
+    }catch(error){if(active(n))find('.fd-options').textContent=problem(error)}
+  }
+  async function teamInvite(button){
+    const n=epoch,box=find('.fd-options');
+    if(box.getAttribute('aria-busy')==='true')return;
+    box.setAttribute('aria-busy','true');
+    try{
+      await call('teams.invite',{teamId:button.dataset.inviteTeam,target:peer.id});
+      if(active(n))box.textContent=t('Invitation envoyée','Invitation sent')+' · '+button.textContent;
+    }catch(e){
+      if(active(n))box.textContent=e.code==='already_invited'?t('Invitation déjà envoyée.','Already invited.'):
+        e.code==='player_unavailable'?t('Joueur indisponible ou déjà membre.','Player unavailable or already a member.'):problem(e);
+    }finally{box.removeAttribute('aria-busy')}
   }
   async function send(){
     const input=find('textarea'),body=input.value.trim(),n=epoch;
@@ -289,7 +318,10 @@ function open(){
     if(!button)return;
     const contact=contacts.find(f=>f.id===button.dataset.contact);
     if(contact)return conversation(contact);
+    if(button.dataset.inviteTeam)return teamInvite(button);
     switch(button.dataset.fd){
+      case 'teams':return teamPicker();
+      case 'cancel-team':find('.fd-team-picker').hidden=true;find('[data-fd="teams"]').focus({preventScroll:true});return;
       case 'back':return directory();
       case 'reset':page=0;status='all';query='';return directory();
       case 'prev':page--;break;

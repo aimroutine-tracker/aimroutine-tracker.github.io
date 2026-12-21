@@ -1,0 +1,197 @@
+/* The team pane can change width independently of the window (navigation rail). */
+.so-root .std-board {
+  container:team-dashboard / inline-size;
+  --std-accent:color-mix(in srgb,var(--std-color) 66%,white);
+  --std-line:color-mix(in srgb,var(--std-color) 22%,var(--so-line));
+  --std-fill:color-mix(in srgb,var(--std-color) 10%,#1c191c);
+  font-variant-numeric:tabular-nums;
+}
+.so-root .std-board :is(h3,.std-position) {display:flex;align-items:center;gap:8px;min-width:0}
+.so-root .std-board :is(h3,.std-position) svg {color:var(--std-accent);flex:none}
+.so-root .std-board .std-head h3 {margin-right:auto;flex-wrap:wrap}
+.so-root .std-board h3 small {font:600 12px/1.5 Inter,"Segoe UI",sans-serif;letter-spacing:normal;color:var(--std-accent)}
+.so-root .std-board .std-head button {padding:8px 11px;font-size:13px;min-height:37px}
+.so-root .std-lineup {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0}
+.so-root .std-lineup .std-head {margin:1px 0 4px}
+.so-root .std-starters,.so-root .std-bench {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.so-root .std-bench {grid-template-columns:repeat(4,minmax(0,1fr))}
+.so-root .std-slot {
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto 1fr auto;justify-items:center;align-items:center;
+  gap:12px;padding:13px 10px 11px;min-width:0;border:1px solid var(--std-line);border-radius:9px;
+  background:radial-gradient(ellipse at 50% 30%,var(--std-fill),transparent 76%),
+    linear-gradient(132deg,transparent 71%,#ffffff04 71% 75%,transparent 75% 77%,#ffffff04 77% 81%,transparent 81%),var(--so-paper);
+}
+.so-root .std-starters .std-slot:not(.std-open)::before {
+  content:"";height:2px;position:absolute;inset:-1px 18% auto;
+  background:linear-gradient(90deg,transparent,var(--std-color) 28% 72%,transparent)
+}
+.so-root .std-slot.std-open {background:#19171b;border:1px dashed #50474d}
+.so-root .std-slot:is(:hover,:focus-within) {border-color:var(--std-accent)}
+.so-root .std-position {
+  width:100%;font-size:clamp(12px,1.3cqi,14px);line-height:1.35;font-weight:650;
+  color:#fff9f9;padding-inline:2px;
+}
+.so-root .std-position small {margin-left:auto;font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;color:#a49a9d}
+.so-root .std-portrait {
+  position:relative;display:grid;place-items:center;aspect-ratio:1;width:clamp(54px,6.1cqi,72px);max-width:100%;
+  border-radius:50%;border:1px solid var(--std-line);background:var(--std-fill);color:var(--std-accent);
+  box-shadow:0 0 0 3px #1a171a,0 0 0 4px var(--std-line);font:800 clamp(22px,2.4cqi,30px)/1 "Barlow Condensed",sans-serif;
+}
+.so-root .std-portrait img {position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.so-root .std-portrait b {max-width:90%;overflow:hidden;white-space:nowrap;line-height:1.3}
+.so-root .std-portrait.std-vacant {border:1px dashed #62565a;background:#221f23;box-shadow:none;color:#b8aaae}
+.so-root .std-vacant svg {width:48%;height:48%}
+.so-root .std-dot {display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;background:#867d82}
+.so-root .std-portrait .std-dot {position:absolute;right:2%;bottom:3%;box-shadow:0 0 0 3px #1b181b;width:17%;height:17%}
+.so-root .std-dot.std-online {background:#ffe5e8;box-shadow:0 0 0 3px #5e343c}
+.so-root .std-dot.std-training {background:#ffb693}
+.so-root .std-dot.std-dnd {background:#ff5669}
+.so-root .std-slot .std-identity {display:grid;width:100%;min-width:0;text-align:center;gap:3px}
+.so-root .std-identity strong {font-size:16px;line-height:1.25}
+.so-root .std-open .std-identity strong {font-size:13px;font-weight:500;color:var(--so-muted)}
+.so-root .std-controls {display:flex;align-self:end;align-items:center;justify-content:center;gap:5px;width:100%;flex-wrap:wrap}
+.so-root .std-controls .so-btn {min-height:34px;padding:7px;gap:5px;font-size:12px;line-height:1.25;flex:1}
+.so-root .std-controls .so-btn svg {width:14px;height:14px}
+.so-root .std-controls [data-team-do] {background:var(--std-fill);border-color:var(--std-line);color:var(--std-accent)}
+.so-root .std-controls .so-btn:hover {color:#fff;border-color:var(--std-accent);background:#34272b}
+.so-root .std-bench .std-slot {
+  grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto 1fr auto;
+  gap:9px 10px;justify-items:start;padding:12px;
+}
+.so-root .std-bench :is(.std-position,.std-controls) {grid-column:1/-1}
+.so-root .std-bench .std-portrait {width:36px;font-size:17px}
+.so-root .std-bench .std-identity {text-align:left;gap:1px}
+.so-root .std-bench .std-identity strong {font-size:14px}
+.so-root .std-presence {padding:4px 0;font-size:13px}
+.so-root .std-presence summary {color:#d7cdd2}
+.so-root .std-presence>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));gap:8px 18px}
+.so-root .std-presence>div>span {display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid var(--so-line)}
+.so-root .std-presence small {margin-left:auto;text-align:right}
+.so-root .std-board .std-picker {
+  color:var(--so-ink);background:#211e21;border:1px solid var(--std-line);border-radius:12px;box-shadow:0 24px 80px #0009;
+  width:min(440px,92vw);padding:clamp(14px,3vw,26px);max-height:90dvh;overflow:auto;overflow-wrap:anywhere;
+}
+.so-root .std-picker::backdrop {background:#0d0b0dd9}
+.so-root .std-picker .so-row {justify-content:end}
+.so-root .std-coaching {
+  border-radius:9px;border:1px solid var(--std-line);background:linear-gradient(110deg,var(--std-fill),var(--so-paper) 70%);padding:14px 18px;
+}
+.so-root .std-coaching>div {margin-right:auto}
+.so-root .std-coaching h3 {font-size:21px}
+.so-root .std-week {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.so-root .std-board .std-week h3 {min-height:36px}
+.so-root .std-loading {color:var(--so-muted);min-height:96px;font-size:13px}
+.so-root .std-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.so-root .std-days>span {
+  display:grid;place-items:center;background:#242125;border-radius:6px;border:1px solid transparent;
+  padding:6px 0 5px;font-size:11px;color:var(--so-muted);text-transform:uppercase;
+}
+.so-root .std-days>span[aria-current] {background:var(--std-fill);border-color:var(--std-line);color:var(--std-accent)}
+.so-root .std-days b {font-size:16px;font-weight:600;color:#f5eef1}
+.so-root .std-days>span::after {content:"";height:4px;width:4px;border-radius:50%;margin:2px 0}
+.so-root .std-days .std-meet::after {background:var(--std-accent)}
+.so-root .std-board .std-event {
+  width:100%;padding:11px 1px;text-align:left;justify-content:space-between;
+  background:none;border:none;border-bottom:1px solid var(--so-line);border-radius:0;
+}
+.so-root .std-board .std-event:hover {color:var(--std-accent);border-color:var(--std-accent)}
+.so-root .std-event svg {flex:none;color:var(--std-accent)}
+.so-root .std-event span {display:grid;gap:3px}
+.so-root .std-event small {font-weight:450}
+.so-root .std-week .so-muted {margin-top:13px;font-size:13px}
+.so-root .std-week .std-goal {padding-block:10px;gap:6px}
+.so-root .std-goal span {display:flex;justify-content:space-between;align-items:start;gap:10px}
+.so-root .std-goal b {color:#fff7f9;font-size:14px}
+.so-root .std-goal strong {color:var(--std-accent);white-space:nowrap}
+.so-root .std-week details {font-size:13px;margin-top:8px}
+
+.so-root .std-analysis .std-head select {width:min(225px,100%);font-size:14px}
+.so-root .std-board .std-period {display:flex;gap:4px}
+.so-root .std-analysis .std-head button {padding-inline:13px;min-height:40px}
+.so-root .std-analysis [data-std-drill] {font-size:14px}
+.so-root .std-kpis {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+  background:var(--so-line);border:1px solid var(--so-line);border-radius:8px;overflow:hidden;
+}
+.so-root .std-kpis div {display:grid;align-content:start;gap:3px;background:#161417;padding:13px 15px}
+.so-root .std-kpis strong {font-size:clamp(16px,2.1cqi,23px);line-height:1.35}
+.so-root .std-kpis div:last-child strong {color:var(--std-accent)}
+.so-root .std-caption {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 16px;margin:12px 0}
+.so-root .std-caption output {font-size:13px;font-weight:600}
+.so-root .std-plot {display:grid;grid-template-columns:fit-content(22%) minmax(0,1fr);gap:10px;margin:18px 0 12px}
+.so-root .std-plot small {display:flex;align-items:end;justify-content:space-between;flex-direction:column;line-height:1;margin:-.5em 0}
+.so-root .std-bars {
+  position:relative;display:flex;height:128px;border-bottom:1px solid var(--so-line);
+  background:linear-gradient(var(--so-line) 1px,transparent 1px) 0 0/100% 25%;
+}
+.so-root .std-bars span {flex:1;position:relative}
+.so-root .std-bars i {
+  position:absolute;display:block;width:75%;max-width:48px;min-height:2px;inset-inline:0;margin-inline:auto;border-radius:3px 3px 0 0;
+  background:linear-gradient(to top,#b53e4e,var(--so-accent) 72%,#fc8c97);
+}
+.so-root .std-bars .std-current {background:#fff5ee0d}
+.so-root .std-bars .std-current i {background:var(--std-accent)}
+.so-root .std-bars:focus-within {outline:2px solid #ffabb7;outline-offset:6px;border-radius:3px}
+.so-root .std-bars input[type=range] {position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;cursor:crosshair;opacity:0}
+.so-root .std-results {font-size:13px}
+.so-root .std-results>div {display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;padding-block:9px;border-top:1px solid var(--so-line)}
+.so-root .std-results>div span {display:grid;align-content:start;gap:2px}
+.so-root .std-results>div span:last-child {text-align:right}
+
+@container team-dashboard (max-width: 930px) {
+  .so-root .std-position small {display:none}
+  .so-root .std-starters,.so-root .std-bench {gap:7px}
+  .so-root .std-identity strong {font-size:14px}
+  .so-root .std-slot {padding-inline:7px}
+  .so-root .std-board .std-controls button {padding-inline:5px}
+}
+@container team-dashboard (max-width: 760px) {
+  .so-root .std-starters,.so-root .std-bench {grid-template-columns:minmax(0,1fr)}
+  .so-root .std-lineup .std-slot {
+    grid-template-columns:22% 36px minmax(0,1fr) minmax(135px,24%);
+    grid-template-rows:auto;justify-items:start;gap:12px;padding:12px 14px;
+  }
+  .so-root .std-lineup .std-slot:not(:has(.std-controls)) {grid-template-columns:26% 36px minmax(0,1fr)}
+  .so-root .std-lineup .std-slot::before {display:none}
+  .so-root .std-lineup .std-portrait {width:36px;font-size:17px}
+  .so-root .std-lineup .std-identity {text-align:left;gap:1px}
+  .so-root .std-lineup :is(.std-position,.std-controls) {grid-column:auto}
+  .so-root .std-lineup .std-controls {align-self:center}
+  .so-root .std-board .std-week {grid-template-columns:minmax(0,1fr)}
+  .so-root .std-kpis div {padding:10px}
+  .so-root .std-board .std-coaching {padding:13px}
+  .so-root .std-analysis .std-head select {width:min(190px,100%)}
+}
+@container team-dashboard (max-width: 570px) {
+  .so-root .std-lineup .std-head h3,.so-root .std-coaching>div,.so-root .std-analysis .std-head h3 {width:100%}
+  .so-root .std-lineup .std-slot,.so-root .std-lineup .std-slot:not(:has(.std-controls)) {
+    grid-template-columns:36px minmax(0,1fr) max-content;grid-template-rows:auto auto;
+    padding:11px 12px;gap:3px 12px;
+  }
+  .so-root .std-lineup .std-position {grid-column:2;grid-row:1;gap:5px;padding:0;color:var(--std-accent)}
+  .so-root .std-lineup .std-position svg {width:15px;height:15px}
+  .so-root .std-lineup .std-portrait {grid-column:1;grid-row:1/3}
+  .so-root .std-lineup .std-controls {grid-column:3;grid-row:1/3}
+  .so-root .std-lineup .std-identity {grid-column:2;grid-row:2}
+  .so-root .std-board .std-controls button {padding:9px 10px}
+  .so-root .std-lineup .std-controls button svg {display:none}
+  .so-root .std-board .std-head button {padding:8px 10px;font-size:12px}
+  .so-root .std-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .so-root .std-analysis .std-head select {flex:1}
+  .so-root .std-results>div {grid-template-columns:minmax(0,1fr) 42%}
+  .so-root .std-results>div span:nth-child(2) {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
+  .so-root .std-results>div span:last-child {grid-column:2;grid-row:1}
+}
+@container team-dashboard (max-width: 390px) {
+  .so-root .std-lineup .std-controls {flex-direction:column}
+  .so-root .std-lineup .std-controls button {width:100%;min-height:32px;padding:6px 10px}
+  .so-root .std-lineup .std-head button {flex:1}
+  .so-root .std-board .std-coaching button {font-size:12px;padding:8px;flex:1}
+  .so-root .std-board .std-head button svg {display:none}
+  .so-root .std-analysis .std-head select {flex-basis:100%}
+  .so-root .std-days {gap:3px}
+  .so-root .std-days>span {font-size:10px}
+  .so-root .std-analysis .std-period {width:100%}
+  .so-root .std-analysis .std-period button {flex:1}
+}

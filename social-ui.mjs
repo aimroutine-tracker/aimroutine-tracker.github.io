@@ -9,6 +9,6 @@ export const roles = {
   owner: ['Propriétaire', 'Owner'], manager: ['Manager', 'Manager'],
   head_coach: ['Coach principal', 'Head coach'], assistant_coach: ['Coach assistant', 'Assistant coach'],
   analyst: ['Analyste', 'Analyst'], captain: ['Capitaine', 'Captain'],
-  player: ['Titulaire', 'Player'], substitute: ['Remplaçant', 'Substitute'],
+  player: ['Titulaire', 'Player'], substitute: ['SUB · Remplaçant', 'SUB · Substitute'],
 };
 export const roleLabel = role => Object.hasOwn(roles,role)?t(...roles[role]):(role||"—");

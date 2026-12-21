@@ -234,6 +234,13 @@ social-ui.mjs
 social-analysis.mjs
 social-friends.mjs
 social-teams.mjs
+social-team-kit.mjs
+social-team-recruitment.mjs
+social-team-recruitment.css
+social-team-editor.mjs
+social-team-editor.css
+social-team-dashboard.mjs
+social-team-dashboard.css
 social-activity.mjs
 social-coaching.mjs
 social-timer.mjs

@@ -544,6 +544,7 @@ const notices = {
   team_invite: ['Invitation dans une équipe','Team invitation'], team_application: ['Nouvelle candidature','New application'],
   team_member: ['Nouveau membre','New team member'], team_removed: ['Retrait de l’équipe','Removed from team'],
   team_role: ['Changement de rôle','Role changed'], team_archived: ['Équipe archivée','Team archived'],
+  team_lineup: ['Composition d’équipe modifiée','Team lineup updated'],
   team_decision: ['Réponse à une candidature','Application decision'], team_transfer: ['Transfert de propriété','Team ownership transferred'],
   routine_assigned: ['Routine attribuée','Routine assigned'], routine_completed: ['Routine terminée','Routine completed'],
   goal_assigned: ['Nouvel objectif','New goal'], goal_achieved: ['Objectif atteint','Goal achieved'],
