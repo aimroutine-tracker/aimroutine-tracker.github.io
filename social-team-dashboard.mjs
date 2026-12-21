@@ -114,12 +114,11 @@ function loading() {
   return `<div role="status" class="std-loading">${t('Chargement…','Loading…')}</div>`;
 }
 
-export function dashboard(info, me) {
+export function lineup(info, me) {
   const rights=info.roles[info.role];
   const cards=lineupSlots.map((key,i)=>slot(info,me,key,i,rights));
   const starters=lineupSlots.slice(0,5).filter(key=>info.lineup?.[key]).length;
-  return `<div class="std-board so-stack" style="--std-color:${teamColor(info.team.settings?.color)}">
-    <section class="std-lineup">
+  return `<section class="std-lineup">
       <div class="so-row std-head">
         <h3>${t('Composition','Lineup')}<small>${starters}/5 ${t('titulaires','starters')}</small></h3>
         <button type="button" class="so-btn" data-team-do="messages">${icon(icons.chat)}${t('Discussion d’équipe','Team chat')}</button>
@@ -128,7 +127,13 @@ export function dashboard(info, me) {
       <div class="std-starters">${cards.slice(0,5).join('')}</div>
       <div class="std-bench">${cards.slice(5).join('')}</div>
       ${presence(info)}
-    </section>
+    </section>`;
+}
+
+export function dashboard(info, me) {
+  const rights=info.roles[info.role];
+  return `<div class="std-board so-stack" style="--std-color:${teamColor(info.team.settings?.color)}">
+    ${lineup(info,me)}
     ${staffArea(rights)}
     <div class="std-week">
       <section class="so-card"><h3>${icon(icons.calendar)}${t('Prochains événements','Upcoming events')}</h3>

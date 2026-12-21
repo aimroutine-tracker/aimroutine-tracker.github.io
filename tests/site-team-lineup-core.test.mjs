@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dashboard, weeklyGoals } from '../social-team-dashboard.mjs';
+import { dashboard, lineup, weeklyGoals } from '../social-team-dashboard.mjs';
 import { invitationCode, roleKey } from '../social-team-kit.mjs';
 import { candidateMatches, matchesCandidate } from '../social-team-recruitment.mjs';
 
@@ -12,6 +12,19 @@ function roster(rights = []) {
     lineup: Object.fromEntries(slots.map((slot, index) => [slot, members[index]]))
   };
 }
+
+test('A standalone lineup refresh reflects moves without rebuilding the calendar or charts', () => {
+  const info = roster(['members','stats']);
+  const me = info.members[0];
+  assert.ok(dashboard(info,me).includes(lineup(info,me)));
+  info.lineup.flex = info.lineup.sub;
+  delete info.lineup.sub;
+  const html = lineup(info,me);
+  assert.match(html.split('data-std-slot="flex"')[1].split('</article>')[0], /<strong dir="auto">Member 5<\/strong>/);
+  assert.match(html, /data-std-slot="sub" class="std-slot std-open"/);
+  assert.equal((html.match(/data-std-pick/g)||[]).length,9);
+  assert.doesNotMatch(html, /data-std-agenda|data-std-analysis|data-std-goals/);
+});
 
 test('Five starters, one SUB and three distinct coaches render without granting access through a slot', () => {
   const info = roster();

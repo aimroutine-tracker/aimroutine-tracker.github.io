@@ -2,7 +2,7 @@ import { escapeHTML as esc, t, roles } from './social-ui.mjs';
 
 
 import {editor,bindEditor} from './social-team-editor.mjs';
-import {dashboard,bindDashboard} from './social-team-dashboard.mjs';
+import {dashboard,bindDashboard,lineup} from './social-team-dashboard.mjs';
 import {recruitFields,applicantPanel,bindApplicants} from './social-team-recruitment.mjs';
 import {positionName,positionIcon,lineupSlots,openPositions,invitationCode,teamColor} from './social-team-kit.mjs';
 
@@ -273,9 +273,22 @@ export async function renderTeams(ctx) {
       error.scrollIntoView({block:'nearest'});
     } finally { busy=false; container?.removeAttribute('aria-busy'); }
   }
-  async function showTeam(keepRecruitment=false) {
-    info=await api('get',{page:rosterPage});
+  async function showTeam(keepRecruitment=false, lineupChange) {
+    const current=await api('get',{page:rosterPage});
     if (signal.aborted) return;
+    // Keep chart filters and the calendar intact for a confirmed move. If
+    // permissions or the roster changed meanwhile, rebuild the whole view.
+    const section=root.querySelector('.std-lineup');
+    if (section && lineupChange && current.team.version===lineupChange.version &&
+        info.role===current.role && JSON.stringify(info.roles)===JSON.stringify(current.roles) &&
+        info.team.size===current.team.size && info.members.length===current.members.length &&
+        info.members.every((m,i)=>m.id===current.members[i].id && m.role===current.members[i].role)) {
+      Object.assign(info,current);
+      section.outerHTML=lineup(info,me);
+      root.querySelector('[data-std-slot="'+lineupChange.position+'"] [data-std-pick]')?.focus({preventScroll:true});
+      return;
+    }
+    info=current;
     display(workspace(info,me,rosterPage));
     bindDashboard(root,info,ctx,view.signal);
     filterApplicants=bindApplicants(root,info,view.signal);
@@ -362,6 +375,7 @@ export async function renderTeams(ctx) {
     const result=await api(action,payload);
     if (signal.aborted) return;
     ctx.toast(t('Modification enregistrée.','Saved.'));
+    if (action==='lineup') return showTeam(false,{position:payload.position,version:result.version});
     if (destination==='open') return go('teams',{teamId:result.id});
     if (destination==='home') return go('teams',{});
     if (destination==='directory') return showDirectory();
