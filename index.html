@@ -6,17 +6,17 @@
 <link rel="preconnect" href="https://cmsassets.rgpub.io" crossorigin>
 <link rel="preload" as="image" href="valorant-hero.webp" fetchpriority="high">
 <meta name="theme-color" content="#111115">
-<meta name="description" content="AimRoutine Tracker 3.12.2 : logiciel Windows d’entraînement AIM pour VALORANT. Captures authentiques, routines de démonstration et présentation transparente du projet.">
+<meta name="description" content="AimRoutine Tracker 3.15.1 : prépare tes routines pour VALORANT, compose ton équipe et retrouve tes séances sur Windows et sur le site.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="AimRoutine Tracker Windows 3.12.2 — AIM et patch notes">
-<meta property="og:description" content="AimRoutine Tracker Windows 3.12.2 : captures réelles, entraînement personnalisé et démos web fictives. Connexion au compte AimRoutine et synchronisation de l’entraînement.">
+<meta property="og:title" content="AimRoutine Tracker Windows 3.15.1 — Équipes et entraînement AIM">
+<meta property="og:description" content="AimRoutine Tracker Windows 3.15.1 : captures réelles, entraînement personnalisé et démos web fictives. Connexion au compte AimRoutine et synchronisation de l’entraînement.">
 <meta property="og:url" content="https://aimroutine-tracker.github.io/">
-<meta name="twitter:title" content="AimRoutine Tracker 3.12.2 — Coach AIM pour VALORANT">
+<meta name="twitter:title" content="AimRoutine Tracker 3.15.1 — Coach AIM pour VALORANT">
 <meta name="twitter:description" content="Routines d’entraînement, démonstration interactive et aperçu authentique du logiciel Windows V2.">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AimRoutine Tracker","url":"https://aimroutine-tracker.github.io/","inLanguage":["fr","en"],"description":"Projet Windows de coaching AIM pour VALORANT, démonstrations web fictives et informations sur le développement."}</script>
 <link rel="canonical" href="https://aimroutine-tracker.github.io/">
-<title>AimRoutine Tracker Windows 3.12.2 — AIM et patch notes</title>
+<title>AimRoutine Tracker Windows 3.15.1 — Équipes et entraînement AIM</title>
 <link rel="stylesheet" href="home-before-palette-styles.css">
 <link rel="stylesheet" href="home-before-palette-design.css">
 <link rel="stylesheet" href="home-before-palette-v5.css">
@@ -62,6 +62,8 @@
 <script src="insights-current.js?v=1" defer></script>
 <link rel="stylesheet" href="friends-drawer.css?v=3">
 <script type="module" src="friends-drawer.mjs?v=3"></script>
+<link rel="stylesheet" href="team-tour.css?v=1">
+<script type="module" src="team-tour.mjs?v=1"></script>
 </head>
 <body class="v5-landing site31 site31-home site-valorant">
 <a class="site31-skip" href="#main"><span class="fr">Aller au contenu</span><span class="en">Skip to content</span></a>
@@ -181,6 +183,16 @@
   </section>
  </div>
 
+<section id="equipes" class="team-tour valorant-shell" aria-labelledby="team-tour-title">
+  <div class="tt-intro">
+    <p class="tt-tag"><span class="fr">Nouveauté · Équipes</span><span class="en">New · Teams</span></p>
+    <h2 id="team-tour-title"><span class="fr">Compose ton équipe.</span><span class="en">Build your lineup.</span></h2>
+    <p class="tt-lead"><span class="fr">Invite tes amis et répartis les postes entre 5 titulaires, un SUB et jusqu’à 3 coachs. Retrouve la même équipe sur le site et sous Windows.</span><span class="en">Invite your friends and pick 5 starters, a substitute and up to 3 coaches. Access the same team on the web and on Windows.</span></p>
+  </div>
+  <div class="tt-choices" role="group" aria-labelledby="team-tour-title"></div>
+  <div id="team-role-info" data-role-detail aria-live="polite" aria-atomic="true"></div>
+  <a class="tt-action" href="social.html?section=teams"><span class="fr">Créer ou rejoindre une équipe</span><span class="en">Create or join a team</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+</section>
 <div class="valorant-shell home-discovery">
   <nav class="home-destinations" aria-label="Autres activités / More to explore">
     <a href="progress.html"><span><strong><span class="fr">Ma progression</span><span class="en">My progress</span></strong><small><span class="fr">Historique et statistiques</span><span class="en">History and statistics</span></small></span><span class="ar-icon i-arrow" aria-hidden="true"></span></a>
@@ -694,8 +706,8 @@
   <div class="home-roadmap-layout">
    <article id="windows-notes" class="home-release-current">
     <span class="home-demo-icon"><span class="ar-ui-icon ar-ui-icon--desktop" aria-hidden="true"></span></span>
-    <div><p class="home-status-label"><span class="fr">Version portable vérifiée</span><span class="en">Verified portable release</span></p><h3>Windows 3.12.2</h3></div>
-    <p><span class="fr">Retrouve ton profil sur le site et dans le logiciel. Le menu Compte permet de te déconnecter sur Windows, même hors ligne.</span><span class="en">Access your profile on the website and in the app. The Account menu lets you sign out of Windows, even offline.</span></p>
+    <div><p class="home-status-label"><span class="fr">Version portable vérifiée</span><span class="en">Verified portable release</span></p><h3>Windows 3.15.1</h3></div>
+    <p><span class="fr">Retrouve les icônes de rôle de VALORANT dans la composition de ton équipe et les postes à pourvoir.</span><span class="en">See VALORANT role icons in your team lineup and recruitment tools.</span></p>
     <a class="home-outlink" href="releases.html"><span class="fr">Voir les versions présentées sur le site</span><span class="en">View releases shown on the website</span><span class="ar-ui-icon ar-ui-icon--arrow-right" aria-hidden="true"></span></a>
    </article>
    <ul class="home-roadmap-list">

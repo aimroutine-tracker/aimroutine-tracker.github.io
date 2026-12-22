@@ -224,6 +224,12 @@ riot-weapon-odin-v2.webp
 riot-weapon-tactical-knife-v2.webp
 
 # Social, teams and coaching
+team-tour.css
+team-tour.mjs
+riot-role-jett.webp
+riot-role-omen.webp
+riot-role-sova.webp
+riot-role-sage.webp
 social.html
 social.css
 social-domain.css
