@@ -75,6 +75,20 @@ begin
   perform aim_social.teams_api(bob,'teams.archive',data);
   if aim_social.permitted(bob,t,'staff') or aim_social.permitted(carol,t,'member') then raise exception 'archived access'; end if;
   if not aim_social.permitted(carol,other,'member') then raise exception 'cross-team mutation'; end if;
+
+  data:=jsonb_build_object('teamId',other);
+  perform aim_social.team_add_member(other,alice);
+  begin
+    perform public.aim_social_api(alice,null,'teams.delete',data,gen_random_uuid());
+    raise exception 'non-owner deleted team';
+  exception when others then if sqlerrm<>'forbidden' then raise; end if; end;
+  item:=public.aim_social_api(carol,null,'teams.delete',data,gen_random_uuid());
+  if item->>'ok'<>'true'
+    or exists(select from aim_social.teams where id=other)
+    or exists(select from aim_social.members where team_id=other)
+    or not exists(select from aim_social.teams where id=t) then
+    raise exception 'team deletion did not remove only the selected team and its memberships';
+  end if;
 end
 $$;
 rollback;

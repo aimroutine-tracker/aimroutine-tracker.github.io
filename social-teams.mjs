@@ -235,7 +235,8 @@ function workspace(info, me, page) {
     ${owner || (info.role==='manager' && rights.includes('members')) ?
       `<details class="so-card"><summary>${t('Modifier l’équipe','Edit team')}</summary>${editor(info.team)}</details>` : ''}
     ${owner ? roleSettings(info.roles) : ''}
-    <div>${owner ? button('archive',t('Archiver cette équipe','Archive this team'),'','danger')
+    <div>${owner ? button('archive',t('Archiver cette équipe','Archive this team'),'','danger') +
+      button('delete',t('Supprimer cette équipe','Delete this team'),'','danger')
       : button('leave',t('Quitter cette équipe','Leave this team'),'','danger')}</div>`;
 }
 
@@ -415,6 +416,7 @@ export async function renderTeams(ctx) {
       <div>${submit(t('Rejoindre cette équipe','Join this team'))}</div></form>`);
   }
   const questions={
+    delete:t('Supprimer définitivement cette équipe ? Les membres perdront leur accès et les données de l’équipe seront supprimées.','Permanently delete this team? Members will lose access and team data will be deleted.'),
     archive:t('Archiver cette équipe et fermer ses invitations ? Les membres perdront leur accès.','Archive this team and close its invites? Members will lose access.'),
     leave:t('Quitter cette équipe ? Tes programmes et évaluations associés seront supprimés.','Leave the team? Your related programs and reviews will be deleted.'),
     kick:t('Exclure ce membre ? Ses programmes et évaluations associés seront supprimés.','Remove this member? Their related programs and reviews will be deleted.'),
@@ -462,6 +464,7 @@ export async function renderTeams(ctx) {
         case 'withdraw': return save('withdraw',{teamId:value},root.querySelector('[data-team-submit="directory"]')?'directory':'home');
         case 'decline': return save('decline',{id:value,teamId:node.form.dataset.team},'home');
         case 'confirm-leave':
+        case 'confirm-delete':
         case 'confirm-archive': return save(action.slice(8),{},'home');
         case 'confirm-transfer':
         case 'confirm-kick': return save(action.slice(8),{target:value});
