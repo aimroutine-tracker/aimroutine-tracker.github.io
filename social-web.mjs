@@ -65,8 +65,9 @@ async function boot(){
     const {signal}=lifetime;
     const {call,subscribe}=socialConnection(client,id,signal);
     const route=socialRoute(location.hash);
+    const initialSection=new URLSearchParams(location.search).get('section')==='teams'?'teams':'friends';
     if(route)history.replaceState(null,'',location.pathname+location.search);
-    unmount=mountSocial(host,{call,subscribe,join:route?null:pending(),...route,lang:document.documentElement.lang,exportReport,
+    unmount=mountSocial(host,{call,subscribe,initialSection,join:route?null:pending(),...route,lang:document.documentElement.lang,exportReport,
       async launchRoutine(plan){
         const {guidedRoutine}=await import('./social-timer.mjs');
         if(!signal.aborted)guidedRoutine(plan,call,signal,()=>host.querySelector('[data-update]')?.click());

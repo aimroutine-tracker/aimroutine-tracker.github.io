@@ -1,0 +1,117 @@
+/* Shared preview on the home, project, Windows and signed-out social pages. */
+#social-host:not(:has(.so-guest)) + #equipes {display:none}
+#equipes.team-tour {
+  --tour-accent:#ff596a;
+  --tour-white:#f8f4ef;
+  --tour-line:#433b41;
+  display:grid;grid-template-columns:minmax(0, .9fr) minmax(0, 1.65fr);
+  grid-template-areas:"intro roles" "detail roles" "action roles";
+  align-items:center;gap:20px clamp(24px,3.8vw,60px);
+  margin:clamp(28px,4vw,64px) auto;scroll-margin-top:0;
+  border:1px solid var(--tour-line);border-radius:8px;
+  background:linear-gradient(112deg,#221b20,#19181c 44%,#17161a);
+  padding:clamp(22px,2.7vw,44px);
+  color:var(--tour-white);font:400 15px/1.53 Inter,"Segoe UI",sans-serif;
+  text-align:left;isolation:isolate;box-sizing:border-box;
+}
+#equipes * {box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:rgba(255,89,106,.13)}
+#equipes :is(h2,h3,p) {margin:0;padding:0;max-width:none;color:inherit;text-transform:none;text-wrap:pretty}
+#equipes .tt-intro {grid-area:intro;align-self:end}
+#equipes .tt-tag {display:flex;align-items:center;gap:10px;font:750 11px/1.4 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ff8591}
+#equipes .tt-tag::before {content:"";width:22px;height:2px;background:var(--tour-accent)}
+#equipes h2 {margin:10px 0 12px;font:800 clamp(34px,3.1vw,52px)/1.02 "Barlow Condensed",sans-serif;letter-spacing:-.02em}
+#equipes .tt-lead {font:inherit;color:#ded6d8}
+#equipes [data-role-detail] {grid-area:detail;padding:17px 0 0;border-top:1px solid var(--tour-line);min-height:120px;align-self:start}
+#equipes h3 {display:flex;gap:10px;align-items:center;font:700 22px/1.1 "Barlow Condensed",sans-serif;letter-spacing:normal}
+#equipes h3 svg {color:#ff7f8e;width:23px;height:23px;flex:none}
+#equipes [data-role-detail] p {font:400 14px/1.55 Inter,sans-serif;color:#c9c1c5;margin-top:8px}
+#equipes .tt-action {
+  grid-area:action;align-self:start;justify-self:start;display:inline-flex;
+  gap:15px;align-items:center;justify-content:center;text-decoration:none;
+  background:var(--tour-accent);color:#110f13;font:720 14px/1.35 Inter,sans-serif;
+  text-transform:none;letter-spacing:normal;border:none;border-radius:4px;
+  min-height:46px;padding:12px 18px;box-shadow:none;text-align:center;
+}
+#equipes .tt-action:hover {background:#ff808e}
+#equipes .tt-action svg {flex:none}
+#equipes .tt-choices {
+  grid-area:roles;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-template-rows:minmax(240px,1fr) auto;align-self:stretch;
+  gap:clamp(7px,.8vw,14px);
+}
+#equipes button[data-role-choice] {
+  position:relative;display:flex;align-items:center;justify-content:center;
+  gap:9px;min-height:50px;height:auto;width:100%;margin:0;padding:10px;
+  appearance:none;border-radius:5px;border:1px solid var(--tour-line);
+  background:#242126;color:var(--tour-white);box-shadow:none;
+  font:650 15px/1.16 Inter,sans-serif;text-transform:none;letter-spacing:normal;
+  overflow:hidden;cursor:pointer;isolation:isolate;transform:none;
+}
+#equipes button.tt-extra {grid-column:span 4}
+#equipes button.tt-poster {
+  grid-column:span 3;align-items:flex-start;justify-content:space-between;flex-direction:column;
+  min-height:clamp(245px,21vw,370px);padding:clamp(8px,1vw,17px);
+  text-align:left;
+}
+#equipes .tt-poster img {
+  position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 20%;
+  pointer-events:none;filter:saturate(.82);border-radius:0;
+}
+#equipes .tt-poster::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#100f14 0%,rgba(19,15,21,.86) 14%,transparent 55%),
+             linear-gradient(140deg,rgba(17,14,18,.5),transparent 40%);
+}
+#equipes .tt-symbol {display:grid;place-items:center;flex:none;color:#ff98a2}
+#equipes .tt-poster .tt-symbol {
+  width:36px;height:36px;border-radius:4px;background:rgba(19,17,22,.86);
+  color:white;border:1px solid #fff3;
+}
+#equipes .tt-symbol svg {width:22px;height:22px}
+#equipes .tt-poster .tt-caption {font:750 clamp(19px,1.8vw,29px)/1.04 "Barlow Condensed",sans-serif}
+#equipes .tt-caption small {display:block;font:700 11px/1.2 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ddd5dc;margin-bottom:5px}
+#equipes button[data-role-choice]:hover {border-color:#ff9da7}
+#equipes button[aria-pressed=true] {border-color:var(--tour-accent);box-shadow:0 0 0 1px var(--tour-accent);background:#3d232c}
+#equipes .tt-poster[aria-pressed=true] .tt-symbol {background:var(--tour-accent);border-color:var(--tour-accent);color:#171014}
+#equipes .tt-poster[aria-pressed=true] img {filter:none}
+#equipes .tt-poster[aria-pressed=true]::before {background:linear-gradient(0deg,#451723 0%,#27151bde 13%,transparent 52%)}
+#equipes :is(button,a):focus-visible {outline:3px solid white;outline-offset:3px}
+#equipes .tt-choices:empty,#equipes [data-role-detail]:empty {display:none}
+#equipes:has(.tt-choices:empty) {grid-template-areas:"intro action";grid-template-columns:1fr auto}
+@media(min-width:1560px){
+  #equipes .tt-lead {font-size:16px}
+  #equipes [data-role-detail] p {font-size:15px}
+}
+@media(max-width:1100px){
+  #equipes.team-tour {grid-template-columns:1fr auto;grid-template-areas:"intro intro" "roles roles" "detail action";gap:20px 30px}
+  #equipes [data-role-detail] {border:none;padding:0;min-height:96px}
+  #equipes .tt-action {align-self:center}
+  #equipes .tt-poster .tt-caption {font-size:24px}
+  #equipes button.tt-poster {min-height:clamp(206px,28vw,285px);padding:13px}
+}
+@media(max-width:760px){
+  #equipes.team-tour,#equipes:has(.tt-choices:empty) {grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "roles" "detail" "action";gap:18px;padding:20px}
+  #equipes .tt-choices {grid-template-rows:auto;gap:9px}
+  #equipes .tt-poster .tt-caption {font-size:20px}
+  #equipes .tt-action {justify-self:stretch}
+  #equipes button.tt-poster {padding:9px;min-height:190px}
+  #equipes .tt-poster .tt-symbol {width:31px;height:31px}
+  #equipes [data-role-detail] {min-height:98px}
+  #equipes .tt-lead {font-size:14px}
+}
+@media(max-width:580px){
+  #equipes.team-tour {padding:16px;gap:16px}
+  #equipes button.tt-poster {grid-column:span 6;min-height:clamp(130px,37vw,181px)}
+  #equipes .tt-poster img {object-position:50% 12%}
+  #equipes .tt-caption small {font-size:10px;margin-bottom:3px}
+  #equipes button.tt-extra {padding:7px 2px;font-size:13px;gap:5px}
+  #equipes .tt-symbol svg {width:19px;height:19px}
+  #equipes [data-role-detail] {min-height:104px}
+  #equipes .tt-action {font-size:13px;padding:12px 7px;gap:7px;justify-self:start}
+}
+@media(max-width:365px){
+  #equipes button.tt-extra {flex-direction:column;gap:4px;padding-block:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #equipes button[data-role-choice],#equipes .tt-action {transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease}
+}
