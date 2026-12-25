@@ -422,6 +422,8 @@
 
 #insights .ix-stat {
   display: grid;
+  position: relative;
+  container-type: inline-size;
   width: 100%;
   text-align: left;
   color: inherit;
@@ -444,6 +446,29 @@
   border-color: var(--ix-accent);
   background: color-mix(in srgb, var(--ix-accent) 9%, var(--ix-panel));
   box-shadow: inset 0 -2px var(--ix-accent);
+}
+
+#insights .ix-spark {
+  display: none;
+  position: absolute;
+  bottom: 20px;
+  right: 14px;
+  width: 52px;
+  height: 23px;
+  color: var(--ix-soft);
+  opacity: .65;
+  pointer-events: none;
+}
+
+@container (min-width: 220px) {
+  #insights .ix-stat:not([data-ix-metric="time"]) .ix-spark { display: block; }
+}
+@container (min-width: 246px) {
+  #insights .ix-stat[data-ix-metric="time"] .ix-spark { display: block; width: 43px; }
+}
+#insights .ix-stat:is(:hover, [aria-pressed="true"]) .ix-spark {
+  opacity: 1;
+  filter: drop-shadow(0 1px 5px #ff596a62);
 }
 
 #insights .ix-stat-label {
@@ -525,15 +550,39 @@
   color: var(--ix-soft);
 }
 
+#insights .ix-trend.ix-steady {
+  background: var(--ix-raised);
+  color: var(--ix-muted);
+  border-color: var(--ix-line);
+}
+
 #insights .ix-chart-body {
   position: relative;
   min-width: 0;
-  height: clamp(120px, 20vw, 216px);
-  margin: 16px 0 0;
-  border: 1px solid color-mix(in srgb, var(--ix-line), var(--ix-bg) 24%);
-  border-radius: 4px;
-  background: #141318;
+  height: clamp(178px, 20vw, 226px);
+  margin: 12px 0 0 48px;
+  background: radial-gradient(ellipse at var(--active-x) var(--active-y), #ff506014, transparent 56%);
   color: var(--ix-accent);
+}
+
+#insights .ix-axis span {
+  position: absolute;
+  right: calc(100% + 6px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: .66rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ix-muted);
+}
+#insights .ix-chart-body:not(.ix-columns)::before {
+  content: "";
+  position: absolute;
+  left: var(--active-x);
+  top: var(--active-y);
+  bottom: 10%;
+  width: 1px;
+  background: linear-gradient(var(--ix-soft), #ff596a60);
+  pointer-events: none;
 }
 
 #insights .ix-chart-plot,
@@ -548,6 +597,7 @@
 #insights .ix-chart-grid {
   stroke: color-mix(in srgb, var(--ix-line), transparent 22%);
   stroke-width: 1;
+  stroke-dasharray: 4 5;
 }
 
 #insights .ix-chart-grid > *,
@@ -558,8 +608,9 @@
 
 #insights .ix-chart-line {
   fill: none;
-  stroke: var(--ix-accent);
-  stroke-width: 2;
+  stroke: #ff6a7c;
+  stroke-width: 2.75;
+  filter: drop-shadow(0 1px 5px #ff4e6066);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -603,12 +654,42 @@
   height: 11px;
   border-color: var(--ix-soft);
   background: var(--ix-text);
-  box-shadow: 0 0 0 4px #ff4e6035;
+  box-shadow: 0 0 0 5px #ff4e6038, 0 0 17px #ff4e6078;
+}
+
+#insights .ix-columns .ix-chart-point {
+  top: 0;
+  width: clamp(18px, 9.5%, 44px);
+  height: 100%;
+  transform: translateX(-50%);
+  border-radius: 4px;
+}
+
+#insights .ix-columns .ix-chart-point::after {
+  position: absolute;
+  bottom: 10%;
+  height: max(2px, calc(90% - var(--point-y)));
+  width: 100%;
+  border: 0;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#e96b79, #ad3e565c);
+  box-shadow: inset 0 2px #ffa7acaa;
+  transform-origin: bottom;
+}
+
+#insights .ix-columns .ix-chart-point:is([aria-pressed="true"],:focus-visible)::after {
+  background: linear-gradient(#ff98a2, var(--ix-accent) 30%, #ff4e6060);
+  box-shadow: inset 0 2px #ffd6d7, 0 0 21px #ff596a38;
+}
+#insights .ix-columns .ix-chart-point:focus-visible {
+  outline: 2px solid var(--ix-text);
+  outline-offset: -2px;
 }
 
 #insights .ix-chart-body::after {
   position: absolute;
-  top: var(--active-y);
+  z-index: 2;
+  top: max(40px, var(--active-y));
   left: clamp(47px, var(--active-x), 100% - 47px);
   transform: translate(-50%, calc(-100% - 10px));
   content: attr(data-value);
@@ -616,17 +697,19 @@
   font-size: .74rem;
   font-weight: 800;
   padding: 3px 6px;
-  border: 1px solid var(--ix-line);
-  border-radius: 4px;
-  background: var(--ix-raised);
-  color: var(--ix-text);
+  border: 1px solid #ff9aa6;
+  border-radius: 5px;
+  background: var(--ix-soft);
+  color: #210f16;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 16px #0e090e40;
   pointer-events: none;
 }
 
 #insights .ix-chart-labels {
   position: relative;
   min-height: 19px;
-  margin-top: 6px;
+  margin: 4px 0 0 48px;
   color: var(--ix-muted);
   font-size: clamp(.65rem, 1.1vw, .75rem);
   font-variant-numeric: tabular-nums;
@@ -636,6 +719,11 @@
   position: absolute;
   white-space: nowrap;
   transform: translateX(-50%);
+}
+
+#insights .ix-chart-labels .ix-current {
+  color: var(--ix-soft);
+  font-weight: 700;
 }
 
 #insights .ix-reading {
@@ -670,6 +758,27 @@
   color: var(--ix-muted);
   border-top: 1px solid var(--ix-line);
   font-size: .83rem;
+}
+
+#insights .ix-session-list .ix-session-row {
+  position: relative;
+  padding: 11px 0 13px;
+  border: 0;
+}
+#insights .ix-session-list .ix-session-row::before,
+#insights .ix-session-list .ix-session-row::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  height: 3px;
+  width: 100%;
+  border-radius: 4px;
+  background: var(--ix-line);
+}
+#insights .ix-session-list .ix-session-row::after {
+  width: var(--accuracy);
+  background: linear-gradient(90deg, #a63e55, var(--ix-accent) 65%, var(--ix-soft));
+  transform-origin: left center;
 }
 
 #insights .ix-session-list strong {
@@ -1073,6 +1182,16 @@
     display: none;
   }
 
+  #insights .ix-chart-labels span:nth-child(5):nth-last-child(2) {
+    display: none;
+  }
+
+  #insights .ix-chart-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 7px;
+  }
+
   #insights .ix-stat-icon {
     width: 23px;
     height: 23px;
@@ -1103,6 +1222,29 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  #insights .ix-chart-body::after, #insights .ix-chart-body::before {
+    transition: left .14s ease, top .14s ease;
+  }
+  #insights .ix-spark, #insights .ix-chart-point::after {
+    transition: opacity .16s ease, box-shadow .2s ease, background-color .18s ease;
+  }
+  #insights.ix-in-view .ix-trace,
+  #insights.ix-in-view .ix-spark {
+    animation: ix-sweep .58s cubic-bezier(.22,.55,.42,1) both;
+  }
+  #insights.ix-in-view .ix-columns .ix-chart-point::after {
+    animation: ix-grow .46s cubic-bezier(.2,.8,.25,1) calc(48ms * var(--order)) both;
+  }
+  #insights.ix-in-view .ix-chart-body:not(.ix-columns) .ix-chart-point::after {
+    animation: ix-dot .23s ease-out var(--arrival) backwards;
+  }
+  #insights.ix-in-view .ix-session-list li::after {
+    animation: ix-slide .32s ease-out calc(var(--order) * 28ms) backwards;
+  }
+  @keyframes ix-sweep {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(-8px)}}
+  @keyframes ix-grow {from {transform:scaleY(0)} to {transform:scaleY(1)}}
+  @keyframes ix-slide {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+  @keyframes ix-dot {from {transform:scale(.3);opacity:0} to {transform:scale(1);opacity:1}}
   #insights .ix-panel:not([hidden]),
   #insights .ix-training-reading[data-recorded],
   #insights .ix-session-list li,
