@@ -1,4 +1,18 @@
 /* Social modules share the host palette, controls and responsive card grid. */
+.so-root .st-owner-actions {border-color:#5a3b43}
+.so-root .st-owner-actions .st-delete-dialog {
+  width:min(464px,calc(100vw - 32px));max-width:100%;max-height:calc(100dvh - 40px);
+  margin:auto;padding:clamp(16px,3vw,26px);border:1px solid #78414d;border-radius:10px;
+  background:#1b191d;color:#faf6f4;box-shadow:0 20px 70px #0008;
+}
+.so-root .st-delete-dialog::backdrop {background:#0d0b0dd9}
+.so-root .st-delete-dialog .st-delete-name {
+  padding:12px;border-left:3px solid var(--so-accent);background:#292027;border-radius:4px;
+}
+.so-root .st-delete-dialog .so-row:last-child {justify-content:flex-end}
+@media(max-width:500px){
+  .so-root .st-owner-actions .so-row>.so-btn {width:100%}
+}
 .so-root :is(.sf-space,.st-space,.so-coach) {
   min-width: 0;
   padding: 0;

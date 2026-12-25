@@ -225,6 +225,33 @@ function inviteRow(item) {
     ${button('revoke',t('Révoquer','Revoke'),item.id)}</div>`;
 }
 
+function ownerActions(team) {
+  return `<section class="so-card so-stack st-owner-actions">
+    <h3>${t('Gérer l’équipe','Manage team')}</h3>
+    <div class="so-row">
+      ${button('archive',t('Archiver cette équipe','Archive this team'))}
+      ${button('delete',t('Supprimer cette équipe','Delete this team'),'','danger')}
+    </div>
+    <dialog class="st-delete-dialog" aria-labelledby="st-delete-title" aria-describedby="st-delete-description">
+      <div class="so-stack">
+        <h3 id="st-delete-title">${t('Supprimer cette équipe ?','Delete this team?')}</h3>
+        <div class="so-row st-delete-name">${tag(team)}<strong dir="auto">${esc(team.name)}</strong></div>
+        <div id="st-delete-description" class="so-stack">
+          <p>${t('Tous les membres perdront l’accès à l’équipe. Ses invitations, messages, événements et programmes seront supprimés définitivement.',
+            'All members will lose access. Team invitations, messages, events and programs will be permanently deleted.')}</p>
+          <p class="so-muted">${t('Chaque membre conserve son compte et son historique d’entraînement personnel.',
+            'Everyone keeps their account and personal training history.')}</p>
+        </div>
+        <p class="st-error" role="alert" hidden></p>
+        <div class="so-row">
+          <button type="button" class="so-btn" data-team-do="cancel-delete" autofocus>${t('Annuler','Cancel')}</button>
+          ${button('confirm-delete',t('Supprimer définitivement','Delete permanently'),'','primary')}
+        </div>
+      </div>
+    </dialog>
+  </section>`;
+}
+
 function workspace(info, me, page) {
   const rights=info.roles[info.role];
   const owner=info.role==='owner';
@@ -235,9 +262,8 @@ function workspace(info, me, page) {
     ${owner || (info.role==='manager' && rights.includes('members')) ?
       `<details class="so-card"><summary>${t('Modifier l’équipe','Edit team')}</summary>${editor(info.team)}</details>` : ''}
     ${owner ? roleSettings(info.roles) : ''}
-    <div>${owner ? button('archive',t('Archiver cette équipe','Archive this team'),'','danger') +
-      button('delete',t('Supprimer cette équipe','Delete this team'),'','danger')
-      : button('leave',t('Quitter cette équipe','Leave this team'),'','danger')}</div>`;
+    ${owner ? ownerActions(info.team)
+      : `<div>${button('leave',t('Quitter cette équipe','Leave this team'),'','danger')}</div>`}`;
 }
 
 export async function renderTeams(ctx) {
@@ -291,6 +317,12 @@ export async function renderTeams(ctx) {
     }
     info=current;
     display(workspace(info,me,rosterPage));
+    const dialog=root.querySelector('.st-delete-dialog');
+    if (dialog) {
+      root.querySelector('[data-team-do="delete"]').setAttribute('aria-haspopup','dialog');
+      dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()},{signal:view.signal});
+      view.signal.addEventListener('abort',()=>{if(dialog.open)dialog.close()},{once:true});
+    }
     bindDashboard(root,info,ctx,view.signal);
     filterApplicants=bindApplicants(root,info,view.signal);
     const choice=root.querySelector('[data-slot-choice]');
@@ -375,7 +407,7 @@ export async function renderTeams(ctx) {
   async function save(action,payload={},destination='team') {
     const result=await api(action,payload);
     if (signal.aborted) return;
-    ctx.toast(t('Modification enregistrée.','Saved.'));
+    ctx.toast(action==='delete' ? t('Équipe supprimée.','Team deleted.') : t('Modification enregistrée.','Saved.'));
     if (action==='lineup') return showTeam(false,{position:payload.position,version:result.version});
     if (destination==='open') return go('teams',{teamId:result.id});
     if (destination==='home') return go('teams',{});
@@ -416,7 +448,6 @@ export async function renderTeams(ctx) {
       <div>${submit(t('Rejoindre cette équipe','Join this team'))}</div></form>`);
   }
   const questions={
-    delete:t('Supprimer définitivement cette équipe ? Les membres perdront leur accès et les données de l’équipe seront supprimées.','Permanently delete this team? Members will lose access and team data will be deleted.'),
     archive:t('Archiver cette équipe et fermer ses invitations ? Les membres perdront leur accès.','Archive this team and close its invites? Members will lose access.'),
     leave:t('Quitter cette équipe ? Tes programmes et évaluations associés seront supprimés.','Leave the team? Your related programs and reviews will be deleted.'),
     kick:t('Exclure ce membre ? Ses programmes et évaluations associés seront supprimés.','Remove this member? Their related programs and reviews will be deleted.'),
@@ -427,6 +458,27 @@ export async function renderTeams(ctx) {
     if (!node) return;
     run(async()=>{
       const {teamDo:action,value}=node.dataset;
+      if (['delete','cancel-delete','confirm-delete'].includes(action)) {
+        const dialog=root.querySelector('.st-delete-dialog');
+        if (!dialog || info?.role!=='owner' || info.team.id!==teamId) return;
+        const error=dialog.querySelector('[role=alert]');
+        error.hidden=true;
+        if (action==='delete') return dialog.showModal();
+        if (action==='cancel-delete') return dialog.close();
+        if (!dialog.open || !dialog.contains(node)) return;
+        const controls=dialog.querySelectorAll('button');
+        controls.forEach(b=>b.disabled=true);
+        try {
+          await save('delete',{version:info.team.version},'home');
+        } catch(e) {
+          if (signal.aborted) return;
+          error.textContent=feedback(e);
+          error.hidden=false;
+          controls.forEach(b=>b.disabled=false);
+          dialog.querySelector('[autofocus]').focus();
+        }
+        return;
+      }
       if (Object.hasOwn(questions,action)) {
         const name=info.members.find(m=>m.id===value)?.name || info.team.name;
         display(`<div class="so-card so-stack"><h3>${esc(name)}</h3>${status(questions[action])}
@@ -464,7 +516,6 @@ export async function renderTeams(ctx) {
         case 'withdraw': return save('withdraw',{teamId:value},root.querySelector('[data-team-submit="directory"]')?'directory':'home');
         case 'decline': return save('decline',{id:value,teamId:node.form.dataset.team},'home');
         case 'confirm-leave':
-        case 'confirm-delete':
         case 'confirm-archive': return save(action.slice(8),{},'home');
         case 'confirm-transfer':
         case 'confirm-kick': return save(action.slice(8),{target:value});
