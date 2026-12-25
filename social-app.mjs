@@ -120,7 +120,15 @@ export function mountSocial(container,options) {
       if(own.aborted)return;
       const refresh=await render(ctx);
       if(!own.aborted&&typeof refresh==='function')refreshSection=refresh;
-    } catch(e) {if(!own.aborted)failure(e)}
+    } catch(e) {
+      if(own.aborted)return;
+      if(params.teamId && (e?.code||e?.message)==='team_unavailable')return backToTeams();
+      failure(e);
+    }
+  }
+  function backToTeams(){
+    toast(t('Cette équipe n’est plus disponible.','This team is no longer available.'));
+    return go('teams',{});
   }
   function failure(e) {
     content.innerHTML='<div class="so-card so-stack" role="alert">'+h(errorText(e))+'<button class="so-btn" data-retry>'+t('Réessayer','Retry')+'</button></div>';
@@ -136,10 +144,13 @@ export function mountSocial(container,options) {
       if(overview&&overview.me.id!==data.me.id) {active?.abort();overview=null;section=null;params={};find('.so-quick').replaceChildren()}
       const first=!overview, changed=data.revision!==overview?.revision;
       const permissionsChanged=!first&&JSON.stringify(data.teams)!==JSON.stringify(overview.teams);
+      const lostTeam=permissionsChanged&&params.teamId&&overview.teams.some(team=>team.id===params.teamId)
+        &&!data.teams.some(team=>team.id===params.teamId);
       overview=data;
       if(!first)navigation();
       if(first||changed||mode==='force'||Date.now()-lastContacts>=55000)quick().catch(()=>{});
       if(first)await go(options.join?'teams':options.initialSection||'friends',options.join?{join:options.join}:options.initialParams||{});
+      else if(lostTeam)await backToTeams();
       else if(permissionsChanged||mode==='force')await go(section,params);
       else if(mode!=='counts'&&mode!=='own'&&(changed||mode==='poll')){
         if(refreshSection)await refreshSection({changed,dirty});
