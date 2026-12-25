@@ -1,4 +1,4 @@
-# Espace social et coaching · version 3.15.0
+# Espace social et coaching · version 3.15.2
 
 ## Utilisation
 
@@ -7,6 +7,12 @@ Le site et Windows utilisent le même compte. Sur le site, ouvrez **Explorer →
 Un propriétaire peut ouvrir une équipe, choisir les permissions de chaque rôle et inviter des joueurs. Une invitation directe est liée au destinataire. Un lien est utilisable une seule fois pendant 48 heures. Son destinataire doit se connecter et accepter. Lors de l’attribution d’une routine, chaque répétition nécessite un résultat du bon exercice, dans le bon logiciel, avec la durée et le seuil demandés. La validation est recalculée sur les données disponibles. Un résultat comparable enregistré dans la période peut compter même si le joueur l’a commencé hors de Mes programmes.
 
 Les statistiques utilisent les jours du calendrier UTC. Les résultats déclarés et les lectures automatiques indiquent une provenance, sans certification indépendante. Les tendances par scénario demandent six essais sur au moins trois jours. Les trois derniers essais sont comparés aux trois précédents. Les logiciels et durées sont séparés. Les conseils restent indicatifs.
+
+## Supprimer une équipe
+
+Dans **Mes équipes**, ouvrez l’équipe puis descendez jusqu’à **Gérer l’équipe**. Seul le propriétaire actuel voit **Supprimer cette équipe**. Vérifiez le nom et le tag avant de choisir **Supprimer définitivement**. **Annuler** ou **Échap** ferme la fenêtre sans modifier l’équipe. Pour partir en laissant l’équipe active, transférez la propriété puis quittez l’équipe.
+
+La suppression est irréversible. L’équipe disparaît pour tous ses membres sur le site et sous Windows. Les invitations, candidatures, messages d’équipe, événements et programmes associés disparaissent également. Les autres équipes, les comptes, les conversations privées entre amis et les résultats d’entraînement personnels restent disponibles.
 
 ## Composition et recrutement
 
@@ -31,6 +37,8 @@ Les suggestions rapprochent le poste, le niveau, la région, la langue et les di
 La migration 20261218163000_aim_social_teams_coaching_v1.sql s’applique après les migrations existantes, en une transaction. La migration 20261218215206_social_live_updates.sql ajoute les signaux de résultat et la vérification réservée au relais Windows. Ne pas rejouer ces migrations sur une base déjà migrée. L’Edge Function utilise les secrets serveur existants de Supabase. Seuls les fichiers recensés dans scripts/public-assets.txt sont publiés sur Pages. Les modules social-*.mjs, hors points d’entrée web et minuteur web, et les feuilles de style social*.css sont partagés avec le dossier public/social de Windows.
 
 Appliquez ensuite `supabase/migrations/20261221224713_social_team_lineups.sql`. Cette extension conserve les anciennes opérations, ajoute `teams.lineup` et enrichit les réponses de l’équipe. Le point d’entrée reste inchangé. Pour restaurer le comportement précédent, rétablissez les anciens clients puis exécutez `supabase/rollback/20261221224713_social_team_lineups.sql`. Les colonnes de composition, de propositions et de candidatures sont conservées pour une éventuelle réactivation. Vérifiez l’historique des migrations avant de réappliquer le changement.
+
+Les migrations `20261222174825_social_team_deletion.sql` puis `20261225034427_social_team_deletion_cleanup.sql` ajoutent la suppression et vérifient le propriétaire actuel et la version transmise sous verrou. Le service retire les notifications et les accusés de lecture de cette équipe et signale le changement aux personnes concernées. Pour retirer la fonctionnalité, rétablissez les clients précédents puis exécutez `supabase/rollback/20261222174825_social_team_deletion.sql` avant tout retour à la version antérieure de la composition. Ce script ne restaure aucune donnée supprimée.
 
 Les commandes ci-dessous vérifient les contrats et la base locale éphémère. Le banc PostgreSQL nécessite @electric-sql/pglite 0.6.0 dans la résolution des modules Node. Les tests ne créent aucun compte Supabase.
 
