@@ -769,6 +769,36 @@ test('Progress range keeps the frequency chart and recorded sessions in sync',as
  await expect(page.locator('#v14-source-signin')).toBeHidden();
 });
 
+test('Interactive progress keeps zero, skips missing accuracy and clears the chart at sign-out',async ({page})=>{
+ await useVerifiedTestAccount(page);
+ const imported=await page.evaluate(()=>window.AIMWeb.mergeData({sessions:[0,null,80].map((accuracy,i)=>({
+  id:'chart-session-'+i,date:new Date(Date.now()-(3-i)*86400000).toISOString(),
+  rank:'silver',focus:i===2?'micro':'tracking',tool:'Aim Lab',scenario:'Microshot',
+  minutes:15,accuracy,feeling:'good',notes:''
+ })),presets:[],weeklyGoal:3}));
+ expect(imported).toBe(3);
+ await page.goto('/progress.html',{waitUntil:'domcontentloaded'});
+ const plot=page.locator('#v14-p-line');
+ const slider=plot.getByRole('slider');
+ await expect(slider).toHaveAttribute('aria-valuemax','2');
+ await slider.press('Home');
+ await expect(plot.locator('.pc-stat')).toHaveText('0 %');
+ await slider.press('ArrowRight');
+ await expect(plot.locator('.pc-stat')).toHaveText('80 %');
+ await plot.locator('.pc-switch').last().click();
+ await expect(plot).toHaveAttribute('data-chart-mode','bars');
+ await expect(plot.locator('.pc-mark')).toHaveCount(2);
+ await page.locator('.pc-skill').nth(1).click();
+ await expect(page.locator('.pc-center strong')).toHaveText(/66[.,]7 %/);
+ await page.evaluate(()=>{
+  const key='sb-lmzswtzboobpokumxzhy-auth-token';
+  localStorage.removeItem(key);
+  dispatchEvent(new StorageEvent('storage',{key}));
+ });
+ await expect(page.locator('.pc-hit,.pc-skill,.pc-column')).toHaveCount(0);
+ await expect(plot.locator('.pc-empty')).toBeVisible();
+});
+
 test('Comparable progress shows only six real scores and follows the scenario and language filters',async ({page})=>{
  await useVerifiedTestAccount(page);
  const count=await page.evaluate(()=>{

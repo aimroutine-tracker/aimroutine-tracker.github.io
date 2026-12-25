@@ -94,13 +94,17 @@
 .so-root .so-coach-scroll tr+tr td {border-top:1px solid var(--sd-line)}
 .so-root .so-coach-scroll tbody tr:hover {background:#33242d}
 .so-root :is(.so-coach,.sf-space) progress {width:100%;height:.65rem;accent-color:var(--sd-accent)}
-.so-root .so-coach-bars {display:flex;align-items:end;gap:clamp(2px,.4vw,8px);min-height:8rem;border-bottom:1px solid var(--sd-line);overflow:auto}
-.so-root .so-coach .so-coach-bar {position:relative;display:grid;place-items:center;min-width:1rem;flex:1;height:8rem;max-width:4rem;background:var(--sd-subtle);border:0;cursor:pointer;padding:0}
-.so-root .so-coach .so-coach-bar progress {position:absolute;width:100%;height:100%;writing-mode:vertical-lr;direction:rtl;pointer-events:none;appearance:none;border:0;background:transparent}
+.so-root .so-coach-bars {position:relative;display:flex;gap:clamp(4px,.75vw,12px);padding-top:8px;overflow:auto;scrollbar-width:thin;scrollbar-color:#83545e transparent;background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 100%/100% 32px;border-bottom:1px solid var(--sd-line)}
+.so-root .so-coach .so-coach-bar {position:relative;display:grid;place-items:center;min-width:24px;flex:1;height:128px;max-width:4rem;background:#ffffff05;border:0;border-radius:5px 5px 0 0;cursor:pointer;padding:0}
+.so-root .so-coach .so-coach-bar progress {position:absolute;width:100%;height:100%;writing-mode:vertical-lr;direction:rtl;pointer-events:none;appearance:none;border:0;background:transparent;border-radius:5px 5px 0 0;transform-origin:center bottom;opacity:.72}
 .so-root .so-coach-bar progress::-webkit-progress-bar {background:transparent}
-.so-root .so-coach-bar progress::-webkit-progress-value {background:linear-gradient(to top,#dc4056,#ff8598);border-radius:4px 4px 0 0}
-.so-root .so-coach-bar progress::-moz-progress-bar {background:var(--sd-accent)}
-.so-root .so-coach-bar:is(:hover,:focus-visible) {outline:2px solid #ffc8d2;outline-offset:-2px}
+.so-root .so-coach-bar progress::-webkit-progress-value {background:linear-gradient(to top,#842d43,#ff6879 95%,#ffadb2);border-radius:5px 5px 0 0;animation:none;transition:none}
+.so-root .so-coach-bar progress::-moz-progress-bar {background:linear-gradient(to top,#842d43,#ff6879 95%,#ffadb2);border-radius:5px 5px 0 0}
+.so-root .so-coach .so-coach-bar[aria-pressed=true] {background:#ff66731a;box-shadow:inset 0 2px #ffc4c9}
+.so-root .so-coach .so-coach-bar[aria-pressed=true] progress {opacity:1;filter:brightness(1.14)}
+.so-root .so-coach-bar:focus-visible {outline:2px solid #fff;outline-offset:-2px}
+.so-root .so-volume-caption {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-variant-numeric:tabular-nums}
+.so-root .so-volume-caption [data-coach-day] {font-size:.875rem;font-weight:650;color:#ffb1b8}
 .so-root .so-coach .so-trend {border-top:2px solid var(--sd-accent);background:linear-gradient(112deg,#251e22,var(--so-paper) 46%);font-variant-numeric:tabular-nums}
 .so-root .so-trend-head {display:flex;align-items:end;flex-wrap:wrap;gap:14px}
 .so-root .so-trend-head h3 {align-self:center;margin-right:auto}
@@ -110,17 +114,42 @@
 .so-root .so-trend-stats div {display:grid;gap:3px;padding:12px 16px;background:#171518}
 .so-root .so-trend-stats strong {font-size:clamp(1.05rem,2vw,1.45rem);line-height:1.25}
 .so-root .so-trend-stats div:last-child strong,.so-root .so-trend-advice strong {color:#ff98a4}
-.so-root .so-trend-chart {min-width:0;padding:4px 8px}
+.so-root .so-trend-chart {min-width:0;padding:16px 21px 10px;background:linear-gradient(180deg,#1d191f,#151316);border:1px solid var(--sd-line);border-radius:9px}
 .so-root :is(.so-trend-caption,.so-trend-dates) {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;color:var(--so-muted);font-size:.84rem}
-.so-root .so-trend-caption output {color:var(--so-ink);font-weight:600}
-.so-root .so-trend-plot {display:grid;grid-template-columns:fit-content(28%) minmax(0,1fr);gap:14px;margin:20px 0}
+.so-root .so-volume h4 {color:var(--so-ink)}
+.so-root :is(.so-trend-key,.so-trend-mean) {display:inline-flex;align-items:center;gap:8px}
+.so-root :is(.so-trend-key,.so-trend-mean)::before {content:'';flex:none;width:20px;border-top:3px solid var(--sd-accent)}
+.so-root .so-trend-mean::before {border-top:2px dashed #d7bbad}
+.so-root .so-trend-plot {display:grid;grid-template-columns:fit-content(28%) minmax(0,1fr);gap:17px;margin:24px 0 16px}
 .so-root .so-trend-axis {display:flex;flex-direction:column;justify-content:space-between;align-items:end;font-size:.75rem;line-height:1;color:var(--so-muted);margin:-.5em 0}
-.so-root .so-trend-line {position:relative;height:160px;color:var(--sd-accent);background:linear-gradient(var(--sd-line) 1px,transparent 1px) 0 0/100% 25%;box-shadow:0 1px var(--sd-line)}
+.so-root .so-trend-line {position:relative;height:160px;color:var(--sd-accent);background:linear-gradient(#ffffff11 1px,transparent 1px) 0 0/100% 25%,linear-gradient(90deg,#ffffff06 1px,transparent 1px) 0 0/12.5% 100%;box-shadow:0 1px var(--sd-line)}
 .so-root .so-trend-line>svg {display:block;overflow:visible}
-.so-root .so-trend-line input[type=range] {position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;cursor:crosshair;opacity:0}
+.so-root .so-trend-line input[type=range] {position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;cursor:crosshair;opacity:0;touch-action:pan-y}
+.so-root .so-chart-nav {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;border-top:1px solid var(--sd-line);padding-top:10px;margin-top:12px}
+.so-root .so-chart-nav .so-chart-step {padding:0;width:40px;height:40px;background:#282127;color:#ffb1bc}
+.so-root .so-chart-step[aria-disabled=true] {opacity:.48;cursor:default}
+.so-root .so-chart-step[aria-disabled=false]:hover {background:#442630;color:white;border-color:#ad5564}
+.so-root .so-chart-nav output {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:1px 14px;text-align:center;color:var(--so-muted);font-size:.86rem}
+.so-root .so-chart-nav strong {font-size:1.28rem;color:#ffabb6}
 .so-root .so-trend-line:focus-within {outline:2px solid #ffabb7;outline-offset:6px;border-radius:4px}
 .so-root .so-trend-advice {display:grid;gap:4px;background:#322128;border-left:3px solid var(--sd-accent);border-radius:4px;padding:12px 16px}
-.so-root .so-coach [data-coach-day] {font-size:.87rem;color:var(--so-muted);font-variant-numeric:tabular-nums}
+@keyframes so-draw-series {from{clip-path:inset(-14px calc(100% + 14px) -14px -14px)}to{clip-path:inset(-14px)}}
+@keyframes so-marker-in {from{opacity:0}to{opacity:1}}
+@keyframes so-volume-rise {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  html:not([data-motion=none],[data-motion=subtle],[data-theme=contrast],[data-immersive-paused]) .so-root .so-chart-enter .so-chart-trace {animation:so-draw-series .72s cubic-bezier(.27,.65,.26,1) backwards}
+  html:not([data-motion=none],[data-motion=subtle],[data-theme=contrast],[data-immersive-paused]) .so-root .so-chart-enter .so-chart-marker {animation:so-marker-in .22s .5s backwards}
+  .so-root .so-trend-chart:is(:focus-within,.so-inspected) :is(.so-chart-trace,.so-chart-marker) {clip-path:none!important;opacity:1!important}
+  html:not([data-motion=none],[data-motion=subtle],[data-theme=contrast],[data-immersive-paused]) .so-root .so-chart-enter .so-coach-bar progress {animation:so-volume-rise .5s cubic-bezier(.24,.84,.35,1) var(--so-bar-delay,0s) backwards;transition:opacity .16s}
+}
+html:is([data-motion=none],[data-motion=subtle],[data-theme=contrast],[data-immersive-paused]) .so-root :is(.so-view,.so-coach-stat strong,.so-coach button),
+html:is([data-motion=none],[data-motion=subtle],[data-theme=contrast],[data-immersive-paused]) .so-root .so-coach progress::-webkit-progress-value {animation:none;transition:none}
+@media print {
+  .so-root .so-chart-nav .so-chart-step {display:none}
+  .so-root .so-chart-nav {display:block}
+  .so-root .so-coach .so-coach-bar {min-width:0}
+  .so-root .so-coach-bars {gap:3px;overflow:visible}
+}
 .so-root .so-coach [data-coach-form=analysis]>.so-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:1100px) {
   .so-root .so-coach [data-coach-form=analysis]>.so-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -128,7 +157,8 @@
 @media (max-width:620px) {
   .so-root .so-trend-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
   .so-root .so-trend-stats div {padding:10px}
-  .so-root .so-trend-chart {padding:0 4px}
+  .so-root .so-trend-chart {padding:12px 13px 10px}
+  .so-root .so-chart-nav output {font-size:.78rem}
   .so-root .so-trend-head .so-row {width:100%}
   .so-root .so-trend-head button {flex:1 1 auto}
   .so-root .so-coach [data-coach-form=analysis]>.so-grid {grid-template-columns:minmax(0,1fr)}

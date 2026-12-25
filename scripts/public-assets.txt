@@ -114,6 +114,8 @@ updates.html
 v5.css
 progress.html
 progress-v15.css
+progress-charts.css
+progress-charts.mjs
 progress-v14.mjs
 progress-core.mjs
 project-presentation-v311.css

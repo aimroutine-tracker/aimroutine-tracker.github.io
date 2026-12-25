@@ -1,4 +1,5 @@
 /* V14 progress: only validated user-recorded sessions, no fabricated analytics. */
+import {accuracyChart,frequencyChart,skillChart} from './progress-charts.mjs';
 import {normalizeStore,computeStats,STORAGE_KEY} from './training-core-v5.mjs';
 import {validUid,scopedKey} from './cloud-core-v7.mjs';
 import {synchronize} from './cloud-sync-v7.mjs';
@@ -46,89 +47,11 @@ function refreshFilters(){
  updateFilter(scenarioFilter,tr('Tous les scénarios','All scenarios'),scenarios);
 }
 
-function svgEl(name,props){
- const e=document.createElementNS('http://www.w3.org/2000/svg',name);
- for(const [key,value] of Object.entries(props))e.setAttribute(key,String(value));
- return e;
-}
 function blank(el,fr,english){
  el.replaceChildren();
  const p=document.createElement('p');p.className='v14-chart-empty';
  p.textContent=tr(fr,english);el.append(p);
 }
-function lineChart(items){
- const root=$('#v14-p-line');
- const scored=items.filter(s=>s.accuracy!==null).sort((x,y)=>x.date.localeCompare(y.date));
- const a=scored.slice(-25);
- if(!a.length)return blank(root,'Aucune précision enregistrée pour cette sélection.','No accuracy scores for this selection.');
- root.replaceChildren();
- const left=48,right=486,baseline=174;
- const x=i=>left+(a.length===1?0.5:i/(a.length-1))*(right-left);
- const y=n=>18+(100-n)/100*(baseline-18);
- const svg=svgEl('svg',{viewBox:'0 0 500 206',role:'img','aria-labelledby':'progress-accuracy-title progress-line-caption'});
- const dates=new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short'});
- for(const tick of [0,25,50,75,100]){
-  const ty=y(tick);
-  svg.append(svgEl('line',{x1:left,x2:right,y1:ty,y2:ty,class:'progress-svg-grid'}));
-  const label=svgEl('text',{x:0,y:ty+5,class:'progress-svg-tick'});label.textContent=tick+'%';svg.append(label);
- }
- const d=a.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.accuracy).toFixed(1)).join(' ');
- if(a.length>1)svg.append(svgEl('path',{d:d+' L'+right+' '+baseline+' L'+left+' '+baseline+' Z',class:'progress-svg-area'}));
- svg.append(svgEl('path',{d,class:'progress-svg-line','stroke-width':3,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'}));
- a.forEach((p,i)=>svg.append(svgEl('circle',{cx:x(i),cy:y(p.accuracy),r:i===a.length-1?6:3.5,class:'progress-svg-point'})));
- const first=dates.format(new Date(a[0].date)),last=dates.format(new Date(a.at(-1).date));
- const endpoints=first===last?[[first,(left+right)/2,'middle']]:[[first,left,'start'],[last,right,'end']];
- for(const [value,x,anchor] of endpoints){
-  const label=svgEl('text',{x,y:198,class:'progress-svg-tick','text-anchor':anchor});
-  label.textContent=value;svg.append(label);
- }
- root.append(svg);
- const caption=document.createElement('p');caption.id='progress-line-caption';caption.className='v14-chart-caption';caption.textContent=scored.length>a.length
-  ? tr(`${a.length} derniers résultats sur ${fmt(scored.length)}`,`Latest ${a.length} of ${fmt(scored.length)} scores`)
-  : a.length+' '+(a.length===1?tr('résultat saisi','reported score'):tr('résultats saisis','reported scores'));
- root.append(caption);
- const details=document.createElement('details');
- details.className='progress-chart-data';
- const summary=document.createElement('summary');
- summary.textContent=tr('Voir les valeurs','Show values');
- const values=document.createElement('ol');
- for(const session of a){
-  const row=document.createElement('li'),date=document.createElement('time'),score=document.createElement('strong');
-  date.dateTime=session.date;
-  date.textContent=dates.format(new Date(session.date));
-  score.textContent=fmt(session.accuracy)+' %';
-  row.append(date,score);values.append(row);
- }
- details.append(summary,values);root.append(details);
-}
-function barChart(buckets,now){
- const root=$('#v14-p-bars');
- if(!buckets.length)return blank(root,'Aucune séance pour cette sélection.','No sessions for this selection.');
- const showYear=buckets[0].start.getUTCFullYear()!==now.getFullYear();
- const dates=new Intl.DateTimeFormat(locale(),{
-  day:'numeric',month:'short',timeZone:'UTC',...(showYear?{year:'numeric'}:{})
- });
- const max=Math.max(...buckets.map(bucket=>bucket.count));
- const list=document.createElement('ul');
- list.className='ar-progress-frequency';
- for(const {start,end,count} of buckets){
-  const row=document.createElement('li');
-  const label=document.createElement('span');
-  label.textContent=dates.formatRange(start,end);
-  const track=document.createElement('span');
-  track.className='ar-progress-frequency-track';
-  track.setAttribute('aria-hidden','true');
-  const fill=document.createElement('span');
-  fill.style.width=100*count/max+'%';
-  track.append(fill);
-  const total=document.createElement('strong');
-  total.dataset.sessionCount='';
-  total.textContent=String(count);
-  row.append(label,track,total);list.append(row);
- }
- root.replaceChildren(list);
-}
-
 function recentSessions(items){
  const root=$('#v14-p-recent');
  if(!items.length)return blank(root,'Aucune séance à afficher.','No sessions to show.');
@@ -157,27 +80,6 @@ function recentSessions(items){
    row.append(score);
   }
   list.append(row);
- }
- root.replaceChildren(list);
-}
-function distribution(items){
- const root=$('#v14-p-distribution');
- const total=items.length;
- if(!total)return blank(root,'Aucune séance à répartir pour cette sélection.','No sessions to group for this selection.');
- const list=document.createElement('ul');
- for(const [focus,labels] of Object.entries(focusLabels)){
-  const count=items.filter(item=>item.focus===focus).length,share=100*count/total;
-  const row=document.createElement('li'),label=document.createElement('div');
-  const name=document.createElement('span'),value=document.createElement('strong');
-  label.className='progress-distribution-label';
-  name.textContent=tr(...labels);
-  value.textContent=fmt(count);
-  label.append(name,value);
-  const track=document.createElement('span'),fill=document.createElement('span');
-  track.className='progress-distribution-track';
-  track.setAttribute('aria-hidden','true');
-  fill.style.width=share+'%';
-  track.append(fill);row.append(label,track);list.append(row);
  }
  root.replaceChildren(list);
 }
@@ -216,7 +118,16 @@ function render(){
  $('#v14-p-week').textContent=String(all.week);
  $('#v14-p-goal').textContent=all.week+' / '+all.goal;
  $('#v14-p-goalbar').style.width=Math.min(100,Math.round(all.week/all.goal*100))+'%';
- lineChart(subset);barChart(buckets,now);distribution(subset);recentSessions(subset);renderComparison(subset);
+ accuracyChart($('#v14-p-line'),subset);
+ if(!sessions.length){
+  const demo=document.createElement('a');
+  demo.className='progress-text-action';demo.href='index.html#insights';
+  demo.textContent=tr('Explorer la démo interactive →','Explore the interactive demo →');
+  $('#v14-p-line .pc-empty')?.append(demo);
+ }
+ frequencyChart($('#v14-p-bars'),buckets,now);
+ skillChart($('#v14-p-distribution'),subset,focusLabels);
+ recentSessions(subset);renderComparison(subset);
 }
 async function load(){
  const version=++loadVersion;

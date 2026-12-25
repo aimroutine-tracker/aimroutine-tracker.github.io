@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="site-official-v16.css?v=1&amp;palette=1">
 <script src="site.js?v=10" defer></script><script src="site-quality-v34.js?v=2" defer></script>
 <script src="site-future-v13.js?v=1" defer></script><script src="site-v14-gallery.js?v=2&amp;palette=1" defer></script>
-<script src="pwa-v6.js?v=1" defer></script><script type="module" src="progress-v14.mjs?v=6"></script><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+<script src="pwa-v6.js?v=1" defer></script><script type="module" src="progress-v14.mjs?v=7"></script><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="stylesheet" href="site-rebuild-v17.css?v=1&amp;palette=1">
 <link rel="stylesheet" href="site-interface-v18.css?v=1&amp;palette=1">
 <link rel="stylesheet" href="site-interface-v19.css?v=1&amp;palette=1">
@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="site-v22.css?v=5&amp;palette=1">
 <link rel="stylesheet" href="progress-v15.css?v=3&amp;palette=1">
 <link rel="stylesheet" href="progress-windows-v1.css?v=1">
+<link rel="stylesheet" href="progress-charts.css?v=1">
 <link rel="stylesheet" href="friends-drawer.css?v=3">
 <script type="module" src="friends-drawer.mjs?v=3"></script>
 </head>
@@ -115,7 +116,7 @@
     <div id="v14-p-bars"></div>
   </section>
   <section class="v14-panel" id="v14-p-skills-panel" aria-labelledby="progress-skills-title">
-    <header class="progress-panel-head"><h2 id="progress-skills-title"><span class="fr">Répartition des séances</span><span class="en">Training distribution</span></h2><p><span class="fr">Séances par compétence travaillée</span><span class="en">Session counts by training focus</span></p></header>
+    <header class="progress-panel-head"><h2 id="progress-skills-title"><span class="fr">Répartition des séances</span><span class="en">Training distribution</span></h2><p><span class="fr">Sélectionne une compétence pour voir sa part dans tes séances.</span><span class="en">Select a skill to see its share of your sessions.</span></p></header>
     <div class="progress-distribution" id="v14-p-distribution"></div>
   </section>
 </div>
@@ -162,6 +163,10 @@
   </div>
   <div id="progress-windows-data" hidden>
     <p class="progress-windows-summary" id="progress-windows-summary"></p>
+    <section class="pc-windows" id="pc-windows-panel" hidden>
+      <h3><span class="fr">Précision des résultats de cette page</span><span class="en">Accuracy on this page</span></h3>
+      <div id="pc-windows"></div>
+    </section>
     <ul class="progress-windows-results" id="progress-windows-results"></ul>
     <div class="progress-windows-pagination">
       <button id="progress-windows-prev" type="button"><span class="fr">Page précédente</span><span class="en">Previous page</span></button>
@@ -202,5 +207,5 @@
 <script defer src="site-interface-v18.js?v=2"></script>
 <script type="module" src="site-interface-v19.mjs?v=1"></script>
 <script type="module" src="site-reference-v20.mjs?v=1&amp;palette=1"></script>
-<script type="module" src="progress-windows-v1.mjs?v=1"></script>
+<script type="module" src="progress-windows-v1.mjs?v=2"></script>
 </body></html>

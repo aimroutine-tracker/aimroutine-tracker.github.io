@@ -1,5 +1,6 @@
 /* Read-only Windows results on Progression. Web sessions remain a separate dataset.
  * No private results are cached, copied into web sessions or fetched for guests. */
+import {accuracyChart} from './progress-charts.mjs';
 import {validUid} from './cloud-core-v7.mjs';
 import {requestWindowsSync,formatWindowsNumber} from './windows-sync-v1.mjs';
 
@@ -90,6 +91,11 @@ function install(){
       tr('Résultats affichés : ','Results shown: ')+results.length:'';
     previous.disabled=busy||offset===0;
     next.disabled=busy||nextOffset===null;
+    const chart=$('pc-windows');
+    if(chart){
+      accuracyChart(chart,results.slice().reverse(),{windows:true});
+      $('pc-windows-panel').hidden=chart.hidden;
+    }
     body.replaceChildren(...results.map(row=>{
       const li=document.createElement('li'),left=document.createElement('div'),right=document.createElement('div');
       const name=document.createElement('strong'),meta=document.createElement('small');

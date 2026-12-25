@@ -47,8 +47,13 @@ const textArea = (name,label,limit,value='',required=false) =>
 const table = (labels,rows) => `<div class="so-coach-scroll" tabindex="0"><table><thead><tr>${labels.map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead>
   <tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const counter = value => `<strong data-coach-value="${value}">${number(value)}</strong>`;
+function motionAllowed() {
+  const root=document.documentElement;
+  return !['none','subtle'].includes(root.dataset.motion) && root.dataset.theme!=='contrast' &&
+    !root.hasAttribute('data-immersive-paused') && !matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), print').matches;
+}
 function animate(target) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!motionAllowed()) return;
   const counters = [...target.querySelectorAll('[data-coach-value]')];
   const bars = [...target.querySelectorAll('progress[data-amount]')];
   for (const bar of bars) bar.value=0;
@@ -56,7 +61,7 @@ function animate(target) {
   const start = performance.now();
   function frame(now) {
     if (!target.isConnected || !(bars[0]||counters[0]).isConnected) return;
-    const fraction = Math.min(1,(now-start)/400);
+    const fraction = motionAllowed()?1-Math.pow(1-Math.min(1,Math.max(0,now-start)/400),3):1;
     for (const el of counters) {
       const value=Number(el.dataset.coachValue);
       el.textContent=number(fraction===1?value:Math.round(value*fraction));
@@ -302,9 +307,13 @@ function metricNames() {
     t('Série max.','Longest streak'),t('Routines validées','Routines completed'),t('Manquées','Missed'),t('Objectifs atteints','Goals reached')];
 }
 
+let chartId=0;
+const stepButton=(direction,label)=>`<button type="button" class="so-chart-step" aria-label="${label}" data-step="${direction}">
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${direction<0?'M13 4l-6 6 6 6':'M7 4l6 6-6 6'}"/></svg></button>`;
+
 function plot(area, s, focus) {
   const {daily}=s;
-  const pointLabel = day => `${date(day.date)} · ${measured(s,day.value)} · N = ${day.count}`;
+  const pointLabel = day => `${date(day.date)} · ${measured(s,day.value)} · ${day.count} ${day.count===1?t('essai','attempt'):t('essais','attempts')}`;
   if (daily.length===1) {
     area.innerHTML=`<strong>${pointLabel(daily[0])}</strong>${muted(t('La courbe apparaîtra dès le deuxième jour mesuré.',
       'The chart will appear on the second measured day.'))}`;
@@ -319,42 +328,75 @@ function plot(area, s, focus) {
   const y = i=>(high-values[i])/(high-low);
   const line=daily.map((_,i)=>`${(x(i)*1000).toFixed(2)},${(y(i)*160).toFixed(2)}`).join(' ');
   const label=t('Moyenne par jour mesuré','Average per measured day');
-  area.innerHTML=`<div class="so-trend-caption"><span>${label}</span><output data-point></output></div>
+  const fill='so-trend-fill-'+(++chartId);
+  const meanY=(high-s.average)/(high-low)*100;
+  area.innerHTML=`<div class="so-trend-caption"><span class="so-trend-key">${label}</span>
+      <span class="so-trend-mean">${t('Moyenne des essais','Attempt average')} · ${measured(s,s.average)}</span></div>
     <div class="so-trend-plot">
       <div class="so-trend-axis">${[high,(high+low)/2,low].map(n=>`<span>${number(n)}</span>`).join('')}</div>
       <div class="so-trend-line">
         <svg aria-hidden="true" width="100%" height="160">
-          <svg width="100%" height="160" viewBox="0 0 1000 160" preserveAspectRatio="none">
-            <path d="M0 160 L${line} L1000 160Z" fill="currentColor" opacity=".1"/>
-            <polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-          </svg>
-          ${daily.length<=30?daily.map((_,i)=>`<circle cx="${x(i)*100}%" cy="${y(i)*100}%" r="3" fill="currentColor"/>`).join(''):''}
-          <line y1="0" y2="100%" stroke="currentColor" stroke-dasharray="4 4"/>
-          <circle data-marker r="5" stroke="currentColor" stroke-width="3" fill="white"/>
+          <defs><linearGradient id="${fill}" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="currentColor" stop-opacity=".36"/><stop offset="1" stop-color="currentColor" stop-opacity=".015"/>
+          </linearGradient></defs>
+          <line x2="100%" y1="${meanY}%" y2="${meanY}%" stroke="#d7bbad" stroke-opacity=".7" stroke-dasharray="5 5"/>
+          <g class="so-chart-trace">
+            <svg width="100%" height="160" viewBox="0 0 1000 160" preserveAspectRatio="none">
+              <path d="M0 160 L${line} L1000 160Z" fill="url(#${fill})"/>
+              <polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+            </svg>
+            ${daily.length<=30?daily.map((_,i)=>`<circle cx="${x(i)*100}%" cy="${y(i)*100}%" r="3" stroke="currentColor" stroke-width="1.8" fill="#21191e"/>`).join(''):''}
+          </g>
+          <g class="so-chart-marker">
+            <line y2="100%" stroke="currentColor" stroke-opacity=".72"/>
+            <circle r="12" fill="currentColor" opacity=".2"/>
+            <circle data-marker r="5" stroke="currentColor" stroke-width="3" fill="#fff9f4"/>
+          </g>
         </svg>
-        <input type="range" min="0" max="${daily.length-1}" aria-label="${label}">
+        <input type="range" min="0" max="${daily.length-1}" aria-label="${label} · ${metricLabel(s)}">
       </div>
     </div>
-    <div class="so-trend-dates"><span>${date(daily[0].date)}</span><span>${date(daily.at(-1).date)}</span></div>`;
-  const slider=area.querySelector('input'), marker=area.querySelector('[data-marker]');
-  const guide=area.querySelector('line'), point=area.querySelector('output');
+    <div class="so-trend-dates"><span>${date(daily[0].date)}</span><span>${date(daily.at(-1).date)}</span></div>
+    <div class="so-chart-nav">
+      ${stepButton(-1,t('Jour mesuré précédent','Previous measured day'))}
+      <output data-point aria-live="off"></output>
+      ${stepButton(1,t('Jour mesuré suivant','Next measured day'))}
+    </div>`;
+  const slider=area.querySelector('input'), markers=area.querySelectorAll('.so-chart-marker circle');
+  const guide=area.querySelector('.so-chart-marker line'), point=area.querySelector('output');
+  const steps=area.querySelectorAll('[data-step]');
   function inspect(i) {
     if (i===slider.valueAsNumber && slider.hasAttribute('aria-valuetext') && focus.day===daily[i].date) return;
     focus.day=daily[i].date;
     slider.value=i;
-    slider.setAttribute('aria-valuetext',point.textContent=pointLabel(daily[i]));
+    const day=daily[i];
+    slider.setAttribute('aria-valuetext',pointLabel(day));
+    point.innerHTML=`<strong>${measured(s,day.value)}</strong><span>${date(day.date)} · ${day.count} ${day.count===1?t('essai','attempt'):t('essais','attempts')}</span>`;
+    steps[0].setAttribute('aria-disabled',String(i===0));
+    steps[1].setAttribute('aria-disabled',String(i===daily.length-1));
     const column=x(i)*100+'%';
     guide.setAttribute('x1',column);
     guide.setAttribute('x2',column);
-    marker.setAttribute('cx',column);
-    marker.setAttribute('cy',y(i)*100+'%');
+    markers.forEach(marker=>{
+      marker.setAttribute('cx',column);
+      marker.setAttribute('cy',y(i)*100+'%');
+    });
   }
   const start=daily.findIndex(day=>day.date===focus.day);
   inspect(start===-1?daily.length-1:start);
+  for (const step of steps) step.addEventListener('click',()=>{
+    if (step.getAttribute('aria-disabled')==='true') return;
+    point.setAttribute('aria-live','polite');
+    inspect(slider.valueAsNumber+Number(step.dataset.step));
+  });
+  slider.addEventListener('focus',()=>point.setAttribute('aria-live','off'));
   slider.addEventListener('input',()=>inspect(slider.valueAsNumber));
   slider.addEventListener('pointermove',event=>{
-    if (event.pointerType==='mouse' && !event.buttons)
+    if (event.pointerType==='mouse' && !event.buttons) {
+      area.classList.add('so-inspected');
+      point.setAttribute('aria-live','off');
       inspect(Math.round(Math.min(1,Math.max(0,event.offsetX/slider.clientWidth))*(daily.length-1)));
+    }
   });
 }
 
@@ -406,14 +448,46 @@ function progression(summaries) {
   if (!values.length) return empty();
   const recent=values.slice(-30);
   const max=Math.max(...recent.map(day=>day.seconds));
-  return `<section class="so-card so-stack"><h4>${t('Durée par jour actif','Time per active day')}</h4>
-    <div class="so-coach-bars">${recent.map(day=>{
-      const label=date(day.date)+' · '+minutes(day.seconds)+' · N = '+day.sessions;
-      return `<button type="button" class="so-coach-bar" aria-label="${h(label)}" title="${h(label)}" data-day="${day.date}">
-        <progress value="${day.seconds}" data-amount="${day.seconds}" max="${max}"></progress></button>`;
+  return `<section class="so-card so-stack so-volume">
+    <div class="so-trend-caption"><h4>${t('Durée par jour actif','Time per active day')}</h4>
+      <span>${t('Maximum','Peak')} · ${minutes(max)}</span></div>
+    <div class="so-coach-bars" role="group" aria-label="${t('Jours actifs','Active days')}">${recent.map(day=>{
+      const label=date(day.date)+' · '+minutes(day.seconds)+' · '+day.sessions+' '+(day.sessions===1?t('exercice','exercise'):t('exercices','exercises'));
+      return `<button type="button" class="so-coach-bar" aria-label="${h(label)}" data-day="${day.date}">
+        <progress aria-hidden="true" value="${day.seconds}" max="${max}"></progress></button>`;
     }).join('')}</div>
-    <output data-coach-day>${recent.length===1 ? date(recent[0].date)+' · '+minutes(recent[0].seconds)+' · N = '+recent[0].sessions :
-      interval(recent[0].date,recent.at(-1).date)+' · '+t('30 jours actifs maximum','Up to 30 active days')}</output></section>`;
+    <div class="so-volume-caption"><output data-coach-day aria-live="off"></output>
+      <small>${interval(recent[0].date,recent.at(-1).date)}${values.length>30?' · '+t('30 derniers jours actifs','Last 30 active days'):''}</small></div></section>`;
+}
+
+function bindVolume(area,focus) {
+  const rail=area.querySelector('.so-coach-bars');
+  if (!rail) return;
+  const bars=[...rail.querySelectorAll('[data-day]')], readout=area.querySelector('[data-coach-day]');
+  let selected;
+  function choose(bar) {
+    if (!bar || selected===bar) return;
+    selected?.setAttribute('aria-pressed','false');
+    selected=bar;
+    focus.activeDay=bar.dataset.day;
+    bar.setAttribute('aria-pressed','true');
+    readout.textContent=bar.getAttribute('aria-label');
+  }
+  for(const [index,bar] of bars.entries()) {
+    bar.style.setProperty('--so-bar-delay',Math.min(index*38,index*360/bars.length)+'ms');
+    bar.setAttribute('aria-pressed','false');
+    bar.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')choose(bar)});
+    bar.addEventListener('focus',()=>choose(bar));
+    bar.addEventListener('click',()=>choose(bar));
+    bar.addEventListener('keydown',event=>{
+      const next={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:bars.length-1}[event.key];
+      if (!Number.isInteger(next)) return;
+      event.preventDefault();
+      bars[next]?.focus();
+    });
+  }
+  choose(bars.find(bar=>bar.dataset.day===focus.activeDay)||bars.at(-1));
+  if (rail.scrollWidth>rail.clientWidth) rail.scrollLeft=selected.offsetLeft-(rail.clientWidth-selected.offsetWidth)/2;
 }
 
 function ranking(summaries,drill) {
@@ -589,6 +663,14 @@ export async function renderCoaching(ctx) {
   let members=[], players=[], feedback=[], programs=[], permissions=[], rankings=false;
   let page=0, more=false, busy=false;
   const focus={};
+  // Reveal even the charts below a long coaching form when they first enter view.
+  const observer=typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting} of entries) if(isIntersecting) {
+      observer.unobserve(target);
+      if (target.isConnected && motionAllowed()) target.classList.add('so-chart-enter');
+    }
+  }) : null;
+  signal.addEventListener('abort',()=>observer?.disconnect(),{once:true});
   let version=0, snapshot;
   const analysisForm=()=>root.querySelector('[data-coach-form="analysis"]');
   const openPlayers=()=>new Set([...root.querySelectorAll('[data-coach-player][open]')].map(node=>node.dataset.coachPlayer));
@@ -627,9 +709,13 @@ export async function renderCoaching(ctx) {
     let data;
     try { data=comparative(players,form); }
     catch(error) { summary.replaceChildren(); throw error; }
+    observer?.disconnect();
     summary.innerHTML=summaryView(data,rankings);
     const trend=summary.querySelector('[data-coach-trend]');
     if (trend) renderTrend(trend,data.summaries,focus);
+    bindVolume(summary,focus);
+    if (motionAllowed()) for(const area of summary.querySelectorAll('.so-trend:not([hidden]),.so-volume'))
+      observer?.observe(area);
     // Build the large per-player tables only when expanded.
     summary.querySelectorAll('[data-coach-player]').forEach((details,i)=>{
       function populate() {
@@ -826,8 +912,6 @@ export async function renderCoaching(ctx) {
   },{signal});
 
   root.addEventListener('click',event=>{
-    const bar=event.target.closest('[data-day]');
-    if (bar) { root.querySelector('[data-coach-day]').textContent=bar.title; return; }
     const node=event.target.closest('[data-coach]');
     if (!node) return;
     const [action,id]=node.dataset.coach.split(':');

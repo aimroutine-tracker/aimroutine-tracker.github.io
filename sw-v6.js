@@ -9,6 +9,7 @@ const OFFLINE=[
  './valorant-catalog-v1.mjs','./riot-catalog-agents-v1.webp','./riot-map-abyss-banner-v2.webp','./riot-map-bind-banner-v2.webp','./riot-map-corrode-banner-v2.webp','./riot-map-haven-banner-v2.webp','./riot-map-lotus-banner-v2.webp','./riot-map-summit-banner-v2.webp','./riot-map-sunset-banner-v2.webp','./riot-weapon-bandit-v2.webp','./riot-weapon-classic-v2.webp','./riot-weapon-shorty-v2.webp','./riot-weapon-frenzy-v2.webp','./riot-weapon-ghost-v2.webp','./riot-weapon-sheriff-v2.webp','./riot-weapon-stinger-v2.webp','./riot-weapon-spectre-v2.webp','./riot-weapon-bucky-v2.webp','./riot-weapon-judge-v2.webp','./riot-weapon-bulldog-v2.webp','./riot-weapon-guardian-v2.webp','./riot-weapon-phantom-v2.webp','./riot-weapon-vandal-v2.webp','./riot-weapon-warden-v2.webp','./riot-weapon-marshal-v2.webp','./riot-weapon-operator-v2.webp','./riot-weapon-outlaw-v2.webp','./riot-weapon-ares-v2.webp','./riot-weapon-odin-v2.webp','./riot-weapon-tactical-knife-v2.webp',
  './riot-integration.html','./riot-presentation-v32.css','./riot-demo-core-v1.mjs','./riot-demo-v1.mjs','./riot-demo-v1.css',
  './progress-windows-v1.mjs','./progress-windows-v1.css',
+ './progress-charts.css','./progress-charts.mjs',
  './training.css','./training-v5.css','./training-v6.css','./progress-v15.css','./account-v7.css','./windows-sync-v1.css',
  './training-v5.js','./training-v6.js','./training-core-v5.mjs','./training-v6-core.mjs',
  './training-entry-v7.mjs','./cloud-core-v7.mjs','./cloud-sync-v7.mjs',

@@ -118,7 +118,7 @@
 
   function reportSample(index) {
     const sample = samples[index];
-    if (!sample) return;
+    if (!sample || (sampleIndex === index && chart.querySelector('[aria-pressed="true"]'))) return;
     sampleIndex = index;
     const buttons = all('[data-ix-point]');
     select(buttons, 'ixPoint', index);
@@ -127,9 +127,13 @@
     chart.style.setProperty('--active-x', active.style.getPropertyValue('--point-x'));
     chart.style.setProperty('--active-y', active.style.getPropertyValue('--point-y'));
     chart.dataset.value = metrics[metric].format(sample.value);
+    [...timeline.children].forEach((tick, i) => tick.classList.toggle('ix-current', i === index));
     if (reading) reading.textContent = sampleDescription(sample);
-    const rows = [...sample.rows].reverse().map(([day, minutes, accuracy]) => {
+    const rows = [...sample.rows].reverse().map(([day, minutes, accuracy], i) => {
       const item = document.createElement('li');
+      item.className = 'ix-session-row';
+      item.style.setProperty('--accuracy', accuracy + '%');
+      item.style.setProperty('--order', i);
       const date = document.createElement('span');
       date.textContent = dateLabel(day);
       const duration = document.createElement('span');
@@ -164,44 +168,95 @@
     return element;
   }
 
-  function renderChart(rows) {
-    if (!chart) return;
+  // All charts share the same intervals. A rest day has volume but no accuracy.
+  function series(rows, key) {
     const bucketSize = { 7: 1, 30: 6, 90: 15 }[period];
-    const isPercent = metric === 'accuracy' || metric === 'best';
-    const currentMetric = metrics[metric];
-    updateText('[data-ix-chart-title]', label(...currentMetric.title));
-    samples = [];
+    const isPercent = key === 'accuracy' || key === 'best';
+    const buckets = [];
     for (let day = period - bucketSize; day >= 0; day -= bucketSize) {
       const bucket = rows.filter(([offset]) => offset >= day && offset < day + bucketSize);
-      // Rest days count towards volume. They have no accuracy measurement.
       if (isPercent && !bucket.length) continue;
-      samples.push({ rows: bucket, day, value: currentMetric.value(bucket) });
+      buckets.push({ rows: bucket, day, value: metrics[key].value(bucket), x: 1 - day / (period - bucketSize) });
     }
+    return buckets;
+  }
+
+  // Control handles stay between observations, including at a change of direction.
+  function curve(points) {
+    return points.map(([x, y], i) => {
+      if (!i) return 'M ' + x + ' ' + y;
+      const [px, py] = points[i - 1];
+      const handle = (x - px) * .38;
+      return `C ${px + handle} ${py} ${x - handle} ${y} ${x} ${y}`;
+    }).join(' ');
+  }
+
+  function spark(button, buckets) {
+    const svg = createSvgElement('svg', {class:'ix-spark',viewBox:'0 0 64 28','aria-hidden':'true',focusable:'false'});
+    const values = buckets.map(item => item.value);
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const bars = ['sessions','time'].includes(button.dataset.ixMetric);
+    if (bars) {
+      for (const {x, value} of buckets) {
+        const height = 22 * value / high;
+        svg.append(createSvgElement('rect',{x: 1 + x * 56, y: 25 - height, width: 6, height, rx: 1.6, fill: 'currentColor'}));
+      }
+    } else {
+      const points = buckets.map(({x,value})=>[3 + x * 58, 24 - (value - low) / (high - low || 1) * 20]);
+      svg.append(createSvgElement('path',{d:curve(points),fill:'none',stroke:'currentColor','stroke-width':2}));
+      svg.append(createSvgElement('circle',{cx:points.at(-1)[0],cy:points.at(-1)[1],r:2.8,fill:'currentColor'}));
+    }
+    button.querySelector('.ix-spark')?.remove();
+    button.append(svg);
+  }
+
+  function renderChart(buckets) {
+    if (!chart) return;
+    const isPercent = metric === 'accuracy' || metric === 'best';
+    chart.classList.toggle('ix-columns', !isPercent);
+    const currentMetric = metrics[metric];
+    updateText('[data-ix-chart-title]', label(...currentMetric.title));
+    updateText('.ix-chart-top p .fr', isPercent ? 'Sélectionne un point pour consulter les séances.' : 'Sélectionne une barre pour consulter les séances.');
+    updateText('.ix-chart-top p .en', isPercent ? 'Select a point to explore the sessions.' : 'Select a bar to explore the sessions.');
+    samples = buckets;
     const values = samples.map(sample => sample.value);
-    const floor = isPercent ? Math.max(0, Math.floor(Math.min(...values) / 5) * 5 - 5) : 0;
-    const ceiling = isPercent ? Math.min(100, Math.ceil(Math.max(...values) / 5) * 5 + 5) : Math.max(1, ...values);
+    const floor = isPercent ? Math.max(0, Math.floor((Math.min(...values) - 1) / 5) * 5) : 0;
+    const step = isPercent ? 5 : metric === 'time' ? Math.ceil(Math.max(...values)/20)*5 : 1;
+    const ceiling = isPercent ? Math.min(100, Math.ceil((Math.max(...values) + 1) / 5) * 5) : Math.ceil(Math.max(...values) / step) * step;
+    const yAt = value => 54 + (ceiling - value) / (ceiling - floor) * 162;
     const points = samples.map(sample => [
-      60 + (1 - sample.day / (period - bucketSize)) * 880,
-      52 + (ceiling - sample.value) / (ceiling - floor) * 164,
+      80 + sample.x * 840, yAt(sample.value),
     ]);
     const plot = createSvgElement('svg', {
       class: 'ix-chart-plot', viewBox: '0 0 1000 240', preserveAspectRatio: 'none',
       'aria-hidden': 'true', focusable: 'false',
     });
-    for (const y of [26, 73.5, 121, 168.5, 216]) {
+    const axis = document.createElement('div');
+    axis.className = 'ix-axis';
+    axis.setAttribute('aria-hidden', 'true');
+    for (let value = floor; value <= ceiling; value += step) {
+      const y = yAt(value);
+      const tick = document.createElement('span');
+      tick.style.top = y / 2.4 + '%';
+      tick.textContent = isPercent ? percent(value) : number(value) + (metric === 'time' ? ' min' : '');
+      axis.append(tick);
       plot.append(createSvgElement('line', { class: 'ix-chart-grid', x1: 0, x2: 1000, y1: y, y2: y }));
     }
-    const gradient = createSvgElement('linearGradient', {id:'ix-fill', x1:'0', y1:'0', x2:'0', y2:'1'});
-    gradient.append(
-      createSvgElement('stop', {offset:'0%', 'stop-color':'currentColor', 'stop-opacity':0.36}),
-      createSvgElement('stop', {offset:'100%', 'stop-color':'currentColor', 'stop-opacity':0.02}),
-    );
-    plot.append(gradient);
-    const path = points.map(([x, y]) => `${x} ${y}`).join(' L ');
-    plot.append(
-      createSvgElement('path', { class: 'ix-chart-area', fill: 'currentColor', d: `M ${path} L ${points.at(-1)[0]} 216 L ${points[0][0]} 216 Z` }),
-      createSvgElement('path', { class: 'ix-chart-line', fill: 'none', stroke: 'currentColor', 'vector-effect': 'non-scaling-stroke', d: `M ${path}` }),
-    );
+    if (isPercent) {
+      const gradient = createSvgElement('linearGradient', {id:'ix-fill', x1:'0', y1:'0', x2:'0', y2:'1'});
+      gradient.append(
+        createSvgElement('stop', {offset:'0%', 'stop-color':'currentColor', 'stop-opacity':0.45}),
+        createSvgElement('stop', {offset:'100%', 'stop-color':'currentColor', 'stop-opacity':0.01}),
+      );
+      const path = curve(points);
+      const trace = createSvgElement('g',{class:'ix-trace'});
+      trace.append(
+        createSvgElement('path', {class:'ix-chart-area', d:`${path} L ${points.at(-1)[0]} 216 L ${points[0][0]} 216 Z`}),
+        createSvgElement('path', {class:'ix-chart-line',d:path}),
+      );
+      plot.append(gradient, trace);
+    }
     const markers = points.map(([x, y], index) => {
       const button = document.createElement('button');
       button.className = 'ix-chart-point';
@@ -209,6 +264,8 @@
       button.dataset.ixPoint = String(index);
       button.style.setProperty('--point-x', `${x / 10}%`);
       button.style.setProperty('--point-y', `${y / 2.4}%`);
+      button.style.setProperty('--order', index);
+      button.style.setProperty('--arrival', Math.round(samples[index].x * 470) + 'ms');
       button.setAttribute('aria-label', sampleDescription(samples[index]));
       button.addEventListener('focus', () => reportSample(index));
       button.addEventListener('pointerenter', (event) => {
@@ -216,7 +273,7 @@
       });
       return button;
     });
-    chart.replaceChildren(plot, ...markers);
+    chart.replaceChildren(plot, axis, ...markers);
     if (timeline) {
       timeline.replaceChildren(...samples.map((sample, index) => {
         const tick = document.createElement('span');
@@ -233,16 +290,28 @@
     badge.textContent = `${signed} ${unit}`;
     badge.title = label('Écart entre le premier et le dernier point', 'Change from first to last point');
     badge.classList.toggle('ix-decline', trend < 0);
+    badge.classList.toggle('ix-steady', trend === 0);
   }
 
   function renderProgress() {
     const rows = sessions.filter(([day]) => day < period);
+    let activeSeries;
     for (const [key, item] of Object.entries(metrics)) {
-      updateText(`[data-ix-stat="${key}"]`, item.format(item.value(rows)));
+      const stat = find(`[data-ix-stat="${key}"]`);
+      const value = item.format(item.value(rows));
+      if (value !== stat.textContent) {
+        stat.textContent = value;
+        if (demo.dataset.ixReady !== undefined && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          stat.animate([{opacity:.42, transform:'translateY(4px)'},{opacity:1,transform:'none'}], {duration:255,easing:'ease-out'});
+        }
+      }
+      const buckets = series(rows,key);
+      spark(stat.closest('button'),buckets);
+      if (key === metric) activeSeries = buckets;
     }
     select(metricButtons, 'ixMetric', metric);
     select(periodButtons, 'ixPeriod', period);
-    renderChart(rows);
+    renderChart(activeSeries);
   }
 
   function renderTraining() {
@@ -337,6 +406,25 @@
     else buttons[next].focus();
   });
 
+  // A full vertical slice of the chart selects each sample, including on touch.
+  function pickSample(event) {
+    if (!samples.length || event.target.closest('button')) return;
+    const bounds = chart.getBoundingClientRect();
+    const x = ((event.clientX - bounds.left) / bounds.width - .08) / .84;
+    const nearest = samples.reduce((best, sample, index) =>
+      Math.abs(sample.x - x) < Math.abs(samples[best].x - x) ? index : best, 0);
+    if (nearest !== sampleIndex) reportSample(nearest);
+  }
+  chart.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') pickSample(event); });
+  chart.addEventListener('click', pickSample);
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      demo.classList.add('ix-in-view');
+      reveal.disconnect();
+    }, {threshold:.12});
+    reveal.observe(chart);
+  }
   goal.addEventListener('input', renderGoal);
   document.addEventListener('pointerdown', event => {
     if (account.open && !account.contains(event.target)) account.open = false;
